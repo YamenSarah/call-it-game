@@ -8,6 +8,11 @@
     "age": 41,
     "sex": "male"
   },
+  "patientLook": "man_dark_hair",
+  "symptoms": [
+    "headache",
+    "heart"
+  ],
   "chiefComplaint": "41-year-old man with six months of spells of pounding headache, sweating and a racing heart",
   "vitals": {
     "HR": "112",

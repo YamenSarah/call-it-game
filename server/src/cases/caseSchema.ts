@@ -29,6 +29,33 @@ export const calendarDate = z
 /** Statuses the server serves to players. Everything else stays in the repo only. */
 export const servedStatuses = ['approved', 'scheduled', 'live'] as const;
 
+/** Bedside patient sprites the app ships (docs/art.md, `PatientLook`). */
+export const patientLooks = [
+  'older_woman',
+  'man_dark_hair',
+  'young_woman',
+  'older_man',
+  'woman_bob',
+] as const;
+
+/** Symptom bubble icons the app ships (docs/art.md, `SymptomIcon`). */
+export const symptomIcons = [
+  'heart',
+  'lungs',
+  'stomach',
+  'fever',
+  'brain',
+  'headache',
+  'blood',
+  'bone',
+  'eye',
+  'kidney',
+  'dizzy',
+  'rash',
+  'throat',
+  'pill',
+] as const;
+
 export const caseSchema = z
   .object({
     id: z.string().regex(/^[a-z0-9-]+$/),
@@ -38,6 +65,10 @@ export const caseSchema = z
     difficulty: z.enum(['horse', 'zebra']),
     patient: z.object({ age: z.number().int().min(0), sex: z.enum(['male', 'female']) }),
     chiefComplaint: z.string().min(1),
+    /** Which bedside sprite to show; sent as `patient`. Optional: the app picks one from age and sex. */
+    patientLook: z.enum(patientLooks).optional(),
+    /** Icon bubbles over the patient. Show the presenting complaint, never the answer. */
+    symptoms: z.array(z.enum(symptomIcons)).max(3).default([]),
     vitals: z.record(z.string(), z.string()),
     tokens: z.number().int().positive().default(5),
     cards: z.array(workupCardSchema).length(5),
@@ -83,6 +114,8 @@ export interface CaseView {
   id: string;
   playId: string;
   chiefComplaint: string;
+  patient?: (typeof patientLooks)[number];
+  symptoms: (typeof symptomIcons)[number][];
   vitals: Record<string, string>;
   tokens: number;
   cards: { type: CardType; label: string; finding: string }[];
@@ -93,6 +126,8 @@ export function toCaseView(caseData: Case, playId: string): CaseView {
     id: caseData.id,
     playId,
     chiefComplaint: caseData.chiefComplaint,
+    ...(caseData.patientLook ? { patient: caseData.patientLook } : {}),
+    symptoms: caseData.symptoms,
     vitals: caseData.vitals,
     tokens: caseData.tokens,
     cards: caseData.cards.map(({ type, label, finding }) => ({ type, label, finding })),

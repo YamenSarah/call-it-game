@@ -8,6 +8,11 @@
     "age": 71,
     "sex": "male"
   },
+  "patientLook": "older_man",
+  "symptoms": [
+    "fever",
+    "lungs"
+  ],
   "chiefComplaint": "71-year-old man with three days of fever, cough with rusty sputum and right-sided chest pain",
   "vitals": {
     "HR": "108",

@@ -8,6 +8,10 @@
     "age": 34,
     "sex": "female"
   },
+  "patientLook": "woman_bob",
+  "symptoms": [
+    "lungs"
+  ],
   "chiefComplaint": "34-year-old woman with sudden right-sided chest pain and breathlessness since this morning",
   "vitals": {
     "HR": "118",

@@ -8,6 +8,11 @@
     "age": 19,
     "sex": "female"
   },
+  "patientLook": "young_woman",
+  "symptoms": [
+    "stomach",
+    "lungs"
+  ],
   "chiefComplaint": "19-year-old woman with two days of vomiting, belly pain and feeling short of breath",
   "vitals": {
     "HR": "122",

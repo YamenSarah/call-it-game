@@ -5,6 +5,8 @@
   "specialty": "emergency",
   "difficulty": "horse",
   "patient": { "age": 62, "sex": "male" },
+  "patientLook": "older_man",
+  "symptoms": ["heart"],
   "chiefComplaint": "62-year-old man with 40 minutes of crushing chest pain while shovelling snow",
   "vitals": { "HR": "104", "BP": "152/94", "RR": "20", "SpO2": "95%", "T": "36.9" },
   "tokens": 5,
