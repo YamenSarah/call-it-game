@@ -30,7 +30,7 @@ that builds the server, and a slim Node runtime that serves both on `$PORT` (808
 | `SENTRY_DSN_APP` | unset (off) | Sentry DSN for the web app (`call-it-app`), a build arg |
 | `SENTRY_TRACES_SAMPLE_RATE` | `1` | Share of requests traced, 0 to 1. Staging 1, production 0.2 |
 | `SENTRY_ENVIRONMENT` | `RAILWAY_ENVIRONMENT_NAME`, else `development` | Server only |
-| `DATABASE_URL` | unset | Postgres; staging references the Railway `Postgres` service |
+| `DATABASE_URL` | unset | Postgres; staging references the Railway `Postgres` service (`${{Postgres.DATABASE_URL}}`). Unset keeps players and plays in memory, lost on restart, so production must set it before launch |
 
 Later: `JWT_SECRET`, `GOOGLE_CLIENT_ID`, `RESEND_API_KEY`. Set them in Railway, never in the
 repo.
@@ -62,3 +62,6 @@ Done on Dec 2, 2026. Railway project `call-it` (workspace "yamensarah's Projects
 
 "Wait for CI" is off in both while CI is paused (turn it back on with CI). Railway's
 GitHub app must have access to this repo for pushes to deploy.
+
+The server creates and migrates its tables on startup (`server/src/db/migrations.ts`), so a new
+database needs no manual setup.

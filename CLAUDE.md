@@ -42,7 +42,8 @@ npm run lint && npm run typecheck && npm test
 
 Run the app against a local server: build the web app as above, then `npm run dev` in `server/`, open
 http://localhost:8080. For `flutter run -d web-server` against the API on another port, pass
-`--dart-define=API_BASE_URL=http://localhost:8080/`.
+`--dart-define=API_BASE_URL=http://localhost:8080/`; the guest cookie does not cross origins, so
+calls there fail with "Unknown play". Serve the build from the server to play a case end to end.
 
 ## Rules
 

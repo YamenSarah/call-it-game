@@ -5,7 +5,9 @@ import express, {
   type Response,
 } from 'express';
 import { z } from 'zod';
+import { guestPlayer, playerOf } from '../auth/guest.js';
 import { cardTypes, toCaseView } from '../cases/caseSchema.js';
+import type { Store } from '../db/store.js';
 import { PlayError, type PlayService } from '../plays/playService.js';
 
 const callBody = z.object({
@@ -28,28 +30,52 @@ function handle(fn: (req: Request, res: Response) => Promise<void>): RequestHand
 }
 
 /** The JSON API under /api. Kept separate from the server so tests can mount it alone. */
-export function apiRouter(plays: PlayService): express.Router {
+export function apiRouter(plays: PlayService, store: Store): express.Router {
   const router = express.Router();
   router.use(express.json({ limit: '16kb' }));
+  // Players are guests until accounts arrive. Only starting a play creates one.
+  const newOrKnownPlayer = guestPlayer(store, { create: true });
+  const knownPlayer = guestPlayer(store, { create: false });
 
   // Today's case for this player, without answers. `date` is the player's
-  // local date so the case switches at their midnight.
+  // local date so the case switches at their midnight. One play per player
+  // per date: asking again returns the same play and where it stands.
   router.get(
     '/cases/today',
+    newOrKnownPlayer,
     handle(async (req, res) => {
       const query = dateQuery.safeParse(req.query);
       if (!query.success) {
         res.status(400).json({ error: 'date must be YYYY-MM-DD' });
         return;
       }
-      const date = query.data.date ?? new Date().toISOString().slice(0, 10);
-      const { caseData, play } = await plays.start(date);
-      res.json(toCaseView(caseData, play.id));
+      const date = query.data.date ?? plays.today();
+      const { caseData, play, progress } = await plays.start(playerOf(req), date);
+      res.setHeader('Cache-Control', 'no-store');
+      res.json({ ...toCaseView(caseData, play.id), progress });
+    }),
+  );
+
+  // Lifetime stats and the shift streak. `date` is the player's local date.
+  router.get(
+    '/me/stats',
+    knownPlayer,
+    handle(async (req, res) => {
+      const query = dateQuery.safeParse(req.query);
+      if (!query.success) {
+        res.status(400).json({ error: 'date must be YYYY-MM-DD' });
+        return;
+      }
+      // A visitor with no player yet simply has empty stats.
+      const stats = await plays.stats(req.playerId, query.data.date ?? plays.today());
+      res.setHeader('Cache-Control', 'no-store');
+      res.json(stats);
     }),
   );
 
   router.post(
     '/plays/:playId/call',
+    knownPlayer,
     handle(async (req, res) => {
       const body = callBody.safeParse(req.body);
       if (!body.success) {
@@ -57,7 +83,7 @@ export function apiRouter(plays: PlayService): express.Router {
         return;
       }
       const playId = req.params.playId ?? '';
-      const outcome = await plays.call(playId, body.data.answer, body.data.flipped);
+      const outcome = await plays.call(req.playerId, playId, body.data.answer, body.data.flipped);
       res.json(outcome);
     }),
   );

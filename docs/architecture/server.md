@@ -8,7 +8,11 @@ the Flutter web build as static files. Entry: `server/src/index.ts`; wiring:
 src/
   cases/      caseSchema.ts (zod schema, toCaseView strips answers), scoring.ts (judge + score),
               caseStore.ts (CaseStore interface, FileCaseStore reading shared/cases)
-  plays/      playService.ts (one player's attempt at one case; the server is the judge)
+  plays/      playService.ts (plays, one per player per local date; the server is the judge),
+              streaks.ts (shift streak with a weekly call-out, pure)
+  db/         store.ts (Store interface), memoryStore.ts, postgresStore.ts, migrations.ts,
+              index.ts (createStore: Postgres when DATABASE_URL is set, else memory)
+  auth/       guest.ts (guest player cookie; accounts link to the same player id later)
   http/       api.ts (routes under /api)
 ```
 
@@ -17,16 +21,43 @@ src/
 | Route | Does |
 | --- | --- |
 | `GET /health` | `{ ok: true }` for Railway's health check |
-| `GET /api/cases/today?date=YYYY-MM-DD` | Starts a play of the player's local-date case. Returns the case without answers, plus `playId` |
-| `POST /api/plays/:playId/call` | Body `{ answer, flipped }`. Returns `{ verdict }`, plus `debrief` (diagnosis, pearl, author, score, label) when the case ends |
+| `GET /api/cases/today?date=YYYY-MM-DD` | The player's play of their local-date case, started on first ask and resumed after. Returns the case without answers, `playId`, and `progress` (`wrong`, `nearMisses`, `finished`, plus `debrief` once finished) |
+| `POST /api/plays/:playId/call` | Body `{ answer, flipped }`. Returns `{ verdict }`, plus `debrief` (diagnosis, pearl, author, score, label) when the case ends. Another player's play is a 404 |
+| `GET /api/me/stats?date=YYYY-MM-DD` | `played`, `solved`, `solveRate` (%), `averageScore`, `labels` (count per result label), `streak` (`current`, `best`, `callOutAvailable`), `lastPlayed` |
+
+`date` is the player's local date and must be a real day within one day of the server's UTC date
+(time zones span UTC-12 to UTC+14). Without it the server's UTC date is used. Dates only move
+forward for a player: after playing a day, an earlier day is refused (409). So at most one extra
+day (tomorrow's case) is reachable early.
+
+## Players and persistence
+
+The player comes from the `callit_player` cookie (HttpOnly, SameSite=Lax, Secure over HTTPS,
+about 400 days, refreshed each visit). Only `GET /api/cases/today` creates a new guest when the
+cookie is missing or unknown; the other routes treat such a visitor as having no plays, so bots
+do not fill the players table. Accounts will attach to this player id so a guest keeps their
+stats. The cookie is same-origin: a client on another origin (for example `flutter run` against
+the API on another port) would need CORS with credentials, which we do not enable.
+
+Known gap: `flipped` in a call comes from the client, so the score it feeds into stats can be
+inflated. Recording card flips on the server is a later change.
+
+A player has at most one play per local date (unique index in Postgres). Calls save with a
+version check, so two tabs calling at once cannot double count; the loser gets a 409.
+
+Streak rule (GDD "Shift streak"): consecutive days with a finished case, any result. One missed
+day per ISO week is covered by a free call-out; two missed days in a row break it.
+
+Postgres migrations live in `src/db/migrations.ts` and run on startup under an advisory lock.
+Never edit a shipped migration; append a new one. `src/db/store.test.ts` runs the same contract
+against both stores; the Postgres half needs `TEST_DATABASE_URL` (CI provides one).
 
 Scoring follows the GDD: `max(0, 100 - 15F - 25W - 5N) + 10` if there were no wrong calls, and
 three wrong calls end the case with 0 ("Transferred").
 
 ## What comes next
 
-- Persistence: a Postgres `CaseStore` and `PlayService` behind the same interfaces, with plays
-  tied to a guest or account id. Until then plays are in memory and lost on restart.
+- Cases in Postgres (scheduling by date) behind the same `CaseStore` interface.
 - Accounts: guest first, then Google sign-in and email links via Resend, borrowing the WordLevs
   approach without sharing code.
 - Rooms: real-time features (live case races) register a Colyseus room in
