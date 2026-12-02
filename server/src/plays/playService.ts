@@ -8,6 +8,7 @@ import {
   score,
   type Verdict,
 } from '../cases/scoring.js';
+import { diagnoses } from '../diagnoses/diagnosisList.js';
 
 /** One player's attempt at one case. The server is the only judge. */
 export interface Play {
@@ -70,7 +71,7 @@ export class PlayService {
     const caseData = await this.cases.get(play.caseId);
     if (!caseData) throw new PlayError(404, 'Unknown case');
 
-    const verdict = judgeAnswer(caseData, answer);
+    const verdict = judgeAnswer(caseData, answer, diagnoses);
     if (verdict === 'wrong') play.wrong += 1;
     if (verdict === 'nearMiss') play.nearMisses += 1;
 
