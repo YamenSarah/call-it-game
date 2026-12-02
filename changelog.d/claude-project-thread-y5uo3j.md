@@ -1,10 +1,7 @@
-### Added
+### Changed
 
-- **Intern office home screen.** The app opens on the pixel-art Intern office. Tapping a prop
-  walks the intern over; the case file (marked with a bobbing arrow) opens today's case, and the
-  board, locker, PC and door say "coming soon". A Today card shows the chief complaint and a See
-  patient button. The case screen has a back arrow to the office.
-- **Bedside art.** The bedside scene shows the ward room and one of five calm patients, with
-  symptom bubbles over the patient and a bubble beside the head that reacts to the last card,
-  a miss or a correct call. Cases may name a `patient` look and `symptoms`; without them the
-  patient is matched to the age and sex in the chief complaint.
+- **The office is built from tiles and props.** The Intern office was one painted picture; it is
+  now an 8x8 floor of 32x16 isometric parquet tiles, two walls, and 14 separate pieces
+  (desk and PC, chair, filing cabinet, locker, plants, rug, window, league board, clock, door).
+  Furniture is depth-sorted with the intern, so the intern walks behind the desk and in front of
+  it. The room is smaller in tiles, so the intern is about 1.5x bigger relative to it.
