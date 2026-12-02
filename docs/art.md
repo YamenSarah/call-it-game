@@ -20,7 +20,10 @@ Players should solve the case without feeling bad for the patient.
 
 | File (`app/assets/images/`) | What | PixelLab job |
 | --- | --- | --- |
-| `office/intern_office.png` | Intern office, 384x416, no people | 5b1bb558-8d93-4966-9837-57a7b64f6fe1 |
+| `office/floor_a.png`, `floor_b.png` | 32x32 iso parquet tile (top vertex at 16,12) and its mirror | iso tile f78183ba-260b-4454-8264-42b3a5b1d710, recoloured by `tool/office/floor_tiles.py` |
+| `office/walls.png` | Both back walls, 272x240 | drawn by `tool/office/walls.py` (no AI) |
+| `office/<furniture>.png` | Desk, chair, filing cabinet, locker, plants, bin, rug, papers, coffee table | object f8b0c221-433a-48b8-a4b1-1a10c37a9bde, cropped by `tool/office/props.py` |
+| `office/window.png`, `board.png`, `clock.png`, `door.png` | Wall decor drawn flat, then sheared 2:1 onto the wall | object c2898dd8-56b0-419a-a477-5fdfe0b989c7, `tool/office/props.py` |
 | `office/intern.png` | The player's intern, 48x96 (feet at 24,84) | d0aa83ad-69cb-4f9c-8d41-b8b300668c79 #0 |
 | `bedside/ward_room.png` | Ward with an empty bed, 192x144 | 510ab29b-4aa5-404d-ac83-fec7273549d7 |
 | `bedside/patients/*.png` | 5 patients, 66x72 patches drawn at (64,24) | aabfd24d (pat_4), 5e5f8559, 52304aa4, 6a668e55, 2c0fa41e |
@@ -31,9 +34,21 @@ was inpainted back into that same room, then cut to the patch where it differs f
 room. That is why the patches line up to the pixel and why the patient sprite must not move:
 its transparent pixels rely on the room underneath.
 
-Office props are tap areas over the single room image (`OfficeProp` holds their hit boxes and
-where the intern stands). If the room art changes, re-measure them; `office_game_test.dart`
-checks they stay on the canvas and don't overlap.
+### How the office is built
+
+The office is assembled in Flame, not painted as one picture (Dec 2, 2026, after Yamen's
+feedback). `OfficeGrid` is an 8x8 floor of 32x16 iso tiles with 88 px walls on a 272x240 canvas;
+the room is kept small in tiles so the intern (about 27x68 px) reads at a good size.
+`OfficeLayout` lists every piece: floor pieces sit on a tile footprint and are depth-sorted with
+the intern by their front corner, so the intern walks behind the desk and in front of it; wall
+pieces sit at an even pixel distance along a wall so their 2:1 steps match it. Props with an
+`OfficeProp` are tappable; the intern walks to the prop's stand tile first.
+
+To change the room: move pieces in `OfficeLayout`, re-run the golden
+(`flutter test --tags golden --update-goldens`) and look at `test/office/goldens/office_scene.png`.
+New furniture: generate it with `create_1_direction_object` (64 px, office palette), add it to
+`tool/office/props.py`, and add a piece. Changing the grid numbers means re-running
+`tool/office/walls.py`.
 
 ### Adding a patient look
 

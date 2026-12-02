@@ -87,7 +87,8 @@ where it differs from the Flame 1.38 we use.
 
 ## Art
 
-Pixel art from PixelLab. Constants: office 32x16 isometric tiles, 88px walls, characters about
-16x30, office canvas 384x416; bedside scene 192x144 shown at 2x. Style locked Dec 2, 2026
+Pixel art from PixelLab. Constants: office 32x16 isometric tiles on an 8x8 floor, 88px walls,
+office canvas 272x240 with the intern about 27x68 (changed Dec 2, 2026 so the intern reads
+bigger); bedside scene 192x144 shown at 2x. Style locked Dec 2, 2026
 (office cozy warm, bedside clean clinical warmed, calm patients); rules and asset provenance in
 `docs/art.md`.

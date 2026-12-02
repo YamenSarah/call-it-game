@@ -12,6 +12,7 @@ class Intern extends SpriteComponent with HasGameReference<OfficeGame> {
         // The feet: the sprite stands at x 24, y 84 of its 48x96 canvas.
         anchor: const Anchor(0.5, 0.875),
         paint: Paint()..filterQuality = FilterQuality.none,
+        priority: OfficeGame.depthPriority(position?.y ?? 0),
       );
 
   static const String assetPath = 'office/intern.png';
@@ -55,12 +56,21 @@ class Intern extends SpriteComponent with HasGameReference<OfficeGame> {
     final travel = speed * dt;
     if (distance <= travel) {
       position.setFrom(_target);
+      _sortByDepth();
       _onArrive = null;
       onArrive();
       return;
     }
     _step.scale(travel / distance);
     position.add(_step);
+    _sortByDepth();
+  }
+
+  /// Keeps the intern behind what is in front of them and in front of what
+  /// is behind, as they walk.
+  void _sortByDepth() {
+    final depth = OfficeGame.depthPriority(position.y);
+    if (depth != priority) priority = depth;
   }
 
   /// A one-pixel hop every other step while walking, so it reads as a walk.
