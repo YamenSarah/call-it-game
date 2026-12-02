@@ -14,6 +14,7 @@ final class CaseState extends Equatable {
     this.flipped = const [],
     this.mood = PatientMood.calm,
     this.lastVerdict,
+    this.calls = const [],
     this.debrief,
   });
 
@@ -26,9 +27,20 @@ final class CaseState extends Equatable {
   final List<CardType> flipped;
   final PatientMood mood;
   final CallVerdict? lastVerdict;
+
+  /// Every diagnosis called so far, oldest first.
+  final List<CallAttempt> calls;
   final Debrief? debrief;
 
   bool isFlipped(CardType type) => flipped.contains(type);
+
+  /// The most recent call, for the feedback line under the findings.
+  CallAttempt? get lastCall => calls.isEmpty ? null : calls.last;
+
+  int get heartsLost => CaseBloc.startingHearts - hearts;
+
+  int get nearMisses =>
+      calls.where((call) => call.verdict == CallVerdict.nearMiss).length;
 
   CaseState copyWith({
     CaseStatus? status,
@@ -38,6 +50,7 @@ final class CaseState extends Equatable {
     List<CardType>? flipped,
     PatientMood? mood,
     CallVerdict? lastVerdict,
+    List<CallAttempt>? calls,
     Debrief? debrief,
   }) => CaseState(
     status: status ?? this.status,
@@ -47,6 +60,7 @@ final class CaseState extends Equatable {
     flipped: flipped ?? this.flipped,
     mood: mood ?? this.mood,
     lastVerdict: lastVerdict ?? this.lastVerdict,
+    calls: calls ?? this.calls,
     debrief: debrief ?? this.debrief,
   );
 
@@ -59,6 +73,7 @@ final class CaseState extends Equatable {
     flipped,
     mood,
     lastVerdict,
+    calls,
     debrief,
   ];
 }

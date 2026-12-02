@@ -41,14 +41,26 @@ const Debrief kTestDebrief = Debrief(
   pearl: 'Inferior ST elevation with reciprocal changes is a STEMI.',
   author: 'Dr. Test',
   score: 85,
+  label: 'Sharp call',
 );
 
-/// Answers "inferior stemi" as correct and "acs" as a near miss.
+/// What the server sends after the third wrong call.
+const Debrief kTransferredDebrief = Debrief(
+  diagnosis: 'Inferior STEMI',
+  pearl: 'Inferior ST elevation with reciprocal changes is a STEMI.',
+  author: 'Dr. Test',
+  score: 0,
+  label: 'Transferred',
+);
+
+/// Answers "inferior stemi" as correct and "acs" as a near miss. Like the
+/// server, the third wrong call ends the case with a transferred debrief.
 class FakeCaseRepository implements CaseRepository {
   new({this.caseView = kTestCase});
 
   final CaseView caseView;
   final List<String> calls = [];
+  int _wrong = 0;
 
   @override
   Future<CaseView> fetchToday() async => caseView;
@@ -66,7 +78,10 @@ class FakeCaseRepository implements CaseRepository {
         debrief: kTestDebrief,
       ),
       'acs' => const CallResult(verdict: CallVerdict.nearMiss),
-      _ => const CallResult(verdict: CallVerdict.wrong),
+      _ => CallResult(
+        verdict: CallVerdict.wrong,
+        debrief: ++_wrong >= 3 ? kTransferredDebrief : null,
+      ),
     };
   }
 }

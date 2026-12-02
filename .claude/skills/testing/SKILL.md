@@ -35,7 +35,11 @@ Rules:
 - Goldens use `TestViewport` (`test/helpers/viewports.dart`): iphone-se 375x553, iphone-16
   393x659, android-small 360x640, phone-landscape 844x340, chromebook 1366x657 (the WordLevs
   set). Render the page with `showScene: false`; the game loop never settles.
-- Golden text renders in the Ahem test font (boxes), so goldens check layout, not typography. An
+- Goldens render real text so PR reviewers can read them: `test/flutter_test_config.dart` loads
+  Roboto and Material Icons from the Flutter SDK cache and a small emoji subset from
+  `test/fonts/`. Pump with `pumpWithBloc` (it uses `testTheme()`, which adds the emoji fallback).
+  Goldens are generated on Linux like CI and compared pixel for pixel. An emoji a golden needs
+  that the subset lacks renders as a box: add it to the subset (`test/fonts/README.md`). An
   overflow fails the test before the image comparison; fix the layout, don't hide the error.
 - When a golden fails, look at `test/**/failures/*` (the diff images) before updating.
 - Mock with `mocktail` (`MockBloc` from `bloc_test`). Don't add `mockito`/`build_runner`, even
