@@ -1,5 +1,7 @@
 import 'package:app/daily_case/data/case_repository.dart';
 import 'package:app/daily_case/models/case_models.dart';
+import 'package:app/diagnosis/data/diagnosis_repository.dart';
+import 'package:app/diagnosis/models/diagnosis.dart';
 
 /// A small case that never changes, for widget and golden tests.
 const CaseView kTestCase = CaseView(
@@ -83,5 +85,34 @@ class FakeCaseRepository implements CaseRepository {
         debrief: ++_wrong >= 3 ? kTransferredDebrief : null,
       ),
     };
+  }
+}
+
+/// A few vocabulary entries, enough to show suggestions in tests.
+const List<Diagnosis> kTestDiagnoses = [
+  Diagnosis(name: 'Acute coronary syndrome', aliases: ['ACS']),
+  Diagnosis(name: 'Aortic dissection'),
+  Diagnosis(
+    name: 'Inferior STEMI',
+    aliases: ['inferior MI', 'inferior myocardial infarction'],
+  ),
+  Diagnosis(name: 'Myocardial infarction', aliases: ['MI', 'heart attack']),
+  Diagnosis(name: 'Pericarditis'),
+  Diagnosis(name: 'Pneumonia'),
+  Diagnosis(name: 'Pulmonary embolism', aliases: ['PE']),
+  Diagnosis(name: 'STEMI', aliases: ['ST elevation myocardial infarction']),
+];
+
+/// Serves [kTestDiagnoses], or fails when [fails] is set.
+class FakeDiagnosisRepository implements DiagnosisRepository {
+  new({this.diagnoses = kTestDiagnoses, this.fails = false});
+
+  final List<Diagnosis> diagnoses;
+  final bool fails;
+
+  @override
+  Future<List<Diagnosis>> fetchAll() async {
+    if (fails) throw DiagnosisRepositoryException(503);
+    return diagnoses;
   }
 }

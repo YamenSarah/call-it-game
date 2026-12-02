@@ -1,5 +1,6 @@
 import 'package:app/app/app.dart';
 import 'package:app/daily_case/data/case_repository.dart';
+import 'package:app/diagnosis/data/diagnosis_repository.dart';
 import 'package:app/observability/sentry_setup.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
@@ -10,14 +11,16 @@ const String _apiBaseUrl = String.fromEnvironment('API_BASE_URL');
 
 Future<void> main() async {
   final baseUri = _apiBaseUrl.isEmpty ? Uri.base : Uri.parse(_apiBaseUrl);
-  await runWithSentry(
-    () => App(
-      caseRepository: HttpCaseRepository(
+  await runWithSentry(() {
+    // Records API calls as spans and reports failed requests to Sentry.
+    // Without a DSN it behaves like a plain http.Client.
+    final client = SentryHttpClient();
+    return App(
+      caseRepository: HttpCaseRepository(baseUri: baseUri, client: client),
+      diagnosisRepository: HttpDiagnosisRepository(
         baseUri: baseUri,
-        // Records API calls as spans and reports failed requests to Sentry.
-        // Without a DSN it behaves like a plain http.Client.
-        client: SentryHttpClient(),
+        client: client,
       ),
-    ),
-  );
+    );
+  });
 }

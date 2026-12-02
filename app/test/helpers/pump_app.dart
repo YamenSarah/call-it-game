@@ -1,17 +1,39 @@
+import 'dart:async';
+
 import 'package:app/app/app.dart';
+import 'package:app/diagnosis/bloc/diagnosis_list_cubit.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'fakes.dart';
+
 extension PumpApp on WidgetTester {
-  /// Pumps [widget] inside the app theme with [bloc] provided above it.
+  /// Pumps [widget] inside the app theme with [bloc] provided above it,
+  /// and a [DiagnosisListCubit] for the call box's suggestions ([diagnoses],
+  /// or one loading [kTestDiagnoses] when not given).
   Future<void> pumpWithBloc<B extends BlocBase<Object?>>(
     Widget widget, {
     required B bloc,
+    DiagnosisListCubit? diagnoses,
   }) {
     return pumpWidget(
-      BlocProvider<B>.value(
-        value: bloc,
+      MultiBlocProvider(
+        providers: [
+          BlocProvider<B>.value(value: bloc),
+          if (diagnoses != null)
+            BlocProvider.value(value: diagnoses)
+          else
+            BlocProvider(
+              create: (_) {
+                final cubit = DiagnosisListCubit(
+                  repository: FakeDiagnosisRepository(),
+                );
+                unawaited(cubit.load());
+                return cubit;
+              },
+            ),
+        ],
         child: MaterialApp(
           debugShowCheckedModeBanner: false,
           theme: testTheme(),

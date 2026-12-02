@@ -24,8 +24,23 @@ Cases are JSON files in `shared/cases/<slug>.json`, validated by `caseSchema` in
 - `author`, `reviewers` (physicians who signed it), `sources` (at least one reference).
 - `scheduledFor`: optional day the case runs, see Scheduling.
 
-Answers are matched after normalisation (lower case, punctuation and extra spaces removed), so
-list real variants, not capitalisation variants.
+Answers are matched after normalisation (lower case, accents, punctuation and extra spaces
+removed, British "ae"/"oe" read as "e"), so list real variants, not capitalisation or
+haem/hem spelling variants.
+
+## The diagnosis list
+
+`shared/diagnoses/diagnoses.json` is the vocabulary behind the call box's autocomplete: one
+fixed list (`name` plus exact-synonym `aliases`) served to every player at `GET /api/diagnoses`.
+Never filter or order it by case, and never add a field that marks case answers. Rules:
+
+- Every case's `diagnosis` must be a name or alias in the list (a test checks), so players can
+  pick it. When it is missing, add the general entry too (adding only zebras would point at them).
+- An answer that a case doesn't list is also judged through the list: if it names an entry, the
+  entry's other names are tried against `accepted`, then `nearMiss`. So aliases must be exact
+  synonyms at the same specificity. "MI" is an alias of "Myocardial infarction", never of
+  "Inferior STEMI". Tests fail if an alias would turn a listed near miss into a correct answer.
+- A name or alias may appear in one entry only.
 
 ## Status flow
 
