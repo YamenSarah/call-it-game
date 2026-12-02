@@ -1,4 +1,6 @@
 import 'package:app/diagnosis/bloc/diagnosis_list_cubit.dart';
+import 'package:app/diagnosis/data/diagnosis_repository.dart';
+import 'package:app/diagnosis/models/diagnosis.dart';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -35,6 +37,16 @@ void main() {
     );
 
     blocTest<DiagnosisListCubit, DiagnosisListState>(
+      'treats a malformed payload as a failure',
+      build: () => DiagnosisListCubit(repository: _MalformedRepository()),
+      act: (cubit) => cubit.load(),
+      expect: () => [
+        const DiagnosisListState(status: DiagnosisListStatus.loading),
+        const DiagnosisListState(status: DiagnosisListStatus.failure),
+      ],
+    );
+
+    blocTest<DiagnosisListCubit, DiagnosisListState>(
       'loads only once',
       build: () => DiagnosisListCubit(repository: FakeDiagnosisRepository()),
       act: (cubit) async {
@@ -47,4 +59,12 @@ void main() {
       ],
     );
   });
+}
+
+/// What a missing `name` in the JSON does: a TypeError, not an Exception.
+class _MalformedRepository implements DiagnosisRepository {
+  @override
+  Future<List<Diagnosis>> fetchAll() async => [
+    Diagnosis.fromJson(const {'aliases': <String>[]}),
+  ];
 }

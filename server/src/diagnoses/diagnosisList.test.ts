@@ -150,4 +150,30 @@ describe('shared/diagnoses/diagnoses.json', () => {
       }
     }
   });
+
+  it('pins every verdict the list adds to a case', async () => {
+    // Synonym judging changes how cases score, and no physician signs this
+    // file the way they sign a case. So every answer the list makes correct
+    // or a near miss, beyond the case's own lists, is pinned here: an edit to
+    // diagnoses.json that changes scoring changes this snapshot, which the
+    // PR must call out for the reviewer. Update with: npx vitest run -u
+    const added: Record<string, Record<string, string>> = {};
+    for (const { caseData } of await readCaseFiles(casesDir)) {
+      const listed = new Set(
+        [...caseData.answers.accepted, ...caseData.answers.nearMiss].map(normalizeAnswer),
+      );
+      const extra: Record<string, string> = {};
+      for (const entry of diagnoses.entries) {
+        for (const term of [entry.name, ...entry.aliases]) {
+          if (listed.has(normalizeAnswer(term))) continue;
+          const verdict = judgeAnswer(caseData, term, diagnoses);
+          if (verdict !== 'wrong') extra[term] = verdict;
+        }
+      }
+      added[caseData.id] = extra;
+    }
+    await expect(`${JSON.stringify(added, null, 2)}\n`).toMatchFileSnapshot(
+      './__snapshots__/synonymVerdicts.json',
+    );
+  });
 });

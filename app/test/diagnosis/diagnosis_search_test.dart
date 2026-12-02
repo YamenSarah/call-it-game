@@ -12,6 +12,7 @@ void main() {
         'guillain barre syndrome',
       );
       expect(foldDiagnosis('Sjögren'), 'sjogren');
+      expect(foldDiagnosis('Sjo\u0308gren'), 'sjogren');
       expect(foldDiagnosis('Haemorrhagic stroke'), 'hemorrhagic stroke');
       expect(foldDiagnosis('Oesophageal varices'), 'esophageal varices');
       expect(foldDiagnosis("Wegener's"), 'wegener s');

@@ -110,6 +110,8 @@ const _accents = {
 };
 
 final _accented = RegExp('[${_accents.keys.join()}]');
+// Combining accents, from text typed or pasted in decomposed form (NFD).
+final _marks = RegExp(r'\p{M}', unicode: true);
 final _punctuation = RegExp(r'[^\p{L}\p{N}\s]', unicode: true);
 final _britishDigraph = RegExp('ae|oe');
 final _spaces = RegExp(r'\s+');
@@ -120,6 +122,7 @@ final _spaces = RegExp(r'\s+');
 String foldDiagnosis(String text) => text
     .toLowerCase()
     .replaceAllMapped(_accented, (m) => _accents[m[0]]!)
+    .replaceAll(_marks, '')
     .replaceAll(_punctuation, ' ')
     .replaceAll(_britishDigraph, 'e')
     .replaceAll(_spaces, ' ')

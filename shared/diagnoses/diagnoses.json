@@ -35,7 +35,7 @@
     { "name": "Addison disease", "aliases": ["Addison's disease", "Addisons disease"] },
     { "name": "Adrenal crisis", "aliases": ["Addisonian crisis"] },
     { "name": "Adrenal insufficiency" },
-    { "name": "Adrenal mass", "aliases": ["adrenal incidentaloma"] },
+    { "name": "Adrenal mass" },
     { "name": "Alcohol withdrawal" },
     { "name": "Alcoholic hepatitis" },
     { "name": "Alcoholic ketoacidosis" },

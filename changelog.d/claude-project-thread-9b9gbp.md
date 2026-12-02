@@ -16,5 +16,8 @@
   diagnosis list, and the entry's other names are tried against the case's accepted answers and
   near misses ("Wegener's granulomatosis" now counts for granulomatosis with polyangiitis). The
   case's own lists always decide first, and tests check that no listed near miss becomes correct.
+  Every verdict the list adds is pinned in
+  `server/src/diagnoses/__snapshots__/synonymVerdicts.json`, so a list edit that changes scoring
+  shows up in review (today: 7 extra answers across 5 cases, 1 correct and 6 near misses).
 - **Answer matching ignores accents and British "ae"/"oe".** "Sjögren", "haemorrhage" and
   "oesophageal" match "Sjogren", "hemorrhage" and "esophageal".

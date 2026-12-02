@@ -36,7 +36,8 @@ export class DiagnosisList {
   /** Normalized name or alias -> every normalized term of its entry. */
   private readonly terms = new Map<string, readonly string[]>();
 
-  constructor(file: DiagnosisFile) {
+  /** Validates `file` (anything parsed from JSON) and indexes its terms. */
+  constructor(file: unknown) {
     const parsed = diagnosisFileSchema.parse(file);
     this.version = parsed.version;
     this.entries = parsed.diagnoses.map(({ name, aliases }) => ({
@@ -69,9 +70,8 @@ export class DiagnosisList {
 }
 
 export function loadDiagnosisList(file: string): DiagnosisList {
-  const raw: unknown = JSON.parse(readFileSync(file, 'utf8'));
   try {
-    return new DiagnosisList(diagnosisFileSchema.parse(raw));
+    return new DiagnosisList(JSON.parse(readFileSync(file, 'utf8')));
   } catch (error) {
     throw new Error(`${file}: ${error instanceof Error ? error.message : String(error)}`, {
       cause: error,

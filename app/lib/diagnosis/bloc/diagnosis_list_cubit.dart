@@ -42,7 +42,9 @@ class DiagnosisListCubit extends Cubit<DiagnosisListState> {
           search: DiagnosisSearch(diagnoses),
         ),
       );
-    } on Exception {
+    } on Object {
+      // Any failure, including a malformed payload (a TypeError), leaves
+      // the call box as plain text entry.
       emit(const DiagnosisListState(status: DiagnosisListStatus.failure));
     }
   }

@@ -40,6 +40,10 @@ Never filter or order it by case, and never add a field that marks case answers.
   entry's other names are tried against `accepted`, then `nearMiss`. So aliases must be exact
   synonyms at the same specificity. "MI" is an alias of "Myocardial infarction", never of
   "Inferior STEMI". Tests fail if an alias would turn a listed near miss into a correct answer.
+- Every verdict the list adds to a case is pinned in
+  `server/src/diagnoses/__snapshots__/synonymVerdicts.json`. If an edit to the list or a case
+  changes it, update it (`npx vitest run -u` in `server/`) and list the changed lines in the PR
+  for the physician reviewer, because they change how a case scores.
 - A name or alias may appear in one entry only.
 
 ## Status flow
