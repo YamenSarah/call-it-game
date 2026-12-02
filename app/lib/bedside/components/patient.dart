@@ -1,41 +1,65 @@
 import 'dart:ui';
 
+import 'package:app/bedside/bedside_game.dart';
+import 'package:app/bedside/components/patient_look.dart';
 import 'package:app/daily_case/bloc/case_bloc.dart';
 import 'package:flame/components.dart';
 import 'package:flame_bloc/flame_bloc.dart';
 
-/// Stand-in patient: a block whose colour shows the mood until the PixelLab
-/// sprites land. Swap the render for a sprite group keyed by [mood]; keep the
-/// bloc wiring as it is.
+/// The patient in the bed. Always calm and upright (art/STYLE.md): the
+/// sprite never changes with the mood; `MoodBubble` and `SymptomBubbles`
+/// show it instead. The sprite stays still because its transparent pixels
+/// rely on the ward room underneath lining up exactly.
 class Patient extends PositionComponent
-    with FlameBlocListenable<CaseBloc, CaseState> {
-  new({super.position}) : super(size: Vector2(48, 56), anchor: Anchor.center);
+    with
+        HasGameReference<BedsideGame>,
+        FlameBlocListenable<CaseBloc, CaseState> {
+  new()
+    : super(
+        position: Vector2(PatientLook.offsetX, PatientLook.offsetY),
+        size: Vector2(PatientLook.width, PatientLook.height),
+      );
 
   PatientMood mood = PatientMood.calm;
 
-  // Reused every frame; never allocate in render or update.
-  final Paint _paint = Paint()..color = _moodColors[PatientMood.calm]!;
+  /// Null until a case has loaded; the bed stays empty until then.
+  PatientLook? look;
 
-  static const Map<PatientMood, Color> _moodColors = {
-    PatientMood.calm: Color(0xFF8FB6D9),
-    PatientMood.talking: Color(0xFFD6DDE2),
-    PatientMood.worried: Color(0xFFF0B44C),
-    PatientMood.pain: Color(0xFFFF6B5E),
-    PatientMood.relieved: Color(0xFF5BE37D),
-  };
+  final Map<PatientLook, Sprite> _sprites = {};
+  final Paint _paint = Paint()..filterQuality = FilterQuality.none;
+
+  @override
+  Future<void> onLoad() async {
+    for (final look in PatientLook.values) {
+      _sprites[look] = Sprite(game.images.fromCache(look.assetPath));
+    }
+  }
 
   @override
   bool listenWhen(CaseState previousState, CaseState newState) =>
-      previousState.mood != newState.mood;
+      previousState.mood != newState.mood ||
+      previousState.caseView != newState.caseView;
+
+  @override
+  void onInitialState(CaseState state) => onNewState(state);
 
   @override
   void onNewState(CaseState state) {
     mood = state.mood;
-    _paint.color = _moodColors[mood]!;
+    final caseView = state.caseView;
+    look = caseView == null
+        ? null
+        : PatientLook.resolve(
+            caseId: caseView.id,
+            name: caseView.patient,
+            chiefComplaint: caseView.chiefComplaint,
+          );
   }
 
   @override
   void render(Canvas canvas) {
-    canvas.drawRect(size.toRect(), _paint);
+    final sprite = _sprites[look];
+    if (sprite == null) return;
+    sprite.render(canvas, overridePaint: _paint);
   }
 }

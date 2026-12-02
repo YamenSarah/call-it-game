@@ -114,9 +114,23 @@ class _Controls extends StatelessWidget {
       children: [
         Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-          child: Text(
-            state.caseView!.chiefComplaint,
-            style: Theme.of(context).textTheme.titleMedium,
+          child: Row(
+            children: [
+              // Back to the office when the case was opened from it.
+              if (ModalRoute.of(context)?.canPop ?? false)
+                IconButton(
+                  key: const Key('back-to-office'),
+                  tooltip: 'Back to the office',
+                  onPressed: () => Navigator.of(context).maybePop(),
+                  icon: const Icon(Icons.arrow_back),
+                ),
+              Expanded(
+                child: Text(
+                  state.caseView!.chiefComplaint,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+              ),
+            ],
           ),
         ),
         Expanded(

@@ -10,7 +10,7 @@ Read `docs/architecture/flutter-flame-bloc.md` once; this is the working checkli
 ## Structure
 
 - Feature folders under `app/lib/<feature>/` with `bloc/`, `models/`, `data/`, `view/` (and
-  `view/widgets/`). Flame scenes get their own feature folder (`bedside/`, later `office/`) with
+  `view/widgets/`). Flame scenes get their own feature folder (`bedside/`, `office/`) with
   the `FlameGame` at the top and components in `components/`.
 - One file per public widget or component. `main.dart` only builds dependencies and calls
   `runApp`.
