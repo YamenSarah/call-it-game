@@ -14,7 +14,7 @@ Quick start (Node 24, Flutter 3.50):
 ```bash
 cd app && flutter pub get && flutter build web --no-web-resources-cdn --web-content-hash && cd ..
 cd server && npm ci && npm run dev    # http://localhost:8080
-scripts/check.sh                      # every check CI runs
+scripts/check.sh                      # every check; required before a PR (CI is paused)
 ```
 
 Contributors and agents: read `CLAUDE.md` first.

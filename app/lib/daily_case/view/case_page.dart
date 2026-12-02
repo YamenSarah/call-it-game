@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:app/bedside/bedside_game.dart';
 import 'package:app/daily_case/bloc/case_bloc.dart';
 import 'package:app/daily_case/view/widgets/call_box.dart';
+import 'package:app/daily_case/view/widgets/call_feedback.dart';
 import 'package:app/daily_case/view/widgets/card_hand.dart';
 import 'package:app/daily_case/view/widgets/debrief_panel.dart';
 import 'package:app/daily_case/view/widgets/findings_panel.dart';
@@ -100,7 +101,8 @@ class _CaseLayout extends StatelessWidget {
   }
 }
 
-/// Complaint, findings or debrief, the card hand and the call box.
+/// Complaint, findings or debrief, feedback on the last call, the card
+/// hand and the call box.
 class _Controls extends StatelessWidget {
   const new({required this.state});
 
@@ -139,6 +141,7 @@ class _Controls extends StatelessWidget {
               : FindingsPanel(state: state),
         ),
         if (!over) ...[
+          CallFeedback(state: state),
           CardHand(state: state),
           CallBox(enabled: state.status == CaseStatus.playing),
         ],

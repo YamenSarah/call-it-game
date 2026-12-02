@@ -128,6 +128,17 @@ enum CallVerdict {
       CallVerdict.values.firstWhere((verdict) => verdict.name == value);
 }
 
+/// One diagnosis the player called and how the server judged it.
+class CallAttempt extends Equatable {
+  const new({required this.answer, required this.verdict});
+
+  final String answer;
+  final CallVerdict verdict;
+
+  @override
+  List<Object?> get props => [answer, verdict];
+}
+
 /// The server's answer to one call.
 class CallResult extends Equatable {
   const new({required this.verdict, this.debrief});
@@ -154,6 +165,7 @@ class Debrief extends Equatable {
     required this.pearl,
     required this.author,
     required this.score,
+    required this.label,
   });
 
   factory fromJson(Map<String, dynamic> json) => Debrief(
@@ -161,6 +173,7 @@ class Debrief extends Equatable {
     pearl: json['pearl'] as String,
     author: json['author'] as String,
     score: json['score'] as int,
+    label: json['label'] as String,
   );
 
   final String diagnosis;
@@ -168,6 +181,10 @@ class Debrief extends Equatable {
   final String author;
   final int score;
 
+  /// The server's result label: "Sharp call", "Solid workup", "Got there"
+  /// or "Transferred".
+  final String label;
+
   @override
-  List<Object?> get props => [diagnosis, pearl, author, score];
+  List<Object?> get props => [diagnosis, pearl, author, score, label];
 }

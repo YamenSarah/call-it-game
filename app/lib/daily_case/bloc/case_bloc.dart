@@ -64,13 +64,13 @@ class CaseBloc extends Bloc<CaseEvent, CaseState> {
         answer: event.answer,
         flipped: state.flipped,
       );
-      emit(_applyResult(result));
+      emit(_applyResult(event.answer, result));
     } on Exception {
       emit(state.copyWith(status: CaseStatus.playing));
     }
   }
 
-  CaseState _applyResult(CallResult result) {
+  CaseState _applyResult(String answer, CallResult result) {
     final hearts = result.verdict == CallVerdict.wrong
         ? state.hearts - 1
         : state.hearts;
@@ -79,6 +79,10 @@ class CaseBloc extends Bloc<CaseEvent, CaseState> {
       status: over ? CaseStatus.debrief : CaseStatus.playing,
       hearts: hearts,
       lastVerdict: result.verdict,
+      calls: [
+        ...state.calls,
+        CallAttempt(answer: answer, verdict: result.verdict),
+      ],
       debrief: result.debrief,
       mood: switch (result.verdict) {
         CallVerdict.correct => PatientMood.relieved,

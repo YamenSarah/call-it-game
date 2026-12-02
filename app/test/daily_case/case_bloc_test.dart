@@ -56,9 +56,33 @@ void main() {
         playing().copyWith(
           hearts: 2,
           lastVerdict: CallVerdict.wrong,
+          calls: [
+            const CallAttempt(answer: 'pneumonia', verdict: CallVerdict.wrong),
+          ],
           mood: PatientMood.worried,
         ),
       ],
+    );
+
+    blocTest<CaseBloc, CaseState>(
+      'a near miss keeps every heart and records the call',
+      build: () => CaseBloc(repository: repository),
+      seed: playing,
+      act: (bloc) => bloc.add(const DiagnosisCalled('ACS')),
+      expect: () => [
+        playing().copyWith(status: CaseStatus.calling),
+        playing().copyWith(
+          lastVerdict: CallVerdict.nearMiss,
+          calls: [
+            const CallAttempt(answer: 'ACS', verdict: CallVerdict.nearMiss),
+          ],
+          mood: PatientMood.worried,
+        ),
+      ],
+      verify: (bloc) {
+        expect(bloc.state.heartsLost, 0);
+        expect(bloc.state.nearMisses, 1);
+      },
     );
 
     blocTest<CaseBloc, CaseState>(
