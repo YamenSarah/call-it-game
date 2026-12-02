@@ -1,6 +1,5 @@
 import 'package:app/office/models/facing.dart';
 import 'package:app/office/models/office_spot.dart';
-import 'package:app/office/models/tile.dart';
 
 /// Who can be on stage in the office.
 enum Actor {
@@ -40,28 +39,21 @@ sealed class SceneStep {
   const new();
 }
 
-/// Puts [actor] on stage at [tile].
+/// Puts [actor] on stage at [spot], facing the way the spot says.
 final class Enter extends SceneStep {
-  const new(this.actor, this.tile, this.facing);
-
-  new at(Actor actor, OfficeSpot spot) : this(actor, spot.tile, spot.facing);
+  const new at(this.actor, this.spot);
 
   final Actor actor;
-  final Tile tile;
-  final Facing facing;
+  final OfficeSpot spot;
 }
 
-/// Walks [actor] to [tile], tile by tile, then turns them to [facing].
-/// The scene waits for the arrival unless [wait] is false.
+/// Walks [actor] to [spot], tile by tile, then turns them the way the spot
+/// says. The scene waits for the arrival unless [wait] is false.
 final class WalkTo extends SceneStep {
-  const new(this.actor, this.tile, {this.facing, this.wait = true});
-
-  new spot(Actor actor, OfficeSpot spot, {bool wait = true})
-    : this(actor, spot.tile, facing: spot.facing, wait: wait);
+  const new spot(this.actor, this.spot, {this.wait = true});
 
   final Actor actor;
-  final Tile tile;
-  final Facing? facing;
+  final OfficeSpot spot;
   final bool wait;
 }
 
@@ -87,7 +79,7 @@ final class Say extends SceneStep {
 final class Sign extends SceneStep {
   const new(this.piece, this.text, {this.icon, this.seconds = 1.8});
 
-  /// The furniture's image name in `OfficeLayout`.
+  /// The furniture's name in the Tiled map.
   final String piece;
   final String text;
 

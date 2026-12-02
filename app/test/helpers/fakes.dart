@@ -1,3 +1,4 @@
+import 'package:app/audio/sound_player.dart';
 import 'package:app/daily_case/data/case_repository.dart';
 import 'package:app/daily_case/models/case_models.dart';
 import 'package:app/diagnosis/data/diagnosis_repository.dart';
@@ -149,4 +150,31 @@ class FakeStatsRepository implements StatsRepository {
     if (fail) throw StatsRepositoryException(503);
     return stats;
   }
+}
+
+/// Remembers what was asked of it instead of making noise.
+class RecordingSoundPlayer implements SoundPlayer {
+  final List<Sfx> played = [];
+  bool sound = true;
+  bool music = true;
+  bool musicStarted = false;
+  bool paused = false;
+
+  @override
+  void configure({required bool sound, required bool music}) {
+    this.sound = sound;
+    this.music = music;
+  }
+
+  @override
+  void play(Sfx sound) => played.add(sound);
+
+  @override
+  void startMusic() => musicStarted = true;
+
+  @override
+  void setPaused({required bool paused}) => this.paused = paused;
+
+  @override
+  Future<void> dispose() async {}
 }

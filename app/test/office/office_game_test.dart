@@ -8,14 +8,12 @@ import 'package:app/office/components/office_piece_sprite.dart';
 import 'package:app/office/models/facing.dart';
 import 'package:app/office/models/intro_scenario.dart';
 import 'package:app/office/models/office_grid.dart';
-import 'package:app/office/models/office_layout.dart';
 import 'package:app/office/models/office_spot.dart';
 import 'package:app/office/models/scene_script.dart';
 import 'package:app/office/models/tile.dart';
 import 'package:app/office/office_game.dart';
 import 'package:flame_test/flame_test.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -65,7 +63,7 @@ void main() {
         final pieces = game.world.children.whereType<OfficePieceSprite>();
 
         expect(floor.tileCount, OfficeGrid.cols * OfficeGrid.rows);
-        expect(pieces, hasLength(OfficeLayout.pieces.length));
+        expect(pieces, hasLength(game.map.pieces.length));
         // Nobody is in until the player walks in.
         expect(game.cast, isEmpty);
       },
@@ -77,12 +75,12 @@ void main() {
       (game) async {
         await openIdle(game);
         final intern = game.intern!;
-        expect(intern.tile, OfficeSpot.rug.tile);
+        expect(intern.tile, game.map.spot(OfficeSpot.rug).tile);
 
         var arrived = false;
         intern.walkTo(
-          OfficeSpot.desk.tile,
-          facing: OfficeSpot.desk.facing,
+          game.map.spot(OfficeSpot.desk).tile,
+          facing: game.map.spot(OfficeSpot.desk).facing,
           onArrive: () => arrived = true,
         );
         final visited = <Tile>[intern.tile];
@@ -93,7 +91,7 @@ void main() {
         }
 
         expect(arrived, isTrue);
-        expect(visited.last, OfficeSpot.desk.tile);
+        expect(visited.last, game.map.spot(OfficeSpot.desk).tile);
         for (var i = 1; i < visited.length; i++) {
           final dCol = visited[i].col - visited[i - 1].col;
           final dRow = visited[i].row - visited[i - 1].row;
@@ -104,12 +102,12 @@ void main() {
           );
         }
         final center = OfficeGrid.tileCenter(
-          OfficeSpot.desk.tile.col,
-          OfficeSpot.desk.tile.row,
+          game.map.spot(OfficeSpot.desk).tile.col,
+          game.map.spot(OfficeSpot.desk).tile.row,
         );
         expect(intern.position.x, center.dx);
         expect(intern.position.y, center.dy);
-        expect(intern.facing, OfficeSpot.desk.facing);
+        expect(intern.facing, game.map.spot(OfficeSpot.desk).facing);
         expect(intern.pose, Pose.idle);
       },
     );
@@ -134,35 +132,54 @@ void main() {
       (game) async {
         await openIdle(game);
         var arrived = false;
-        final blocked = OfficeLayout.pieces
-            .firstWhere((p) => p.name == 'desk')
-            .footprint
-            .first;
-        game.intern!.walkTo(blocked, onArrive: () => arrived = true);
+        game.intern!.walkTo(
+          game.map.blocked.first,
+          onArrive: () => arrived = true,
+        );
 
         expect(arrived, isTrue);
-        expect(game.intern!.tile, OfficeSpot.rug.tile);
+        expect(game.intern!.tile, game.map.spot(OfficeSpot.rug).tile);
       },
     );
 
     testWithGame<OfficeGame>(
-      'sorts the intern by depth as they walk around the desk',
+      'sorts the intern by the floor they stand on, like a tile RPG',
       create,
       (game) async {
         await openIdle(game);
         final intern = game.intern!;
-        final desk = game.world.children
+        OfficePieceSprite sprite(String name) => game.world.children
             .whereType<OfficePieceSprite>()
-            .singleWhere((p) => p.piece.name == 'desk');
+            .singleWhere((p) => p.piece.name == name);
+        final desk = sprite('desk');
+        final cabinet = sprite('filing_cabinet');
 
-        // On the rug, in front of the desk.
+        // On the rug: in front of everything along the walls.
         expect(intern.priority, greaterThan(desk.priority));
+        expect(intern.priority, greaterThan(cabinet.priority));
 
-        // At the window, behind it.
-        intern.walkTo(OfficeSpot.window.tile);
+        // Walking to the desk, the intern stays in front of it the whole
+        // way: no popping behind a wide piece.
+        var arrived = false;
+        intern.walkTo(
+          game.map.spot(OfficeSpot.desk).tile,
+          onArrive: () => arrived = true,
+        );
+        for (var i = 0; i < 200 && !arrived; i++) {
+          game.update(0.05);
+          expect(intern.priority, greaterThan(desk.priority));
+        }
+        expect(arrived, isTrue);
+
+        // In the corner by the window, behind the cabinet that stands
+        // further along the same wall.
+        final box = cabinet.piece.box!;
+        final behind = Tile(box.c0.toInt(), box.r0.toInt() - 1);
+        intern.walkTo(behind);
         await run(game, 6);
-        expect(intern.tile, OfficeSpot.window.tile);
-        expect(intern.priority, lessThan(desk.priority));
+        expect(intern.tile, behind);
+        expect(intern.priority, lessThan(cabinet.priority));
+        expect(intern.priority, greaterThan(desk.priority));
       },
     );
 
@@ -175,13 +192,13 @@ void main() {
         await heard(game);
 
         expect(game.director.isIntroPlaying, isTrue);
-        expect(game.intern!.tile, OfficeSpot.door.tile);
+        expect(game.intern!.tile, game.map.spot(OfficeSpot.door).tile);
         expect(game.intern!.isWalking, isTrue);
 
         // The pager scene: walk to the desk, pages pile up.
         await run(game, 8);
         await game.ready();
-        expect(game.intern!.tile, OfficeSpot.desk.tile);
+        expect(game.intern!.tile, game.map.spot(OfficeSpot.desk).tile);
         expect(game.world.children.whereType<Bubble>(), isNotEmpty);
         expect(office.state.phase, OfficePhase.intro);
 
@@ -235,7 +252,7 @@ void main() {
         final resident = game.cast[Actor.resident]!;
 
         await run(game, 4);
-        expect(resident.tile, OfficeSpot.visitor.tile);
+        expect(resident.tile, game.map.spot(OfficeSpot.visitor).tile);
 
         await run(game, 30);
         await game.ready();
@@ -259,7 +276,7 @@ void main() {
         await heard(game);
 
         expect(game.cast.keys, [Actor.intern]);
-        expect(game.intern!.tile, OfficeSpot.rug.tile);
+        expect(game.intern!.tile, game.map.spot(OfficeSpot.rug).tile);
         expect(game.world.children.whereType<Bubble>(), isEmpty);
         expect(game.director.isIntroPlaying, isFalse);
       },
@@ -272,7 +289,7 @@ void main() {
         await openIdle(game);
         await run(game, 20);
 
-        expect(game.intern!.tile, OfficeSpot.rug.tile);
+        expect(game.intern!.tile, game.map.spot(OfficeSpot.rug).tile);
         expect(game.intern!.isWalking, isFalse);
         expect(game.director.currentActivity, isNull);
         expect(game.world.children.whereType<Bubble>(), isEmpty);
@@ -289,30 +306,9 @@ void main() {
           ..playNextScene();
         await heard(game);
 
-        expect(office.state.scenario, IntroScenario.preRounds);
+        expect(office.state.scenario, IntroScenario.pager.next);
         expect(game.director.isIntroPlaying, isTrue);
       },
     );
-  });
-
-  group(OfficeLayout, () {
-    test('every piece sits on the office canvas', () {
-      const canvas = Rect.fromLTWH(0, 0, OfficeGrid.width, OfficeGrid.height);
-      for (final piece in OfficeLayout.pieces) {
-        // A rough size is enough to catch a piece placed off the room.
-        final topLeft = piece.topLeft(const Size(30, 40));
-        expect(canvas.contains(topLeft), isTrue, reason: piece.name);
-      }
-    });
-
-    test('wall pieces sit at even distances so they follow the wall', () {
-      for (final piece in OfficeLayout.pieces) {
-        if (piece.mount != Mount.leftWall && piece.mount != Mount.rightWall) {
-          continue;
-        }
-        final topLeft = piece.topLeft(const Size(40, 60));
-        expect(topLeft.dx, topLeft.dx.roundToDouble(), reason: piece.name);
-      }
-    });
   });
 }

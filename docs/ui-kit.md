@@ -13,14 +13,22 @@ and update that golden.
 - `Palette`: every colour. Feature code never writes a hex value.
 - `Space`: the spacing steps (`xs` to `xl`). `kPixel` (2) is the size of one drawn pixel: borders,
   bevels and shadows are whole multiples of it. `kMaxContentWidth` (480) caps a column.
-- `GameText`: the type scale. Two bundled variable fonts (OFL, `assets/fonts/`):
-  - Pixelify Sans for the game's voice: `logo`, `title`, `heading`, `button`, `label`.
+- `GameText`: the type scale. Bundled fonts (OFL, `assets/fonts/`):
+  - Jersey for the game's voice: `logo`, `title`, `heading`, `button`, `label`. It is a pixel
+    face drawn once per size (Jersey 10, 15, 20), and each family is only used at a whole
+    multiple of its own size, which keeps it sharp and easy to read. It replaced Pixelify Sans
+    on Dec 2, 2026 (hard to read small). Do not set other font sizes on these styles.
   - Nunito for anything a clinician reads: `body`, `bodyLarge`, `bodySmall`. Complaints,
     findings and pearls are never in a pixel face.
-  - `number` and `numberSmall` are Nunito too, because the pixel face's 5 looks like an S.
-    Scores, counts, streaks, vitals and clock times use them.
+  - `number` and `numberSmall` are Nunito too, with tabular figures. Scores, counts, streaks,
+    vitals and clock times use them.
   - Colour comes from the extension: `.onPaper`, `.onPaperSoft`, `.onNight`, `.onNightSoft`.
 - `buildTheme()` is the app theme; `fadeRoute` is the page transition.
+- `UiScale` (in `MaterialApp.builder`) draws the whole app 1.5x or 2x larger on big desktop
+  windows, so screens are designed once, for a phone and a small laptop. A wide screen puts its
+  scene and a 440 px panel side by side and centres the pair (`OfficePage`).
+- Controls make their own sound: `PixelButton` and `PixelPressable` take a `sound` (`Sfx.tap` by
+  default) and `PixelSheet.show` plays the paper. See "Sound" in `docs/art.md`.
 
 ## Components (`widgets/`)
 

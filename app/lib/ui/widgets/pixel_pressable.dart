@@ -1,3 +1,4 @@
+import 'package:app/audio/sound_player.dart';
 import 'package:app/ui/tokens.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -9,10 +10,19 @@ import 'package:material_ui/material_ui.dart';
 /// [builder] draws the control and is told whether it is held down. The
 /// caller wraps it in the `Semantics` that says what the control is.
 class PixelPressable extends StatefulWidget {
-  const new({required this.onTap, required this.builder, super.key});
+  const new({
+    required this.onTap,
+    required this.builder,
+    this.sound = Sfx.tap,
+    super.key,
+  });
 
   /// Null disables the control: no focus, no cursor, no taps.
   final VoidCallback? onTap;
+
+  /// What a tap sounds like; null for a control that makes its own sound
+  /// (a workup card) or none.
+  final Sfx? sound;
 
   /// Builds the control; `pressed` is true while a tap is held on it.
   final Widget Function(BuildContext context, {required bool pressed}) builder;
@@ -31,7 +41,12 @@ class _PixelPressableState extends State<PixelPressable> {
     if (_pressed != value) setState(() => _pressed = value);
   }
 
-  void _activate() => widget.onTap?.call();
+  void _activate() {
+    final onTap = widget.onTap;
+    if (onTap == null) return;
+    if (widget.sound case final sound?) SoundScope.of(context).play(sound);
+    onTap();
+  }
 
   @override
   Widget build(BuildContext context) => FocusableActionDetector(

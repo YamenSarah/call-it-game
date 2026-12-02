@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:app/audio/sound_player.dart';
 import 'package:app/office/bloc/office_cubit.dart';
 import 'package:app/office/components/bubble.dart';
 import 'package:app/office/components/office_character.dart';
@@ -80,9 +81,7 @@ class SceneDirector extends Component
     game
       ..clearBubbles()
       ..clearVisitors();
-    if (settle) {
-      game.place(Actor.intern, OfficeSpot.rug.tile, OfficeSpot.rug.facing);
-    }
+    if (settle) game.place(Actor.intern, OfficeSpot.rug);
   }
 
   @override
@@ -108,6 +107,10 @@ class SceneDirector extends Component
   bool _nextScene() {
     if (_introPlaying) {
       _introPlaying = false;
+      // A visitor a script forgot to send home walks out on their own.
+      for (final actor in game.cast.keys.toList()) {
+        if (actor != Actor.intern) _leave(actor);
+      }
       bloc.introFinished();
     }
     if (_still || bloc.state.phase != OfficePhase.idle) {
@@ -130,11 +133,12 @@ class SceneDirector extends Component
 
   void _play(SceneStep step) {
     switch (step) {
-      case Enter(:final actor, :final tile, :final facing):
-        game.place(actor, tile, facing);
-      case WalkTo(:final actor, :final tile, :final facing, :final wait):
+      case Enter(:final actor, :final spot):
+        game.place(actor, spot);
+      case WalkTo(:final actor, :final spot, :final wait):
         final character = game.cast[actor];
         if (character == null) return;
+        final (:tile, :facing) = game.map.spot(spot);
         _walking = wait;
         character.walkTo(
           tile,
@@ -156,11 +160,13 @@ class SceneDirector extends Component
           ),
         );
         character.hold(Pose.talk);
+        game.sound.play(Sfx.talk);
         _posing = character;
         _wait = seconds + 0.25;
       case Sign(:final piece, :final text, :final icon, :final seconds):
         final top = game.topOfPiece(piece);
         if (top == null) return;
+        if (icon == 'pager') game.sound.play(Sfx.pager);
         game.addBubble(
           Bubble(
             kind: BubbleKind.sign,
@@ -193,16 +199,23 @@ class SceneDirector extends Component
       case Pause(:final seconds):
         _wait = seconds;
       case Leave(:final actor, :final wait):
-        final character = game.cast[actor];
-        if (character == null) return;
-        _walking = wait;
-        character.walkTo(
-          OfficeSpot.door.tile,
-          onArrive: () {
-            game.exit(actor);
-            if (wait) _walking = false;
-          },
-        );
+        _leave(actor, wait: wait);
     }
+  }
+
+  /// Walks [actor] out through the door, if they are on stage. With [wait]
+  /// the script holds until they are gone.
+  void _leave(Actor actor, {bool wait = false}) {
+    final character = game.cast[actor];
+    if (character == null) return;
+    // Before walkTo: with no path it arrives at once.
+    _walking = wait;
+    character.walkTo(
+      game.map.spot(OfficeSpot.door).tile,
+      onArrive: () {
+        game.exit(actor);
+        if (wait) _walking = false;
+      },
+    );
   }
 }

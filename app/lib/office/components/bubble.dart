@@ -48,11 +48,17 @@ class Bubble extends PositionComponent with HasGameReference<OfficeGame> {
   /// A pixel icon: the whole bubble for an emote, a prefix for a sign.
   final String? icon;
 
-  static const double maxTextWidth = 128;
+  static const double maxTextWidth = 256;
   static const double charsPerSecond = 38;
-  static const double _padX = 5;
-  static const double _padY = 3;
-  static const double _tail = 4;
+  static const double _padX = 10;
+  static const double _padY = 6;
+  static const double _tail = 8;
+
+  /// Icons are 16 px art shown at twice the size, like the room.
+  static const double _iconSize = 32;
+
+  /// One step of the bubble's pixel outline.
+  static const double _px = 2;
 
   final Paint _fill = Paint()..isAntiAlias = false;
   final Paint _line = Paint()..isAntiAlias = false;
@@ -84,17 +90,20 @@ class Bubble extends PositionComponent with HasGameReference<OfficeGame> {
     final icon = this.icon;
     if (icon != null) _icon = Sprite(game.images.fromCache('icons/$icon.png'));
     if (kind == BubbleKind.emote) {
-      _boxWidth = 22;
-      _boxHeight = 22;
+      _boxWidth = _iconSize + 6 * _px;
+      _boxHeight = _iconSize + 6 * _px;
     } else {
       // Size the box for the whole line so it does not grow as it types.
       _painter
         ..text = TextSpan(text: text, style: _style)
         ..layout(maxWidth: maxTextWidth);
-      final iconWidth = _icon == null ? 0 : 18;
+      final iconWidth = _icon == null ? 0 : _iconSize + 2 * _px;
       _boxWidth = (_painter.width + iconWidth + 2 * _padX).ceilToDouble();
       _boxHeight = math
-          .max(_painter.height + 2 * _padY, _icon == null ? 0.0 : 20.0)
+          .max(
+            _painter.height + 2 * _padY,
+            _icon == null ? 0.0 : _iconSize + 4 * _px,
+          )
           .ceilToDouble();
       _textTop = ((_boxHeight - _painter.height) / 2).floorToDouble();
     }
@@ -124,17 +133,16 @@ class Bubble extends PositionComponent with HasGameReference<OfficeGame> {
   /// with a small bounce.
   void _follow() {
     final at = anchorAt();
-    final bounce = kind == BubbleKind.emote && _age < 0.18 ? 3.0 : 0.0;
+    final bounce = kind == BubbleKind.emote && _age < 0.18 ? 6.0 : 0.0;
     position.setValues(
       (at.x - _boxWidth / 2)
           .roundToDouble()
-          .clamp(2, OfficeGrid.width - _boxWidth - 2)
+          .clamp(4, OfficeGrid.width - _boxWidth - 4)
           .toDouble(),
-      math.max(1, (at.y - _boxHeight - _tail + bounce).roundToDouble()),
+      math.max(2, (at.y - _boxHeight - _tail + bounce).roundToDouble()),
     );
-    _tailX = (at.x - position.x)
-        .roundToDouble()
-        .clamp(6, _boxWidth - 7)
+    _tailX = (((at.x - position.x) / _px).roundToDouble() * _px)
+        .clamp(12, _boxWidth - 14)
         .toDouble();
   }
 
@@ -144,26 +152,28 @@ class Bubble extends PositionComponent with HasGameReference<OfficeGame> {
   void render(Canvas canvas) {
     final w = _boxWidth;
     final h = _boxHeight;
-    // Outline with one pixel cut from each corner, then the fill.
+    const p = _px;
+    // Outline with one step cut from each corner, then the fill.
     canvas
-      ..drawRect(Rect.fromLTWH(1, 0, w - 2, h), _line)
-      ..drawRect(Rect.fromLTWH(0, 1, w, h - 2), _line)
-      ..drawRect(Rect.fromLTWH(2, 1, w - 4, h - 2), _fill)
-      ..drawRect(Rect.fromLTWH(1, 2, w - 2, h - 4), _fill);
+      ..drawRect(Rect.fromLTWH(p, 0, w - 2 * p, h), _line)
+      ..drawRect(Rect.fromLTWH(0, p, w, h - 2 * p), _line)
+      ..drawRect(Rect.fromLTWH(2 * p, p, w - 4 * p, h - 2 * p), _fill)
+      ..drawRect(Rect.fromLTWH(p, 2 * p, w - 2 * p, h - 4 * p), _fill);
     if (kind != BubbleKind.sign) {
       // A stepped tail pointing down at the speaker.
+      final x = _tailX;
       canvas
-        ..drawRect(Rect.fromLTWH(_tailX - 2, h - 1, 5, 2), _line)
-        ..drawRect(Rect.fromLTWH(_tailX - 1, h + 1, 3, 1), _line)
-        ..drawRect(Rect.fromLTWH(_tailX, h + 2, 1, 1), _line)
-        ..drawRect(Rect.fromLTWH(_tailX - 1, h - 2, 3, 2), _fill)
-        ..drawRect(Rect.fromLTWH(_tailX, h, 1, 1), _fill);
+        ..drawRect(Rect.fromLTWH(x - 2 * p, h - p, 5 * p, 2 * p), _line)
+        ..drawRect(Rect.fromLTWH(x - p, h + p, 3 * p, p), _line)
+        ..drawRect(Rect.fromLTWH(x, h + 2 * p, p, p), _line)
+        ..drawRect(Rect.fromLTWH(x - p, h - 2 * p, 3 * p, 2 * p), _fill)
+        ..drawRect(Rect.fromLTWH(x, h, p, p), _fill);
     }
     final icon = _icon;
     if (kind == BubbleKind.emote) {
       icon?.renderRect(
         canvas,
-        const Rect.fromLTWH(3, 3, 16, 16),
+        const Rect.fromLTWH(3 * p, 3 * p, _iconSize, _iconSize),
         overridePaint: _iconPaint,
       );
       return;
@@ -172,10 +182,10 @@ class Bubble extends PositionComponent with HasGameReference<OfficeGame> {
     if (icon != null) {
       icon.renderRect(
         canvas,
-        Rect.fromLTWH(3, (h - 16) / 2, 16, 16),
+        Rect.fromLTWH(3 * p, (h - _iconSize) / 2, _iconSize, _iconSize),
         overridePaint: _iconPaint,
       );
-      textX += 18;
+      textX += _iconSize + 2 * p;
     }
     if (_shown > 0) {
       // The pixel font sits on whole art pixels.

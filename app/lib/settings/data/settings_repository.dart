@@ -1,41 +1,59 @@
 import 'package:shared_preferences/shared_preferences.dart';
 
+/// The on/off settings a player has, their storage key and their default.
+enum Setting {
+  /// Skip the office scenes and keep the intern still.
+  reducedMotion('reduced_motion', fallback: false),
+
+  /// Sound effects.
+  sound('sound', fallback: true),
+
+  /// The office music.
+  music('music', fallback: true);
+
+  new(this.key, {required this.fallback});
+
+  final String key;
+  final bool fallback;
+}
+
 /// The player's own settings, kept on the device.
 abstract interface class SettingsRepository {
-  Future<bool> loadReducedMotion();
+  Future<bool> load(Setting setting);
 
-  Future<void> saveReducedMotion({required bool value});
+  Future<void> save(Setting setting, {required bool value});
 }
 
 /// Settings in the browser's local storage (or the platform's equivalent).
 class PrefsSettingsRepository implements SettingsRepository {
-  static const String _reducedMotionKey = 'reduced_motion';
-
   @override
-  Future<bool> loadReducedMotion() async {
+  Future<bool> load(Setting setting) async {
     final prefs = await SharedPreferences.getInstance();
-    return prefs.getBool(_reducedMotionKey) ?? false;
+    return prefs.getBool(setting.key) ?? setting.fallback;
   }
 
   @override
-  Future<void> saveReducedMotion({required bool value}) async {
+  Future<void> save(Setting setting, {required bool value}) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(_reducedMotionKey, value);
+    await prefs.setBool(setting.key, value);
   }
 }
 
 /// Settings that last as long as the object: tests, and the fallback when
 /// storage is blocked.
 class MemorySettingsRepository implements SettingsRepository {
-  new({this.reducedMotion = false});
+  new({bool reducedMotion = false}) {
+    values[Setting.reducedMotion] = reducedMotion;
+  }
 
-  bool reducedMotion;
+  final Map<Setting, bool> values = {};
 
   @override
-  Future<bool> loadReducedMotion() async => reducedMotion;
+  Future<bool> load(Setting setting) async =>
+      values[setting] ?? setting.fallback;
 
   @override
-  Future<void> saveReducedMotion({required bool value}) async {
-    reducedMotion = value;
+  Future<void> save(Setting setting, {required bool value}) async {
+    values[setting] = value;
   }
 }

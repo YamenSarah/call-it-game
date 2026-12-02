@@ -1,7 +1,9 @@
 import 'dart:math' as math;
 
+import 'package:app/audio/sound_player.dart';
 import 'package:app/bedside/bedside_game.dart';
 import 'package:app/daily_case/bloc/case_bloc.dart';
+import 'package:app/daily_case/models/case_models.dart';
 import 'package:app/daily_case/view/widgets/call_box.dart';
 import 'package:app/daily_case/view/widgets/call_feedback.dart';
 import 'package:app/daily_case/view/widgets/card_hand.dart';
@@ -29,7 +31,16 @@ class CasePage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       body: SafeArea(
-        child: BlocBuilder<CaseBloc, CaseState>(
+        child: BlocConsumer<CaseBloc, CaseState>(
+          // Each call the server has judged gets its sound.
+          listenWhen: (before, after) =>
+              after.calls.length > before.calls.length,
+          listener: (context, state) =>
+              SoundScope.of(context).play(switch (state.lastCall!.verdict) {
+                CallVerdict.correct => Sfx.correct,
+                CallVerdict.nearMiss => Sfx.nearMiss,
+                CallVerdict.wrong => Sfx.wrong,
+              }),
           builder: (context, state) => switch (state.status) {
             CaseStatus.initial || CaseStatus.loading => Center(
               child: PulseLine(

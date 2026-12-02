@@ -1,3 +1,4 @@
+import 'package:app/audio/sound_player.dart';
 import 'package:app/ui/text_styles.dart';
 import 'package:app/ui/tokens.dart';
 import 'package:app/ui/widgets/pixel_box.dart';
@@ -28,8 +29,12 @@ class PixelButton extends StatefulWidget {
     this.icon,
     this.expand = false,
     this.compact = false,
+    this.sound = Sfx.tap,
     super.key,
   });
+
+  /// What a press sounds like.
+  final Sfx sound;
 
   final String label;
   final VoidCallback? onPressed;
@@ -95,6 +100,7 @@ class _PixelButtonState extends State<PixelButton> {
 
   void _activate() {
     if (!_enabled) return;
+    SoundScope.of(context).play(widget.sound);
     widget.onPressed!();
   }
 

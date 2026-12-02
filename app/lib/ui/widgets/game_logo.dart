@@ -7,16 +7,16 @@ import 'package:material_ui/material_ui.dart';
 /// The game's name in the pixel face with a hard drop shadow and an ECG
 /// trace under it. The name comes from [kGameName] (docs/renaming.md).
 class GameLogo extends StatelessWidget {
-  const new({this.size = 56, this.animate = true, super.key});
+  const new({this.size = 60, this.animate = true, super.key});
 
-  /// Font size of the name.
+  /// Font size of the name: a multiple of 10, the logo face's pixel grid.
   final double size;
   final bool animate;
 
   @override
   Widget build(BuildContext context) {
     final style = GameText.logo.copyWith(fontSize: size);
-    final drop = (size / 14).roundToDouble();
+    final drop = (size / 15).roundToDouble();
     return Semantics(
       header: true,
       label: kGameName,

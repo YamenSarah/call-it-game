@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:app/audio/sound_player.dart';
 import 'package:app/daily_case/bloc/case_bloc.dart';
 import 'package:app/daily_case/view/case_page.dart';
 import 'package:app/menu/view/how_to_play_sheet.dart';
@@ -36,6 +37,9 @@ class OfficePage extends StatefulWidget {
   /// tests in test/office/.
   final bool showScene;
 
+  /// The controls panel beside the office on a wide window.
+  static const double widePanelWidth = 440;
+
   static const List<PixelTab> tabs = [
     PixelTab(id: 'league', label: 'League', icon: 'trophy'),
     PixelTab(id: 'stats', label: 'Stats', icon: 'stats'),
@@ -57,6 +61,8 @@ class _OfficePageState extends State<OfficePage> {
     _entered = true;
     context.read<OfficeCubit>().entered(reducedMotion: _reducedMotion(context));
     unawaited(context.read<StatsCubit>().refresh());
+    // The player tapped Start shift to get here, so browsers allow sound.
+    SoundScope.of(context).startMusic();
   }
 
   /// The player's own setting, or the device's.
@@ -108,35 +114,51 @@ class _OfficePageState extends State<OfficePage> {
         body: SafeArea(
           child: LayoutBuilder(
             builder: (context, constraints) {
-              // Rotated phones and laptops: office left, controls right.
+              // Rotated phones, laptops and desktops: the office and a
+              // panel of controls side by side, centred together so a wide
+              // window has even margins instead of a stretched gap.
               if (constraints.maxWidth > constraints.maxHeight * 1.2) {
-                return Row(
-                  children: [
-                    Expanded(
-                      child: Padding(
-                        padding: const EdgeInsets.all(Space.s),
-                        child: Center(child: _Stage(scene: scene)),
-                      ),
-                    ),
-                    SizedBox(
-                      width: math.min(
-                        kMaxContentWidth,
-                        constraints.maxWidth / 2,
-                      ),
-                      child: Padding(
-                        padding: const EdgeInsets.all(Space.m),
+                final panelWidth = math.min(
+                  OfficePage.widePanelWidth,
+                  constraints.maxWidth / 2,
+                );
+                final sceneHeight = constraints.maxHeight - 2 * Space.s;
+                final sceneWidth = math.min(
+                  sceneHeight *
+                      OfficeGame.logicalWidth /
+                      OfficeGame.logicalHeight,
+                  constraints.maxWidth - panelWidth - Space.xl - 2 * Space.s,
+                );
+                return Center(
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      SizedBox(width: sceneWidth, child: scene),
+                      const SizedBox(width: Space.xl),
+                      SizedBox(
+                        width: panelWidth - Space.s,
                         child: Column(
                           mainAxisAlignment: MainAxisAlignment.center,
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             const _Hud(),
                             const SizedBox(height: Space.s),
+                            // Fixed height, so the card under it does not
+                            // jump when the scene ends.
+                            const SizedBox(
+                              height: 48,
+                              child: Align(
+                                alignment: Alignment.centerLeft,
+                                child: SceneBanner(),
+                              ),
+                            ),
+                            const SizedBox(height: Space.s),
                             controls,
                           ],
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 );
               }
               return Center(
@@ -244,7 +266,10 @@ class _OfficeScene extends StatefulWidget {
 
 class _OfficeSceneState extends State<_OfficeScene> {
   // The game outlives rebuilds.
-  late final OfficeGame _game = OfficeGame(officeCubit: widget.officeCubit);
+  late final OfficeGame _game = OfficeGame(
+    officeCubit: widget.officeCubit,
+    sound: SoundScope.of(context),
+  );
 
   @override
   Widget build(BuildContext context) => Semantics(

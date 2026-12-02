@@ -15,6 +15,7 @@ Product docs live outside the repo. Start at the hub, which links everything els
 - `app/` Flutter 3.50 + Flame 1.38 client, web first. Feature folders under `lib/`:
   `daily_case/` (bloc, models, data, view), `office/` (the home screen and its Flame scene),
   `bedside/` (the case's Flame scene), `menu/` (splash, title, help), `settings/`, `stats/`,
+  `audio/` (sound effects and music),
   and `ui/` (the UI kit every screen is built from; `docs/ui-kit.md`).
 - `server/` TypeScript API and game server: Express 4 + Colyseus 0.16 on Node 24, zod, vitest.
   The server is the only judge of answers and scores; answers never reach the client.
@@ -94,8 +95,9 @@ where it differs from the Flame 1.38 we use.
 
 ## Art
 
-Pixel art from PixelLab. Constants: office 32x16 isometric tiles on an 8x8 floor, 88px walls,
-office canvas 272x240 with characters about 27x64 on 72 px sheets, walking tile by tile
-(changed Dec 2, 2026 so the intern reads bigger); bedside scene 192x144 shown at 2x. Style locked Dec 2, 2026
-(office cozy warm, bedside clean clinical warmed, calm patients); rules and asset provenance in
-`docs/art.md`.
+Pixel art and sound from PixelLab. Constants: office 64x32 isometric tiles on an 8x8 floor,
+176px walls, office canvas 544x480 with characters about 103 px tall on 112 px canvases, walking
+tile by tile (doubled Dec 2, 2026 for sharper sprites); bedside scene 192x144 shown at 2x. The
+office layout is the Tiled map `app/assets/maps/intern_office.tmj`; render it with
+`tool/office/render_map.py`. Style locked Dec 2, 2026 (office cozy warm, bedside clean clinical
+warmed, calm patients); rules and asset provenance in `docs/art.md`.

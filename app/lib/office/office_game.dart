@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:math' as math;
 
+import 'package:app/audio/sound_player.dart';
 import 'package:app/office/bloc/office_cubit.dart';
 import 'package:app/office/components/bubble.dart';
 import 'package:app/office/components/office_character.dart';
@@ -9,51 +10,57 @@ import 'package:app/office/components/office_piece_sprite.dart';
 import 'package:app/office/components/office_walls.dart';
 import 'package:app/office/components/scene_director.dart';
 import 'package:app/office/models/character_sheet.dart';
-import 'package:app/office/models/facing.dart';
 import 'package:app/office/models/idle_activity.dart';
 import 'package:app/office/models/intro_scenario.dart';
+import 'package:app/office/models/iso_depth.dart';
 import 'package:app/office/models/office_grid.dart';
-import 'package:app/office/models/office_layout.dart';
+import 'package:app/office/models/office_map.dart';
+import 'package:app/office/models/office_spot.dart';
 import 'package:app/office/models/scene_script.dart';
-import 'package:app/office/models/tile.dart';
 import 'package:flame/components.dart';
 import 'package:flame/game.dart';
 import 'package:flame_bloc/flame_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The Intern office: the home screen's scene. An isometric tile floor, two
-/// walls, separate furniture sprites and animated characters, all
-/// depth-sorted together.
+/// The Intern office: the home screen's scene. The room is a Tiled map
+/// ([OfficeMap]): an isometric tile floor, two walls, furniture sprites and
+/// animated characters, depth-sorted together by the floor they stand on
+/// ([IsoDepth]), the way a tile-based RPG does it.
 ///
 /// The room is a stage, not a control surface. It plays an opening scene
 /// ([IntroScenario]) and then the intern potters about ([IdleActivity]);
 /// the player plays through the Flutter UI under it. The scene reads the
 /// [OfficeCubit] and tells it when a scene ends. No game rules live here.
 class OfficeGame extends FlameGame {
-  new({required this.officeCubit, this.random})
-    : super(
-        camera: CameraComponent.withFixedResolution(
-          width: logicalWidth,
-          height: logicalHeight,
-        ),
-      );
+  new({
+    required this.officeCubit,
+    this.random,
+    this.sound = const SilentSoundPlayer(),
+  }) : super(
+         camera: CameraComponent.withFixedResolution(
+           width: logicalWidth,
+           height: logicalHeight,
+         ),
+       );
 
   static const double logicalWidth = OfficeGrid.width;
   static const double logicalHeight = OfficeGrid.height;
 
+  /// The room's Tiled map, under `assets/`.
+  static const String mapPath = 'maps/intern_office.tmj';
+
   // Draw order: walls, floor, wall decor, rugs, then everything standing on
-  // the floor by how far forward it is, then bubbles over all of it.
+  // the floor back to front ([sortDepth]), then bubbles over all of it.
   static const int wallPriority = -4000;
   static const int floorPriority = -3000;
   static const int wallDecorPriority = -2000;
   static const int flatPriority = -1000;
   static const int bubblePriority = 100000;
 
-  /// Priority for something standing with its front at screen `y`: further
-  /// forward draws later.
-  static int depthPriority(double y) => (y * 4).round();
-
   final OfficeCubit officeCubit;
+
+  /// Pages and mumbles in the scenes. Silent in tests.
+  final SoundPlayer sound;
 
   /// Picks the idle activities; tests pass a seeded one.
   final math.Random? random;
@@ -63,6 +70,9 @@ class OfficeGame extends FlameGame {
 
   /// Who is on stage.
   final Map<Actor, OfficeCharacter> cast = {};
+
+  /// The room: layout, spots and paths.
+  late final OfficeMap map;
 
   final Map<String, OfficePieceSprite> _pieces = {};
   late final SceneDirector director;
@@ -82,10 +92,11 @@ class OfficeGame extends FlameGame {
 
   @override
   Future<void> onLoad() async {
+    map = OfficeMap.fromTiled(
+      jsonDecode(await assets.readFile(mapPath)) as Map<String, dynamic>,
+    );
     await images.loadAll([
-      OfficeWalls.assetPath,
-      ...OfficeFloor.tilePaths,
-      for (final piece in OfficeLayout.pieces) piece.assetPath,
+      ...map.images,
       for (final actor in Actor.values) OfficeCharacter.imagePath(actor),
       for (final name in iconNames) 'icons/$name.png',
     ]);
@@ -98,10 +109,11 @@ class OfficeGame extends FlameGame {
       );
     }
     camera.viewfinder.anchor = Anchor.topLeft;
-    for (final piece in OfficeLayout.pieces) {
+    for (final piece in map.pieces) {
       _pieces[piece.name] = OfficePieceSprite(piece);
     }
     await world.addAll([OfficeWalls(), OfficeFloor(), ..._pieces.values]);
+    sortDepth();
     director = SceneDirector(random: random);
     await world.add(
       FlameBlocProvider<OfficeCubit, OfficeState>.value(
@@ -111,8 +123,27 @@ class OfficeGame extends FlameGame {
     );
   }
 
-  /// Puts [actor] on stage at [tile], or moves them there at once.
-  void place(Actor actor, Tile tile, Facing facing) {
+  /// Gives everything standing on the floor its place in the draw order.
+  /// Characters call this as they move; with a dozen things in the room
+  /// a full sort every step costs nothing.
+  void sortDepth() {
+    final standing = <PositionComponent>[
+      for (final sprite in _pieces.values)
+        if (sprite.piece.kind == PieceKind.standing) sprite,
+      ...cast.values,
+    ];
+    final order = IsoDepth.backToFront([
+      for (final component in standing) (component as DepthSorted).depthBox,
+    ]);
+    for (var place = 0; place < order.length; place++) {
+      final component = standing[order[place]];
+      if (component.priority != place) component.priority = place;
+    }
+  }
+
+  /// Puts [actor] on stage at [spot], or moves them there at once.
+  void place(Actor actor, OfficeSpot spot) {
+    final (:tile, :facing) = map.spot(spot);
     final character = cast[actor];
     if (character != null) {
       character.teleport(tile, facing);
@@ -120,13 +151,17 @@ class OfficeGame extends FlameGame {
     }
     final entering = OfficeCharacter(actor: actor, tile: tile, facing: facing);
     cast[actor] = entering;
+    sortDepth();
     // Added on the next tick; nothing waits for it.
     // ignore: discarded_futures
     world.add(entering);
   }
 
   /// Takes [actor] off stage.
-  void exit(Actor actor) => cast.remove(actor)?.removeFromParent();
+  void exit(Actor actor) {
+    cast.remove(actor)?.removeFromParent();
+    sortDepth();
+  }
 
   /// Everyone but the intern leaves at once.
   void clearVisitors() {
@@ -157,11 +192,11 @@ class OfficeGame extends FlameGame {
     _bubbles.clear();
   }
 
-  /// The point just above the furniture image named [piece], where its
-  /// bubbles go; null for a name the layout does not have.
+  /// The point just above the piece of the room named [piece], where its
+  /// bubbles go; null for a name the map does not have.
   Vector2? topOfPiece(String piece) {
     final sprite = _pieces[piece];
     if (sprite == null) return null;
-    return Vector2(sprite.position.x + sprite.size.x / 2, sprite.position.y);
+    return Vector2(sprite.position.x, sprite.position.y - sprite.size.y);
   }
 }

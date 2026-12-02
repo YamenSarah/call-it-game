@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:app/audio/sound_player.dart';
 import 'package:app/menu/view/how_to_play_sheet.dart';
 import 'package:app/office/view/office_page.dart';
 import 'package:app/settings/view/settings_sheet.dart';
@@ -48,7 +49,7 @@ class TitlePage extends StatelessWidget {
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           GameLogo(
-                            size: constraints.maxHeight < 400 ? 40 : 56,
+                            size: constraints.maxHeight < 400 ? 40 : 60,
                             animate: !MediaQuery.disableAnimationsOf(context),
                           ),
                           const SizedBox(height: Space.l),
@@ -136,6 +137,7 @@ class _Menu extends StatelessWidget {
         key: const Key('start-shift'),
         label: 'Start shift',
         expand: true,
+        sound: Sfx.startShift,
         onPressed: onStart,
       ),
       const SizedBox(height: Space.s),

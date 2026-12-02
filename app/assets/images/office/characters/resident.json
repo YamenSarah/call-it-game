@@ -1,16 +1,17 @@
 {
  "cell": [
-  96,
-  96
+  62,
+  112
  ],
  "feet": [
-  48,
-  74
+  31,
+  101
  ],
+ "head": 1,
  "animations": {
   "idle": {
    "frames": 4,
-   "fps": 4,
+   "fps": 1.6,
    "rows": {
     "south-east": 0,
     "south-west": 1,
@@ -22,17 +23,18 @@
    "frames": 6,
    "fps": 7,
    "rows": {
-    "south-west": 4
+    "south-west": 4,
+    "north-west": 5
    }
   },
   "walk": {
    "frames": 6,
    "fps": 8,
    "rows": {
-    "south-east": 5,
-    "south-west": 6,
-    "north-west": 7,
-    "north-east": 8
+    "south-east": 6,
+    "south-west": 7,
+    "north-west": 8,
+    "north-east": 9
    }
   }
  }

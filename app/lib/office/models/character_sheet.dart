@@ -4,7 +4,12 @@ import 'dart:ui';
 /// `tool/office/characters.py` writes next to the image. Every frame is one
 /// [cell]; each row of the sheet is one animation in one direction.
 class CharacterSheet {
-  const new({required this.cell, required this.feet, required this.animations});
+  const new({
+    required this.cell,
+    required this.feet,
+    required this.headTop,
+    required this.animations,
+  });
 
   factory fromJson(Map<String, dynamic> json) {
     final cell = json['cell'] as List<dynamic>;
@@ -13,6 +18,7 @@ class CharacterSheet {
     return CharacterSheet(
       cell: Size((cell[0] as num).toDouble(), (cell[1] as num).toDouble()),
       feet: Offset((feet[0] as num).toDouble(), (feet[1] as num).toDouble()),
+      headTop: (json['head'] as num).toDouble(),
       animations: {
         for (final entry in animations.entries)
           entry.key: SheetAnimation.fromJson(
@@ -27,6 +33,9 @@ class CharacterSheet {
 
   /// Where the character stands inside a frame.
   final Offset feet;
+
+  /// The row of a frame where the standing character's head starts.
+  final double headTop;
 
   /// By pose name ("idle", "walk", ...).
   final Map<String, SheetAnimation> animations;

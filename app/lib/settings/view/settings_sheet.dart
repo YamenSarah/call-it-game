@@ -1,5 +1,6 @@
 import 'package:app/office/bloc/office_cubit.dart';
 import 'package:app/settings/bloc/settings_cubit.dart';
+import 'package:app/settings/data/settings_repository.dart';
 import 'package:app/ui/text_styles.dart';
 import 'package:app/ui/tokens.dart';
 import 'package:app/ui/widgets/pixel_button.dart';
@@ -8,8 +9,9 @@ import 'package:app/ui/widgets/pixel_toggle.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Settings: reduced motion and replaying the office scenes. Expects a
-/// [SettingsCubit] above it; with [showScenes] also an [OfficeCubit].
+/// Settings: sound, music, reduced motion and replaying the office scenes.
+/// Expects a [SettingsCubit] above it; with [showScenes] also an
+/// [OfficeCubit].
 class SettingsSheet extends StatelessWidget {
   const new({this.showScenes = true, super.key});
 
@@ -31,6 +33,22 @@ class SettingsSheet extends StatelessWidget {
     mainAxisSize: MainAxisSize.min,
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
+      for (final (setting, label, help) in const [
+        (Setting.sound, 'Sound effects', null),
+        (Setting.music, 'Music', 'Plays quietly in the office.'),
+      ]) ...[
+        BlocBuilder<SettingsCubit, SettingsState>(
+          builder: (context, state) => PixelToggle(
+            key: Key('setting-${setting.name}'),
+            label: label,
+            help: help,
+            value: state[setting],
+            onChanged: (value) =>
+                context.read<SettingsCubit>().set(setting, value: value),
+          ),
+        ),
+        const SizedBox(height: Space.m),
+      ],
       BlocBuilder<SettingsCubit, SettingsState>(
         builder: (context, state) => PixelToggle(
           key: const Key('reduced-motion'),

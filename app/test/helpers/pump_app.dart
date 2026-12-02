@@ -2,11 +2,13 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:app/app/app.dart';
+import 'package:app/audio/sound_player.dart';
 import 'package:app/diagnosis/bloc/diagnosis_list_cubit.dart';
 import 'package:app/office/bloc/office_cubit.dart';
 import 'package:app/settings/bloc/settings_cubit.dart';
 import 'package:app/settings/data/settings_repository.dart';
 import 'package:app/stats/bloc/stats_cubit.dart';
+import 'package:app/ui/ui_scale.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -20,6 +22,7 @@ extension PumpApp on WidgetTester {
   /// for the call box's suggestions ([diagnoses], or one loading
   /// [kTestDiagnoses]), and an [OfficeCubit], [SettingsCubit] and
   /// [StatsCubit] ([office], [settings], [stats], or ones on fakes).
+  /// [sound] hears what the screen plays; without it the screen is silent.
   /// Goldens pass [images] so icons are decoded and show up.
   Future<void> pumpWithBloc<B extends BlocBase<Object?>>(
     Widget widget, {
@@ -28,46 +31,51 @@ extension PumpApp on WidgetTester {
     OfficeCubit? office,
     SettingsCubit? settings,
     StatsCubit? stats,
+    SoundPlayer sound = const SilentSoundPlayer(),
     bool images = false,
   }) async {
     await pumpWidget(
-      MultiBlocProvider(
-        providers: [
-          BlocProvider<B>.value(value: bloc),
-          if (diagnoses != null)
-            BlocProvider.value(value: diagnoses)
-          else
-            BlocProvider(
-              create: (_) {
-                final cubit = DiagnosisListCubit(
-                  repository: FakeDiagnosisRepository(),
-                );
-                unawaited(cubit.load());
-                return cubit;
-              },
-            ),
-          if (office != null)
-            BlocProvider.value(value: office)
-          else
-            BlocProvider(create: (_) => OfficeCubit()),
-          if (settings != null)
-            BlocProvider.value(value: settings)
-          else
-            BlocProvider(
-              create: (_) =>
-                  SettingsCubit(repository: MemorySettingsRepository()),
-            ),
-          if (stats != null)
-            BlocProvider.value(value: stats)
-          else
-            BlocProvider(
-              create: (_) => StatsCubit(repository: FakeStatsRepository()),
-            ),
-        ],
-        child: MaterialApp(
-          debugShowCheckedModeBanner: false,
-          theme: testTheme(),
-          home: widget,
+      SoundScope(
+        player: sound,
+        child: MultiBlocProvider(
+          providers: [
+            BlocProvider<B>.value(value: bloc),
+            if (diagnoses != null)
+              BlocProvider.value(value: diagnoses)
+            else
+              BlocProvider(
+                create: (_) {
+                  final cubit = DiagnosisListCubit(
+                    repository: FakeDiagnosisRepository(),
+                  );
+                  unawaited(cubit.load());
+                  return cubit;
+                },
+              ),
+            if (office != null)
+              BlocProvider.value(value: office)
+            else
+              BlocProvider(create: (_) => OfficeCubit()),
+            if (settings != null)
+              BlocProvider.value(value: settings)
+            else
+              BlocProvider(
+                create: (_) =>
+                    SettingsCubit(repository: MemorySettingsRepository()),
+              ),
+            if (stats != null)
+              BlocProvider.value(value: stats)
+            else
+              BlocProvider(
+                create: (_) => StatsCubit(repository: FakeStatsRepository()),
+              ),
+          ],
+          child: MaterialApp(
+            debugShowCheckedModeBanner: false,
+            theme: testTheme(),
+            builder: UiScale.builder,
+            home: widget,
+          ),
         ),
       ),
     );
