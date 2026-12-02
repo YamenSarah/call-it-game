@@ -26,7 +26,7 @@ Flutter web build (see `Dockerfile`).
 ## Commands
 
 ```bash
-scripts/check.sh                # everything CI runs (app + server); `app` or `server` for one
+scripts/check.sh                # every check (app + server), required before a PR; `app` or `server` for one
 node scripts/changelog.mjs      # preview the next release's changelog from changelog.d/
 # app/
 flutter analyze --fatal-infos   # lints (very_good_analysis)
@@ -57,8 +57,12 @@ http://localhost:8080. For `flutter run -d web-server` against the API on anothe
   piece of work: read it with the Artifact tool, edit the `FEATURES` list and `UPDATED` at the top
   of its script, and republish to the same link. If you can't reach the Artifact tool, say so in
   the PR description.
-- Before opening a PR, run `scripts/check.sh` and the `code-review` skill on your diff; CI runs
-  the same checks plus an AI review. See the `steward` skill.
+- Before opening a PR, run `scripts/check.sh` (it must pass) and the `code-review` skill on your
+  diff, and say so in the PR. GitHub CI and the AI review are paused for now, so these local
+  checks are the only gate. See the `steward` skill.
+- Merge your own PR into `staging` once it is up to date with `staging` and the checks pass
+  (Yamen's rule since Dec 2, 2026). Ask Yamen only when a PR needs a manual step from him.
+  Releases from `staging` to `main` still go through him.
 - Game rules and scoring live in the server and in blocs, never in Flame components. Flame
   components render bloc state and dispatch events. Load `flutter-flame-bloc` before writing
   either.

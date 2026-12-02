@@ -14,10 +14,22 @@ extension PumpApp on WidgetTester {
         value: bloc,
         child: MaterialApp(
           debugShowCheckedModeBanner: false,
-          theme: buildTheme(),
+          theme: testTheme(),
           home: widget,
         ),
       ),
     );
   }
+}
+
+/// The app theme, with the emoji subset loaded in flutter_test_config.dart as
+/// a fallback so share-grid squares and hearts render in goldens. On the web
+/// the engine finds an emoji font by itself.
+ThemeData testTheme() {
+  final theme = buildTheme();
+  return theme.copyWith(
+    textTheme: theme.textTheme.apply(
+      fontFamilyFallback: const ['NotoColorEmoji'],
+    ),
+  );
 }
