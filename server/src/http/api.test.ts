@@ -28,7 +28,12 @@ describe('GET /api/cases/today', () => {
   it('returns the case without answers, diagnosis, pearl or key clues', async () => {
     const res = await request(app).get('/api/cases/today?date=2026-12-02').expect(200);
     const body = JSON.stringify(res.body);
-    expect(res.body).toMatchObject({ id: 'demo-chest-pain', tokens: 5 });
+    expect(res.body).toMatchObject({
+      id: 'demo-chest-pain',
+      tokens: 5,
+      patient: 'older_man',
+      symptoms: ['heart'],
+    });
     expect(body).not.toMatch(/accepted|nearMiss|diagnosis|pearl|keyClue|STEMI/);
   });
 

@@ -8,6 +8,7 @@
     "age": 32,
     "sex": "male"
   },
+  "patientLook": "man_dark_hair",
   "chiefComplaint": "32-year-old man with tingling feet and legs that have grown weak over four days",
   "vitals": {
     "HR": "92",

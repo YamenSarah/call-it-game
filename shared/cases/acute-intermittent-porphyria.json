@@ -8,6 +8,10 @@
     "age": 26,
     "sex": "female"
   },
+  "patientLook": "young_woman",
+  "symptoms": [
+    "stomach"
+  ],
   "chiefComplaint": "26-year-old woman with two days of severe belly pain, vomiting and constipation",
   "vitals": {
     "HR": "124",

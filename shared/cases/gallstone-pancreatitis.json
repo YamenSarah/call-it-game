@@ -8,6 +8,10 @@
     "age": 48,
     "sex": "female"
   },
+  "patientLook": "woman_bob",
+  "symptoms": [
+    "stomach"
+  ],
   "chiefComplaint": "48-year-old woman with severe upper belly pain boring through to her back since last night",
   "vitals": {
     "HR": "112",

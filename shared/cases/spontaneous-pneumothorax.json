@@ -8,6 +8,10 @@
     "age": 21,
     "sex": "male"
   },
+  "patientLook": "man_dark_hair",
+  "symptoms": [
+    "lungs"
+  ],
   "chiefComplaint": "21-year-old man with sudden sharp left chest pain and breathlessness while sitting in class",
   "vitals": {
     "HR": "104",
