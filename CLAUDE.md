@@ -25,7 +25,7 @@ Flutter web build (see `Dockerfile`).
 ## Commands
 
 ```bash
-scripts/check.sh                # everything CI runs (app + server); `app` or `server` for one
+scripts/check.sh                # every check (app + server), required before a PR; `app` or `server` for one
 # app/
 flutter analyze --fatal-infos   # lints (very_good_analysis)
 flutter test                    # unit, bloc, widget, Flame and golden tests
@@ -45,8 +45,9 @@ http://localhost:8080. For `flutter run -d web-server` against the API on anothe
 
 - Pull requests target `staging`; `main` is production. Merging to `staging` deploys staging on
   Railway, merging `staging` to `main` deploys production.
-- Before opening a PR, run `scripts/check.sh` and the `code-review` skill on your diff; CI runs
-  the same checks plus an AI review. See the `steward` skill.
+- Before opening a PR, run `scripts/check.sh` (it must pass) and the `code-review` skill on your
+  diff, and say so in the PR. GitHub CI and the AI review are paused for now, so these local
+  checks are the only gate. See the `steward` skill.
 - Game rules and scoring live in the server and in blocs, never in Flame components. Flame
   components render bloc state and dispatch events. Load `flutter-flame-bloc` before writing
   either.

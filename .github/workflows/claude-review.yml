@@ -1,8 +1,11 @@
 name: Claude code review
 
+# Paused (Dec 2, 2026): agents run scripts/check.sh locally before every PR instead.
+# To turn back on, restore the triggers below and switch Railway "Wait for CI" back on.
 on:
-  pull_request:
-    types: [opened, synchronize, ready_for_review, reopened]
+  workflow_dispatch:
+#  pull_request:
+#    types: [opened, synchronize, ready_for_review, reopened]
 
 jobs:
   review:

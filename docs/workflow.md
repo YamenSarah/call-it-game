@@ -35,16 +35,16 @@ widget file, a new route file, a new test file.
    `testWithGame`, layout in goldens.
 3. You ran the `code-review` skill on your diff and fixed what it found.
 4. The PR description says what changed, how it was tested, and whether goldens changed.
-5. CI is green and the AI review's findings are fixed or answered.
+5. Review comments are fixed or answered.
+
+GitHub CI and the AI review are paused for now (Dec 2, 2026), so step 1 is the only automated
+gate. They stay in `.github/workflows/` with a manual trigger only.
 
 ## AI code review
 
-Two layers:
-
-- Before opening a PR, the author agent runs the `code-review` skill on its diff.
-- On every PR, `.github/workflows/claude-review.yml` runs Claude Code as a reviewer and comments
-  on the PR. It authenticates with Anthropic workload identity federation (the job's GitHub OIDC
-  token is exchanged for a short-lived Claude API token), so no API key secret is needed. The
-  federation rule, organization, service account and workspace ids are in the workflow file.
+Paused with CI. Before opening a PR, the author agent runs the `code-review` skill on its diff.
+`.github/workflows/claude-review.yml` (Claude Code as a reviewer, authenticated with Anthropic
+workload identity federation) is kept for later but only runs manually. When re-enabled it
+works only once its file on the default branch (`staging`) matches the PR's copy.
 
 A person (Yamen) merges. Agents never merge their own PRs.
