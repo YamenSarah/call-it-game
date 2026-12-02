@@ -12,7 +12,8 @@ Product docs live outside the repo. Start at the hub, which links everything els
 ## Layout
 
 - `app/` Flutter 3.50 + Flame 1.38 client, web first. Feature folders under `lib/`:
-  `daily_case/` (bloc, models, data, view) and `bedside/` (the Flame scene).
+  `daily_case/` (bloc, models, data, view), `office/` (the home screen Flame scene) and
+  `bedside/` (the case's Flame scene).
 - `server/` TypeScript API and game server: Express 4 + Colyseus 0.16 on Node 24, zod, vitest.
   The server is the only judge of answers and scores; answers never reach the client.
 - `shared/cases/` case JSON files, validated by `server/src/cases/caseSchema.ts`.
@@ -71,5 +72,6 @@ where it differs from the Flame 1.38 we use.
 ## Art
 
 Pixel art from PixelLab. Constants: office 32x16 isometric tiles, 88px walls, characters about
-16x30, office canvas 384x416; bedside scene 192x144 shown at 2x. Placeholders are coloured
-rectangles until the art direction is chosen. See `docs/art.md`.
+16x30, office canvas 384x416; bedside scene 192x144 shown at 2x. Style locked Dec 2, 2026
+(office cozy warm, bedside clean clinical warmed, calm patients); rules and asset provenance in
+`docs/art.md`.
