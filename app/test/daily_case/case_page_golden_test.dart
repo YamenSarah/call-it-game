@@ -1,0 +1,39 @@
+@Tags(['golden'])
+library;
+
+import 'package:app/daily_case/bloc/case_bloc.dart';
+import 'package:app/daily_case/models/case_models.dart';
+import 'package:app/daily_case/view/case_page.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../helpers/fakes.dart';
+import '../helpers/pump_app.dart';
+import '../helpers/viewports.dart';
+
+/// Layout goldens for the case screen at every viewport. Text renders as
+/// blocks (the test font), so these catch layout, not typography.
+/// Update with: flutter test --tags golden --update-goldens
+void main() {
+  group('CasePage goldens', () {
+    for (final viewport in TestViewport.values) {
+      testWidgets('mid-case at ${viewport.name}', (tester) async {
+        tester.useViewport(viewport);
+        final bloc = CaseBloc(repository: FakeCaseRepository())
+          ..add(const CaseRequested());
+        addTearDown(bloc.close);
+
+        await tester.pumpWithBloc(const CasePage(showScene: false), bloc: bloc);
+        await tester.pumpAndSettle();
+        bloc
+          ..add(const CardPlayed(CardType.history))
+          ..add(const CardPlayed(CardType.test));
+        await tester.pumpAndSettle();
+
+        await expectLater(
+          find.byType(CasePage),
+          matchesGoldenFile('goldens/case_page_${viewport.name}.png'),
+        );
+      });
+    }
+  });
+}

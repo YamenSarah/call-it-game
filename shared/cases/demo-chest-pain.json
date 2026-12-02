@@ -1,0 +1,27 @@
+{
+  "id": "demo-chest-pain",
+  "version": 1,
+  "status": "approved",
+  "specialty": "emergency",
+  "difficulty": "horse",
+  "patient": { "age": 62, "sex": "male" },
+  "chiefComplaint": "62-year-old man with 40 minutes of crushing chest pain while shovelling snow",
+  "vitals": { "HR": "104", "BP": "152/94", "RR": "20", "SpO2": "95%", "T": "36.9" },
+  "tokens": 5,
+  "cards": [
+    { "type": "history", "label": "History", "finding": "Pain radiates to the left arm and jaw. Smoker, type 2 diabetes.", "keyClue": "radiates to the left arm and jaw" },
+    { "type": "exam", "label": "Exam", "finding": "Diaphoretic and anxious. Heart sounds normal, lungs clear.", "keyClue": "Diaphoretic" },
+    { "type": "labs", "label": "Labs", "finding": "High-sensitivity troponin 1,240 ng/L (normal under 20).", "keyClue": "troponin 1,240 ng/L" },
+    { "type": "imaging", "label": "Chest X-ray", "finding": "No widened mediastinum, no pneumothorax.", "keyClue": "No widened mediastinum" },
+    { "type": "test", "label": "ECG", "finding": "ST elevation in II, III and aVF with reciprocal depression in I and aVL.", "keyClue": "ST elevation in II, III and aVF" }
+  ],
+  "answers": {
+    "accepted": ["inferior STEMI", "inferior ST-elevation myocardial infarction", "STEMI", "ST elevation myocardial infarction", "inferior MI", "inferior myocardial infarction"],
+    "nearMiss": ["acute coronary syndrome", "ACS", "myocardial infarction", "MI", "heart attack"]
+  },
+  "diagnosis": "Inferior STEMI",
+  "pearl": "Inferior ST elevation with reciprocal changes in I and aVL is a STEMI until proven otherwise. Check right-sided leads before giving nitrates.",
+  "author": "Demo case, not physician-reviewed",
+  "reviewers": [],
+  "sources": ["2025 ACC/AHA/ACEP/NAEMSP/SCAI Guideline for the Management of Patients With Acute Coronary Syndromes"]
+}

@@ -1,0 +1,9 @@
+**/node_modules
+**/.dart_tool
+app/build
+server/dist
+**/coverage
+.git
+.claude
+docs
+*.md

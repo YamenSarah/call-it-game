@@ -1,0 +1,72 @@
+import 'package:app/daily_case/data/case_repository.dart';
+import 'package:app/daily_case/models/case_models.dart';
+
+/// A small case that never changes, for widget and golden tests.
+const CaseView kTestCase = CaseView(
+  id: 'test-case',
+  playId: 'test-play',
+  chiefComplaint: '62-year-old man with crushing chest pain',
+  vitals: {'HR': '104', 'BP': '152/94', 'SpO2': '95%'},
+  cards: [
+    WorkupCard(
+      type: CardType.history,
+      label: 'History',
+      finding: 'Pain radiates to the left arm and jaw.',
+    ),
+    WorkupCard(
+      type: CardType.exam,
+      label: 'Exam',
+      finding: 'Diaphoretic and anxious.',
+    ),
+    WorkupCard(
+      type: CardType.labs,
+      label: 'Labs',
+      finding: 'Troponin 1,240 ng/L.',
+    ),
+    WorkupCard(
+      type: CardType.imaging,
+      label: 'Chest X-ray',
+      finding: 'No widened mediastinum.',
+    ),
+    WorkupCard(
+      type: CardType.test,
+      label: 'ECG',
+      finding: 'ST elevation in II, III and aVF.',
+    ),
+  ],
+);
+
+const Debrief kTestDebrief = Debrief(
+  diagnosis: 'Inferior STEMI',
+  pearl: 'Inferior ST elevation with reciprocal changes is a STEMI.',
+  author: 'Dr. Test',
+  score: 85,
+);
+
+/// Answers "inferior stemi" as correct and "acs" as a near miss.
+class FakeCaseRepository implements CaseRepository {
+  new({this.caseView = kTestCase});
+
+  final CaseView caseView;
+  final List<String> calls = [];
+
+  @override
+  Future<CaseView> fetchToday() async => caseView;
+
+  @override
+  Future<CallResult> call({
+    required String playId,
+    required String answer,
+    required List<CardType> flipped,
+  }) async {
+    calls.add(answer);
+    return switch (answer.toLowerCase()) {
+      'inferior stemi' => const CallResult(
+        verdict: CallVerdict.correct,
+        debrief: kTestDebrief,
+      ),
+      'acs' => const CallResult(verdict: CallVerdict.nearMiss),
+      _ => const CallResult(verdict: CallVerdict.wrong),
+    };
+  }
+}

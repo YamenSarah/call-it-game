@@ -1,0 +1,50 @@
+name: Claude code review
+
+on:
+  pull_request:
+    types: [opened, synchronize, ready_for_review, reopened]
+
+jobs:
+  review:
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+      issues: write
+      id-token: write
+    steps:
+      - name: Check for a Claude credential
+        id: creds
+        env:
+          OAUTH: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: |
+          if [ -n "$OAUTH$API_KEY" ]; then echo "ok=true" >> "$GITHUB_OUTPUT"; else
+            echo "::notice::Skipping AI review: add CLAUDE_CODE_OAUTH_TOKEN or ANTHROPIC_API_KEY as a repository secret."
+            echo "ok=false" >> "$GITHUB_OUTPUT"; fi
+      - uses: actions/checkout@v4
+        if: steps.creds.outputs.ok == 'true'
+        with:
+          fetch-depth: 0
+      - uses: anthropics/claude-code-action@v1
+        if: steps.creds.outputs.ok == 'true'
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          track_progress: true
+          prompt: |
+            REPO: ${{ github.repository }}
+            PR NUMBER: ${{ github.event.pull_request.number }}
+
+            Review this pull request. Read CLAUDE.md and docs/architecture/flutter-flame-bloc.md
+            first; they are the project's rules. Focus on, in order:
+            1. Correctness bugs and regressions.
+            2. Broken project rules: game rules or scoring inside Flame components, answers or
+               diagnoses reaching the client before a case ends, PRs not targeting staging,
+               secrets in code, missing tests for new behaviour, goldens updated without saying so.
+            3. Security issues in the server (input validation, data exposure).
+            Skip style nits that the linters already enforce. Post inline comments for specific
+            lines and one short summary comment. If there is nothing worth fixing, say so briefly.
+          claude_args: |
+            --allowedTools "mcp__github_inline_comment__create_inline_comment,Bash(gh pr comment:*),Bash(gh pr diff:*),Bash(gh pr view:*),Read,Glob,Grep"
