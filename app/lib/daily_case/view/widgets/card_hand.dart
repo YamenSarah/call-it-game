@@ -1,3 +1,4 @@
+import 'package:app/audio/sound_player.dart';
 import 'package:app/daily_case/bloc/case_bloc.dart';
 import 'package:app/daily_case/models/case_models.dart';
 import 'package:app/daily_case/view/widgets/card_art.dart';
@@ -87,6 +88,7 @@ class _WorkupCardButton extends StatelessWidget {
       child: PixelPressable(
         key: Key('card-${card.type.name}'),
         onTap: playable ? play : null,
+        sound: Sfx.cardFlip,
         builder: (context, {required pressed}) {
           final down = flipped || pressed;
           return CustomPaint(

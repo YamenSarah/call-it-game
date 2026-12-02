@@ -1,8 +1,11 @@
+import 'dart:ui';
+
 import 'package:app/office/models/character_sheet.dart';
 import 'package:app/office/models/facing.dart';
 import 'package:app/office/models/idle_activity.dart';
 import 'package:app/office/models/intro_scenario.dart';
-import 'package:app/office/models/office_layout.dart';
+import 'package:app/office/models/iso_depth.dart';
+import 'package:app/office/models/office_grid.dart';
 import 'package:app/office/models/office_map.dart';
 import 'package:app/office/models/office_spot.dart';
 import 'package:app/office/models/scene_script.dart';
@@ -23,41 +26,91 @@ void main() {
       'idle ${activity.name}': activity.steps,
   };
 
+  late OfficeMap map;
+  setUpAll(() async {
+    map = OfficeMap.fromTiled(
+      await loadJsonAsset('assets/${OfficeGame.mapPath}'),
+    );
+  });
+  Tile at(OfficeSpot spot) => map.spot(spot).tile;
+  MapPiece piece(String name) => map.pieces.firstWhere((p) => p.name == name);
+
   group(OfficeMap, () {
-    test('furniture blocks its tiles and rugs do not', () {
-      final desk = OfficeLayout.pieces.firstWhere((p) => p.name == 'desk');
-      expect(desk.footprint, isNotEmpty);
-      for (final tile in desk.footprint) {
-        expect(OfficeMap.isWalkable(tile), isFalse, reason: '$tile');
-      }
-      expect(OfficeMap.isWalkable(OfficeSpot.rug.tile), isTrue);
-      expect(OfficeMap.isWalkable(const Tile(-1, 0)), isFalse);
-      expect(OfficeMap.isWalkable(const Tile(0, 8)), isFalse);
+    test('the walls image sits at the canvas corner', () async {
+      // The game draws the walls at (0, 0); the rig reads this offset.
+      final json = await loadJsonAsset('assets/${OfficeGame.mapPath}');
+      final layers = (json['layers'] as List).cast<Map<String, dynamic>>();
+      final walls = layers.firstWhere((layer) => layer['name'] == 'walls');
+      final properties = {
+        for (final property
+            in (json['properties'] as List).cast<Map<String, dynamic>>())
+          property['name']: property['value'],
+      };
+      expect(walls['offsetx'], -(properties['canvasOffsetX'] as num));
+      expect(walls['offsety'], -(properties['canvasOffsetY'] as num));
     });
 
-    test('every named spot is a free tile', () {
+    test('the Tiled map matches the scene grid', () {
+      expect(map.cols, OfficeGrid.cols);
+      expect(map.rows, OfficeGrid.rows);
+      expect(
+        map.tileSize,
+        const Size(OfficeGrid.tileWidth, OfficeGrid.tileHeight),
+      );
+      expect(map.canvasSize, const Size(OfficeGrid.width, OfficeGrid.height));
+      expect(map.origin, OfficeGrid.origin);
+      expect(map.floor, hasLength(OfficeGrid.cols * OfficeGrid.rows));
+    });
+
+    test('every piece sits on the canvas and has an office image', () {
+      const canvas = Rect.fromLTWH(0, 0, OfficeGrid.width, OfficeGrid.height);
+      for (final piece in map.pieces) {
+        expect(canvas.contains(piece.bottomCenter), isTrue, reason: piece.name);
+        expect(piece.image, startsWith('office/'), reason: piece.name);
+        if (piece.kind != PieceKind.wall) {
+          expect(piece.box, isNotNull, reason: piece.name);
+        }
+      }
+      expect(map.wallsImage, 'office/walls.png');
+    });
+
+    test('furniture blocks its tiles and rugs do not', () {
+      final desk = piece('desk').box!;
+      for (var col = desk.c0.toInt(); col < desk.c1; col++) {
+        for (var row = desk.r0.toInt(); row < desk.r1; row++) {
+          expect(map.isWalkable(Tile(col, row)), isFalse);
+        }
+      }
+      expect(piece('rug').kind, PieceKind.flat);
+      expect(map.isWalkable(at(OfficeSpot.rug)), isTrue);
+      expect(map.isWalkable(const Tile(-1, 0)), isFalse);
+      expect(map.isWalkable(const Tile(0, 8)), isFalse);
+    });
+
+    test('every named spot is a free tile in the map', () {
       for (final spot in OfficeSpot.values) {
-        expect(OfficeMap.isWalkable(spot.tile), isTrue, reason: spot.name);
+        expect(map.spots, contains(spot.name));
+        expect(map.isWalkable(at(spot)), isTrue, reason: spot.name);
       }
     });
 
     test('finds a way between every pair of spots in one-tile steps', () {
       for (final from in OfficeSpot.values) {
         for (final to in OfficeSpot.values) {
-          if (from == to) continue;
-          final path = OfficeMap.findPath(from.tile, to.tile);
+          if (at(from) == at(to)) continue;
+          final path = map.findPath(at(from), at(to));
           final reason = '${from.name} to ${to.name}';
           expect(path, isNotEmpty, reason: reason);
-          expect(path.last, to.tile, reason: reason);
-          var at = from.tile;
+          expect(path.last, at(to), reason: reason);
+          var here = at(from);
           for (final tile in path) {
-            expect(OfficeMap.isWalkable(tile), isTrue, reason: reason);
+            expect(map.isWalkable(tile), isTrue, reason: reason);
             expect(
-              Facing.ofStep(tile.col - at.col, tile.row - at.row),
+              Facing.ofStep(tile.col - here.col, tile.row - here.row),
               isNotNull,
               reason: reason,
             );
-            at = tile;
+            here = tile;
           }
         }
       }
@@ -65,40 +118,94 @@ void main() {
 
     test('takes the shortest way and keeps going straight when it can', () {
       // Open floor in front of the room: straight along one row.
-      final straight = OfficeMap.findPath(const Tile(3, 6), const Tile(7, 6));
+      final straight = map.findPath(const Tile(3, 6), const Tile(7, 6));
       expect(straight, const [Tile(4, 6), Tile(5, 6), Tile(6, 6), Tile(7, 6)]);
 
       // A corner: one turn, not a staircase.
-      final corner = OfficeMap.findPath(const Tile(4, 4), const Tile(6, 6));
+      final corner = map.findPath(const Tile(4, 4), const Tile(6, 6));
       expect(corner, hasLength(4));
       var turns = 0;
-      var at = const Tile(4, 4);
+      var here = const Tile(4, 4);
       Facing? heading;
       for (final tile in corner) {
-        final step = Facing.ofStep(tile.col - at.col, tile.row - at.row);
+        final step = Facing.ofStep(tile.col - here.col, tile.row - here.row);
         if (heading != null && step != heading) turns++;
         heading = step;
-        at = tile;
+        here = tile;
       }
       expect(turns, 1);
     });
 
     test('has no way onto furniture or to the tile it is on', () {
-      final desk = OfficeLayout.pieces.firstWhere((p) => p.name == 'desk');
+      final desk = piece('desk').box!;
       expect(
-        OfficeMap.findPath(OfficeSpot.rug.tile, desk.footprint.first),
+        map.findPath(
+          at(OfficeSpot.rug),
+          Tile(desk.c0.toInt(), desk.r0.toInt()),
+        ),
         isEmpty,
       );
-      expect(
-        OfficeMap.findPath(OfficeSpot.rug.tile, OfficeSpot.rug.tile),
-        isEmpty,
-      );
+      expect(map.findPath(at(OfficeSpot.rug), at(OfficeSpot.rug)), isEmpty);
+    });
+  });
+
+  group(IsoDepth, () {
+    const desk = IsoBox(0, 0, 2, 1);
+
+    test('someone in front of a wide piece is in front along its length', () {
+      for (final col in [0.5, 1.5, 2.5]) {
+        expect(
+          IsoDepth.isInFront(IsoBox.around(col, 1.5), desk),
+          isTrue,
+          reason: 'col $col',
+        );
+      }
+      // Beside it, further along the wall: also in front.
+      expect(IsoDepth.isInFront(const IsoBox.around(2.5, 0.5), desk), isTrue);
+      expect(IsoDepth.isInFront(desk, const IsoBox.around(2.5, 0.5)), isFalse);
+    });
+
+    test('a piece is in front of someone standing behind it', () {
+      const cabinet = IsoBox(0, 3, 1, 4);
+      const behind = IsoBox.around(0.5, 2.5);
+      expect(IsoDepth.isInFront(cabinet, behind), isTrue);
+      expect(IsoDepth.isInFront(behind, cabinet), isFalse);
+    });
+
+    test('the order never flips while someone walks past furniture', () {
+      // Along row 1, in front of the desk, in small steps.
+      for (var col = 0.5; col <= 4.5; col += 0.05) {
+        expect(
+          IsoDepth.isInFront(IsoBox.around(col, 1.5), desk),
+          isTrue,
+          reason: 'col $col',
+        );
+      }
+    });
+
+    test('sorts the whole room back to front', () {
+      final standing = [
+        for (final piece in map.pieces)
+          if (piece.kind == PieceKind.standing) piece,
+      ];
+      final order = IsoDepth.backToFront([for (final p in standing) p.box!]);
+      expect(order.toSet(), hasLength(standing.length));
+      // Nothing is drawn before a piece it is in front of.
+      for (var early = 0; early < order.length; early++) {
+        for (var late = early + 1; late < order.length; late++) {
+          final a = standing[order[early]];
+          final b = standing[order[late]];
+          final aFront = a.box!.c0 >= b.box!.c1 || a.box!.r0 >= b.box!.r1;
+          final bFront = b.box!.c0 >= a.box!.c1 || b.box!.r0 >= a.box!.r1;
+          expect(aFront && !bFront, isFalse, reason: '${a.name} ${b.name}');
+        }
+      }
     });
   });
 
   group('office scripts', () {
-    test('there are four opening scenes, each with a banner', () {
-      expect(IntroScenario.values, hasLength(4));
+    test('there are ten opening scenes, each with a banner', () {
+      expect(IntroScenario.values, hasLength(10));
       for (final scenario in IntroScenario.values) {
         expect(scenario.time, isNotEmpty);
         expect(scenario.title, isNotEmpty);
@@ -109,7 +216,7 @@ void main() {
 
     test('the day picks the scene and the scenes take turns', () {
       final seen = {
-        for (var day = 1; day <= 4; day++)
+        for (var day = 1; day <= IntroScenario.values.length; day++)
           IntroScenario.forDay(DateTime(2026, 12, day)),
       };
       expect(seen, IntroScenario.values.toSet());
@@ -117,28 +224,41 @@ void main() {
         IntroScenario.forDay(DateTime(2026, 12, 2, 23, 59)),
         IntroScenario.forDay(DateTime(2026, 12, 2)),
       );
-      expect(IntroScenario.password.next, IntroScenario.pager);
+      expect(IntroScenario.values.last.next, IntroScenario.values.first);
     });
 
-    test('characters only stand on and walk to free tiles', () {
-      for (final MapEntry(key: name, value: steps) in scripts.entries) {
-        for (final step in steps) {
-          final tile = switch (step) {
-            Enter(:final tile) || WalkTo(:final tile) => tile,
-            _ => null,
-          };
-          if (tile == null) continue;
-          expect(OfficeMap.isWalkable(tile), isTrue, reason: '$name $tile');
-        }
-      }
-    });
-
-    test('signs point at furniture the room has', () {
-      final names = {for (final piece in OfficeLayout.pieces) piece.name};
+    test('signs point at pieces the room has', () {
+      final names = {for (final piece in map.pieces) piece.name};
       for (final MapEntry(key: name, value: steps) in scripts.entries) {
         for (final step in steps.whereType<Sign>()) {
           expect(names, contains(step.piece), reason: name);
         }
+      }
+    });
+
+    test('an emote is never wiped out by the same actor speaking', () {
+      for (final MapEntry(key: name, value: steps) in scripts.entries) {
+        for (var i = 0; i + 1 < steps.length; i++) {
+          final emote = steps[i];
+          final next = steps[i + 1];
+          if (emote is Emote && next is Say) {
+            expect(next.actor, isNot(emote.actor), reason: '$name step $i');
+          }
+        }
+      }
+    });
+
+    test('visitors come in by the door and go home', () {
+      for (final scenario in IntroScenario.values) {
+        final visiting = <Actor>{};
+        for (final step in scenario.script) {
+          if (step is Enter && step.actor != Actor.intern) {
+            expect(step.spot, OfficeSpot.door, reason: scenario.name);
+            visiting.add(step.actor);
+          }
+          if (step is Leave) visiting.remove(step.actor);
+        }
+        expect(visiting, isEmpty, reason: scenario.name);
       }
     });
 
@@ -200,6 +320,7 @@ void main() {
         );
         expect(sheet.cell.width, greaterThan(0));
         expect(sheet.feet.dx, sheet.cell.width / 2);
+        expect(sheet.headTop, lessThan(sheet.feet.dy));
         for (final pose in [Pose.idle, Pose.walk]) {
           final animation = sheet.animations[pose];
           expect(animation, isNotNull, reason: pose);
@@ -213,14 +334,36 @@ void main() {
       });
     }
 
-    test('the intern has every pose the scripts ask for', () async {
-      final sheet = CharacterSheet.fromJson(
-        await loadJsonAsset('assets/images/office/characters/intern.json'),
-      );
+    test('every pose a script asks for is drawn, facing that way', () async {
+      final sheets = {
+        for (final actor in Actor.values)
+          actor: CharacterSheet.fromJson(
+            await loadJsonAsset(
+              'assets/images/office/characters/${actor.sheet}.json',
+            ),
+          ),
+      };
       for (final MapEntry(key: name, value: steps) in scripts.entries) {
-        for (final step in steps.whereType<Act>()) {
-          if (step.actor != Actor.intern) continue;
-          expect(sheet.animations, contains(step.pose), reason: name);
+        // Follow where everyone faces through the script.
+        final facing = <Actor, Facing>{Actor.intern: Facing.southWest};
+        for (final step in steps) {
+          switch (step) {
+            case Enter(:final actor, :final spot) ||
+                WalkTo(:final actor, :final spot):
+              facing[actor] = map.spot(spot).facing;
+            case Face(:final actor, facing: final turned):
+              facing[actor] = turned;
+            case Act(:final actor, :final pose):
+              final animation = sheets[actor]!.animations[pose];
+              expect(animation, isNotNull, reason: '$name $pose');
+              expect(
+                animation!.rows,
+                contains(facing[actor]!.sheetName),
+                reason: '$name: ${actor.name} $pose',
+              );
+            case Say() || Sign() || Emote() || Pause() || Leave():
+              break;
+          }
         }
       }
     });

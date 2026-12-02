@@ -20,12 +20,13 @@ Players should solve the case without feeling bad for the patient.
 
 | File (`app/assets/images/`) | What | PixelLab job |
 | --- | --- | --- |
-| `office/floor_a.png`, `floor_b.png` | 32x32 iso parquet tile (top vertex at 16,12) and its mirror | iso tile f78183ba-260b-4454-8264-42b3a5b1d710, recoloured by `tool/office/floor_tiles.py` |
-| `office/walls.png` | Both back walls, 272x240 | drawn by `tool/office/walls.py` (no AI) |
-| `office/<furniture>.png` | Desk, chair, filing cabinet, locker, plants, bin, rug, papers, coffee table | object f8b0c221-433a-48b8-a4b1-1a10c37a9bde, cropped by `tool/office/props.py` |
-| `office/window.png`, `board.png`, `clock.png`, `door.png` | Wall decor drawn flat, then sheared 2:1 onto the wall | object c2898dd8-56b0-419a-a477-5fdfe0b989c7, `tool/office/props.py` |
-| `office/characters/intern.png` + `.json` | The player's intern: sprite sheet, 92 px cells, figure about 64 px tall. Idle and walk in four directions, plus drink, type, read, yawn, pager, facepalm and talk | character 275c71fd-ff83-4a05-9df0-a9cc648e11ab, packed by `tool/office/characters.py` |
-| `office/characters/resident.png`, `nurse.png` + `.json` | Visitors in the opening scenes: the senior resident and the night nurse (idle, walk, talk) | characters 227fd475-6c73-412d-a450-79b45f8ef8cc and febd688f-322d-4c3a-9157-6f265126b4f2 |
+| `office/floor_a.png`, `floor_b.png` | 64x32 iso parquet tile and its mirror | iso tile 116dd6f8-85df-4c8c-9a77-4a9ffaf21339, cut and recoloured by `tool/office/floor_tiles.py` |
+| `office/walls.png` | Both back walls, 544x480 | drawn by `tool/office/walls.py` (no AI) |
+| `office/<furniture>.png` | Desk and PC, chair, filing cabinet, locker, ficus, snake plant, bin, rug, papers, coffee table, bookshelf, water cooler (128 px canvases) | objects 4174eb26-3d37-4624-85e2-7c8a137c10a6, 484f2abb-344c-47dc-89da-004ffd79691a, b9f91d18-fb67-4b4b-bb70-53ce7e66c674, cropped by `tool/office/props.py` |
+| `office/window.png`, `board.png`, `clock.png`, `door.png` | Wall decor drawn flat, then sheared 2:1 onto the wall | object 58e1ed0d-a267-4b6f-9ae8-40011e87edb7, `tool/office/props.py` |
+| `office/characters/intern.png` + `.json` | The player's intern: sprite sheet, 78x110 cells, figure about 103 px tall. Idle and walk in four directions, plus drink, type, read, yawn, pager, facepalm and talk | character c01f230d-3885-42e0-ae92-8a3efc98c03c (112 px), packed by `tool/office/characters.py` |
+| `office/characters/resident.png`, `nurse.png` + `.json` | Visitors in the opening scenes: the senior resident and the night nurse (idle, walk, talk) | characters c857c644-d2ff-48d7-9ee1-73d7da398865 and 8b73dbae-38a0-4e97-bd79-82cc43c5c28d |
+| `../maps/intern_office.tmj` | The room as a Tiled map: floor, furniture, wall decor and named spots | by hand in Tiled |
 | `ui/title_hospital.png` | Title screen key art: the hospital at night, 300x224, shown at whole multiples | image a993e67a-e867-4ca3-9734-87705a29e95b |
 | `bedside/ward_room.png` | Ward with an empty bed, 192x144 | 510ab29b-4aa5-404d-ac83-fec7273549d7 |
 | `bedside/patients/*.png` | 5 patients, 66x72 patches drawn at (64,24) | aabfd24d (pat_4), 5e5f8559, 52304aa4, 6a668e55, 2c0fa41e |
@@ -39,21 +40,48 @@ its transparent pixels rely on the room underneath.
 
 ### How the office is built
 
-The office is assembled in Flame, not painted as one picture (Dec 2, 2026, after Yamen's
-feedback). `OfficeGrid` is an 8x8 floor of 32x16 iso tiles with 88 px walls on a 272x240 canvas;
-the room is kept small in tiles so the intern (about 27x68 px) reads at a good size.
-`OfficeLayout` lists every piece: floor pieces sit on a tile footprint and are depth-sorted with
-the intern by their front corner, so the intern walks behind the desk and in front of it; wall
-pieces sit at an even pixel distance along a wall so their 2:1 steps match it.
+The office is a Tiled map, drawn the way a 2D RPG draws a room (Dec 2, 2026, after Yamen saw the
+intern clip through furniture). `app/assets/maps/intern_office.tmj` is an isometric map of 8x8
+tiles, 64x32 each, and it is the only place the layout lives. Open it in
+[Tiled](https://www.mapeditor.org) to move things. Its layers:
+
+| Layer | What | Notes |
+| --- | --- | --- |
+| `walls` | image layer | `walls.png`, offset so it lines up with the floor |
+| `floor` | tile layer | the two parquet tiles in a checkerboard |
+| `wall_decor` | tile objects | window, board, clock, door; drawn over the walls, under everything else |
+| `furniture` | tile objects | each has `col`, `row`, `cols`, `rows` (the tiles it stands on) and `flat` (true for the rug). The object's position is where the image's bottom centre goes, so nudge it in Tiled until it sits right |
+| `spots` | points | named places to stand, with `facing` (`southEast`, `southWest`, `northWest`, `northEast`) |
+
+Map properties `canvasWidth`, `canvasHeight`, `canvasOffsetX` and `canvasOffsetY` place the map
+on the 544x480 scene canvas. `OfficeMap.fromTiled` reads the file; `OfficeGrid` holds the same
+numbers for the camera and a test checks they agree.
+
+**Depth.** Everything standing on the floor is sorted by the tiles it stands on, not by a screen
+position (`IsoDepth`): A is in front of B when A starts past B's far edge along either floor
+axis. A character is a small box around their feet that moves smoothly between tiles, and the
+whole room is re-sorted as they walk. This is what stops a wide desk or a tall cabinet from
+popping in front of someone standing in front of it. Furniture blocks its tiles, so nobody ever
+stands inside a footprint; keep footprints honest and the sort is always right.
+
+**The screenshot rig.** `tool/office/render_map.py` renders the map to a PNG with the same rules,
+no Flutter needed:
+
+```bash
+python3 tool/office/render_map.py app/assets/maps/intern_office.tmj out.png --scale 2
+#   --grid                         tile numbers, footprints in red, spots
+#   --cast intern@desk,resident@visitor   stand characters on spots
+#   --walk intern                  someone on every free tile: the depth check
+```
+
+Change the room: edit the map in Tiled, run the rig and look, then update the goldens
+(`flutter test --tags golden --update-goldens`) and look at
+`test/office/goldens/office_scene.png`. New furniture: `create_1_direction_object` (128 px,
+office palette, several per sheet), add it to `tool/office/props.py`, add it to the `props`
+tileset in Tiled and place it. Changing the grid numbers means re-running `tool/office/walls.py`.
 
 The room is a stage, not a control surface: nothing in it is tappable, and the player plays
-through the Flutter UI around it (Yamen, Dec 2, 2026). See "Office characters and scenes" below.
-
-To change the room: move pieces in `OfficeLayout`, re-run the golden
-(`flutter test --tags golden --update-goldens`) and look at `test/office/goldens/office_scene.png`.
-New furniture: generate it with `create_1_direction_object` (64 px, office palette), add it to
-`tool/office/props.py`, and add a piece. Changing the grid numbers means re-running
-`tool/office/walls.py`.
+through the Flutter UI around it (Yamen, Dec 2, 2026).
 
 ### Office characters and scenes
 
@@ -62,28 +90,54 @@ around the furniture (`OfficeMap.findPath`: shortest way, straight runs before t
 tile-based RPG. They never cut across tiles. Walking speed is 2.4 tiles a second and the walk
 cycle is timed to it, so feet do not slide.
 
+The idle is not a generated animation. PixelLab's idles sway and bounce too much for someone
+standing in a room all day (Yamen, Dec 2, 2026), so `tool/office/characters.py` makes it from the
+standing frame: a slow breath, the body above the waist sinking one pixel and coming back.
+
 A scene is a list of `SceneStep`s (`Enter`, `WalkTo`, `Face`, `Say`, `Sign`, `Emote`, `Act`,
-`Pause`, `Leave`) that the `SceneDirector` plays in order. Scripts are plain data:
+`Pause`, `Leave`) that the `SceneDirector` plays in order. Scripts are plain data and name
+`OfficeSpot`s, which the map resolves, so moving furniture in Tiled never means editing a script:
 
-- `IntroScenario` holds the four opening scenes (pager at 3:02 a.m., pre-rounds, coffee, the
-  password prompt). One plays per app launch, picked by the calendar day; Settings has "Play the
-  next scene". They joke about the job, never about patients.
-- `IdleActivity` holds what the intern does afterwards, picked at random forever (charting,
-  coffee, case files, the league board, the window, the plant, the locker, a stretch, a pager
-  check, pacing).
-- `OfficeSpot` names the tiles they stand on, so moving furniture is a one-line change.
+- `IntroScenario` holds the ten opening scenes. One plays per app launch, picked by the calendar
+  day; Settings has "Play the next scene". They joke about the job, never about patients, and
+  nurses only ever help. New scenes are written as text first and reviewed for humour and for
+  sense before they go in (the six added on Dec 2, 2026 were; two drafts were cut).
+- `IdleActivity` holds what the intern does afterwards, picked at random forever.
 
-`test/office/office_models_test.dart` checks every script: tiles are free, furniture and icons
-exist, speech fits a bubble, and nobody acts before they enter.
+Rules for writing a script (the tests in `test/office/office_models_test.dart` check them):
+an `Emote` is replaced by the same actor's next bubble, so put a `Pause` between an emote and
+that actor's `Say`; visitors `Enter` at the door and `Leave` before the end; every `Act` pose
+must be drawn for the way the actor faces then (the custom poses exist in one or two directions
+only, so the intern turns to the room before a yawn, a facepalm or a read); spoken lines are at
+most 48 characters.
 
 New character or animation:
 
-1. `create_character` (v3, size 72, 4 directions, the office style image) and
-   `animate_character` (template `walking`, `breathing-idle`, or a v3 custom action).
+1. `create_character` (v3, size 112, the description style of the existing three) and
+   `animate_character` (template `walking`, or a v3 custom action with `frame_count: 6`).
+   Size 112 gives a figure about 103 px tall, which fits a 140 px door; 144 was too tall.
 2. Download the ZIP from `https://api.pixellab.ai/mcp/characters/<id>/download` into
    `<dir>/<name>/`, then `python3 tool/office/characters.py <dir>` writes the sheet and its JSON
-   (cell size, feet point, a row per pose and direction).
-3. Add the actor to `Actor` and the pose name to `Pose`. A pose a sheet lacks falls back to idle.
+   (cell size, feet point, head line, a row per pose and direction).
+3. Add the actor to `Actor` and the pose name to `Pose`.
+
+### Sound
+
+Effects and music come from PixelLab too (`create_sound_effect`, `create_music`) and are turned
+into small MP3s in `app/assets/audio/` by `tool/audio/convert.sh` (silence trimmed, levels
+matched). `Sfx` lists the effects with a volume each; `SoundPlayer` plays them
+(`AudioSoundPlayer` on `package:audioplayers`, silent in tests). Sound effects and music each
+have a toggle in Settings, on by default; browsers stay silent until the first tap anyway.
+
+| File | Plays when | PixelLab id |
+| --- | --- | --- |
+| `tap.mp3` | any button or tab | 51ab2204-9987-4d76-b841-44af6d9e9776 |
+| `card_flip.mp3` | a workup card is played | c54b1a19-fdf3-45c2-a741-a3662349eb75 |
+| `sheet.mp3` | a sheet opens | 38103e39-fe1e-435d-b83f-f93ea4c3d5dd |
+| `correct.mp3`, `wrong.mp3`, `near_miss.mp3` | the server judges a call | 5eac1080-834a-4163-a1ac-a516c0dfb2cb, bf280cff-ef08-467d-b69d-6c68e7b4c2d3, 40bfd940-634e-485b-9524-1e2f73a1c84a |
+| `start_shift.mp3` | Start shift | 3b1ba753-c32e-4676-a334-4bd0ba163f35 |
+| `pager.mp3`, `talk.mp3` | a page or a spoken line in an office scene (a mumble, never words) | 538e942b-d55c-416f-b802-ec7a52b320fa, ba1b960f-7353-4be3-9fa4-35fbeda30e4c |
+| `office_night.mp3` | office music, looping | song 40b40284-9259-46e9-9130-899aed83f57f |
 
 ### Adding a patient look
 
@@ -107,8 +161,9 @@ must list the same names as `PatientLook` and `SymptomIcon`).
 Approved constants (Dec 1, 2026):
 
 - Tool: PixelLab (Artisan plan).
-- Office: 32x16 isometric tiles on an 8x8 floor, 88px walls, canvas 272x240, characters about
-  27x64 on 72 px PixelLab canvases (changed Dec 2, 2026; first approved as 384x416 and 16x30).
+- Office: 64x32 isometric tiles on an 8x8 floor, 176 px walls, canvas 544x480, characters about
+  103 px tall on 112 px PixelLab canvases (doubled on Dec 2, 2026 for sharper sprites; before
+  that 32x16 tiles and 72 px characters).
 - Bedside: a 192x144 scene shown at 2x (`BedsideGame.logicalWidth/Height`), letterboxed by
   `CameraComponent.withFixedResolution`.
 

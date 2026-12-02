@@ -12,10 +12,10 @@ import '../helpers/pump_app.dart';
 
 class _BrokenStorage implements SettingsRepository {
   @override
-  Future<bool> loadReducedMotion() async => throw StateError('no storage');
+  Future<bool> load(Setting setting) async => throw StateError('no storage');
 
   @override
-  Future<void> saveReducedMotion({required bool value}) async =>
+  Future<void> save(Setting setting, {required bool value}) async =>
       throw StateError('no storage');
 }
 
@@ -37,7 +37,12 @@ void main() {
 
       await cubit.setReducedMotion(value: true);
       expect(cubit.state.reducedMotion, isTrue);
-      expect(repository.reducedMotion, isTrue);
+      expect(repository.values[Setting.reducedMotion], isTrue);
+
+      await cubit.set(Setting.music, value: false);
+      expect(cubit.state.music, isFalse);
+      expect(cubit.state.sound, isTrue);
+      expect(repository.values[Setting.music], isFalse);
     });
 
     test('still works when storage is blocked', () async {
@@ -45,20 +50,25 @@ void main() {
       addTearDown(cubit.close);
 
       await cubit.load();
-      expect(cubit.state.reducedMotion, isFalse);
+      expect(cubit.state, const SettingsState());
       await cubit.setReducedMotion(value: true);
       expect(cubit.state.reducedMotion, isTrue);
     });
   });
 
   group(PrefsSettingsRepository, () {
-    test('defaults to motion on and remembers a change', () async {
+    test('defaults to motion and sound on and remembers a change', () async {
       SharedPreferences.setMockInitialValues({});
       final repository = PrefsSettingsRepository();
 
-      expect(await repository.loadReducedMotion(), isFalse);
-      await repository.saveReducedMotion(value: true);
-      expect(await PrefsSettingsRepository().loadReducedMotion(), isTrue);
+      expect(await repository.load(Setting.reducedMotion), isFalse);
+      expect(await repository.load(Setting.sound), isTrue);
+      expect(await repository.load(Setting.music), isTrue);
+      await repository.save(Setting.reducedMotion, value: true);
+      await repository.save(Setting.sound, value: false);
+      final again = PrefsSettingsRepository();
+      expect(await again.load(Setting.reducedMotion), isTrue);
+      expect(await again.load(Setting.sound), isFalse);
     });
   });
 
@@ -85,6 +95,13 @@ void main() {
       await tester.tap(find.byKey(const Key('reduced-motion')));
       await tester.pumpAndSettle();
       expect(settings.state.reducedMotion, isFalse);
+
+      await tester.tap(find.byKey(const Key('setting-sound')));
+      await tester.pumpAndSettle();
+      expect(settings.state.sound, isFalse);
+      await tester.tap(find.byKey(const Key('setting-music')));
+      await tester.pumpAndSettle();
+      expect(settings.state.music, isFalse);
     });
   });
 }

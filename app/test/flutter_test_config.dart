@@ -32,7 +32,9 @@ Future<void> _loadFonts() async {
   await _load('MaterialIcons', ['$materialFonts/MaterialIcons-Regular.otf']);
   await _load('NotoColorEmoji', ['test/fonts/NotoColorEmoji-subset.ttf']);
   // The game's own fonts, as the app bundles them.
-  await _load('PixelifySans', ['assets/fonts/PixelifySans.ttf']);
+  for (final size in [10, 15, 20]) {
+    await _load('Jersey$size', ['assets/fonts/Jersey$size.ttf']);
+  }
   await _load('Nunito', ['assets/fonts/Nunito.ttf']);
 }
 

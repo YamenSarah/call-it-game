@@ -1,3 +1,4 @@
+import 'package:app/audio/sound_player.dart';
 import 'package:app/ui/text_styles.dart';
 import 'package:app/ui/tokens.dart';
 import 'package:app/ui/widgets/pixel_box.dart';
@@ -22,39 +23,41 @@ class PixelSheet extends StatelessWidget {
     required String title,
     required WidgetBuilder builder,
     String? icon,
-  }) => showGeneralDialog<T>(
-    context: context,
-    barrierDismissible: true,
-    barrierLabel: 'Close $title',
-    barrierColor: const Color(0xB3080C12),
-    transitionDuration: const Duration(milliseconds: 220),
-    pageBuilder: (context, _, _) => SafeArea(
-      child: Align(
-        alignment: Alignment.bottomCenter,
-        child: Padding(
-          padding: const EdgeInsets.all(Space.m),
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: kMaxContentWidth),
-            child: Material(
-              type: MaterialType.transparency,
-              child: PixelSheet(
-                title: title,
-                icon: icon,
-                child: builder(context),
+  }) {
+    SoundScope.of(context).play(Sfx.sheet);
+    return showGeneralDialog<T>(
+      context: context,
+      barrierDismissible: true,
+      barrierLabel: 'Close $title',
+      barrierColor: const Color(0xB3080C12),
+      transitionDuration: const Duration(milliseconds: 220),
+      pageBuilder: (context, _, _) => SafeArea(
+        child: Align(
+          alignment: Alignment.bottomCenter,
+          child: Padding(
+            padding: const EdgeInsets.all(Space.m),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: kMaxContentWidth),
+              child: Material(
+                type: MaterialType.transparency,
+                child: PixelSheet(
+                  title: title,
+                  icon: icon,
+                  child: builder(context),
+                ),
               ),
             ),
           ),
         ),
       ),
-    ),
-    transitionBuilder: (context, animation, _, child) => SlideTransition(
-      position: Tween(
-        begin: const Offset(0, 0.25),
-        end: Offset.zero,
-      ).animate(CurvedAnimation(parent: animation, curve: Curves.easeOutCubic)),
-      child: FadeTransition(opacity: animation, child: child),
-    ),
-  );
+      transitionBuilder: (context, animation, _, child) => SlideTransition(
+        position: Tween(begin: const Offset(0, 0.25), end: Offset.zero).animate(
+          CurvedAnimation(parent: animation, curve: Curves.easeOutCubic),
+        ),
+        child: FadeTransition(opacity: animation, child: child),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) => PixelPanel(

@@ -19,68 +19,68 @@ enum IdleActivity {
   pace;
 
   List<SceneStep> get steps => switch (this) {
-    IdleActivity.charting => [
+    IdleActivity.charting => const [
       WalkTo.spot(_you, OfficeSpot.desk),
-      const Emote(_you, 'monitor', seconds: 1.6),
-      const Act(_you, Pose.type, seconds: 5),
-      const Pause(0.6),
+      Emote(_you, 'monitor', seconds: 1.6),
+      Act(_you, Pose.type, seconds: 5),
+      Pause(0.6),
     ],
-    IdleActivity.coffee => [
+    IdleActivity.coffee => const [
       WalkTo.spot(_you, OfficeSpot.coffee),
-      const Pause(0.5),
-      const Face(_you, Facing.southWest),
-      const Emote(_you, 'coffee', seconds: 2.4),
-      const Act(_you, Pose.drink, seconds: 3),
-      const Pause(0.8),
+      Pause(0.5),
+      Face(_you, Facing.southWest),
+      Emote(_you, 'coffee', seconds: 2.4),
+      Act(_you, Pose.drink, seconds: 3),
+      Pause(0.8),
     ],
-    IdleActivity.caseFiles => [
+    IdleActivity.caseFiles => const [
       WalkTo.spot(_you, OfficeSpot.cabinet),
-      const Pause(0.6),
-      const Face(_you, Facing.southWest),
-      const Emote(_you, 'chart', seconds: 2),
-      const Act(_you, Pose.read, seconds: 4),
+      Pause(0.6),
+      Face(_you, Facing.southWest),
+      Emote(_you, 'chart', seconds: 2),
+      Act(_you, Pose.read, seconds: 4),
     ],
-    IdleActivity.leagueBoard => [
+    IdleActivity.leagueBoard => const [
       WalkTo.spot(_you, OfficeSpot.board),
-      const Emote(_you, 'trophy', seconds: 2),
-      const Pause(3),
+      Emote(_you, 'trophy', seconds: 2),
+      Pause(3),
     ],
-    IdleActivity.window => [
+    IdleActivity.window => const [
       WalkTo.spot(_you, OfficeSpot.window),
-      const Emote(_you, 'moon', seconds: 2),
-      const Pause(3.5),
+      Emote(_you, 'moon', seconds: 2),
+      Pause(3.5),
     ],
-    IdleActivity.plant => [
+    IdleActivity.plant => const [
       WalkTo.spot(_you, OfficeSpot.plant),
-      const Emote(_you, 'watering_can', seconds: 2.4),
-      const Pause(3),
+      Emote(_you, 'watering_can', seconds: 2.4),
+      Pause(3),
     ],
-    IdleActivity.locker => [
+    IdleActivity.locker => const [
       WalkTo.spot(_you, OfficeSpot.locker),
-      const Pause(1.2),
-      const Face(_you, Facing.southWest),
-      const Emote(_you, 'sandwich', seconds: 2),
-      const Pause(2.5),
+      Pause(1.2),
+      Face(_you, Facing.southWest),
+      Emote(_you, 'sandwich', seconds: 2),
+      Pause(2.5),
     ],
-    IdleActivity.stretch => [
+    IdleActivity.stretch => const [
       WalkTo.spot(_you, OfficeSpot.rug),
-      const Emote(_you, 'zzz', seconds: 2.2),
-      const Act(_you, Pose.yawn, seconds: 2.4),
-      const Pause(1),
+      Emote(_you, 'zzz', seconds: 2.2),
+      Act(_you, Pose.yawn, seconds: 2.4),
+      Pause(1),
     ],
-    IdleActivity.pagerCheck => [
-      const Face(_you, Facing.southEast),
-      const Emote(_you, 'pager', seconds: 2),
-      const Act(_you, Pose.pager, seconds: 2.6),
-      const Emote(_you, 'sweat', seconds: 1.2),
-      const Pause(1.2),
+    IdleActivity.pagerCheck => const [
+      Face(_you, Facing.southEast),
+      Emote(_you, 'pager', seconds: 2),
+      Act(_you, Pose.pager, seconds: 2.6),
+      Emote(_you, 'sweat', seconds: 1.2),
+      Pause(1.2),
     ],
-    IdleActivity.pace => [
+    IdleActivity.pace => const [
       WalkTo.spot(_you, OfficeSpot.front),
-      const Pause(1),
+      Pause(1),
       WalkTo.spot(_you, OfficeSpot.rug),
-      const Emote(_you, 'dots', seconds: 1.6),
-      const Pause(1.6),
+      Emote(_you, 'dots', seconds: 1.6),
+      Pause(1.6),
     ],
   };
 }

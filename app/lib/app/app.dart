@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:app/app/brand.dart';
+import 'package:app/audio/sound_player.dart';
 import 'package:app/daily_case/bloc/case_bloc.dart';
 import 'package:app/daily_case/data/case_repository.dart';
 import 'package:app/diagnosis/bloc/diagnosis_list_cubit.dart';
@@ -13,6 +14,7 @@ import 'package:app/settings/data/settings_repository.dart';
 import 'package:app/stats/bloc/stats_cubit.dart';
 import 'package:app/stats/data/stats_repository.dart';
 import 'package:app/ui/theme.dart';
+import 'package:app/ui/ui_scale.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -29,9 +31,13 @@ class App extends StatelessWidget {
     required this.diagnosisRepository,
     required this.statsRepository,
     required this.settingsRepository,
+    this.soundPlayer = const SilentSoundPlayer(),
     this.showScene = true,
     super.key,
   });
+
+  /// Plays effects and music; silent unless `main` passes the real one.
+  final SoundPlayer soundPlayer;
 
   final CaseRepository caseRepository;
   final DiagnosisRepository diagnosisRepository;
@@ -77,13 +83,66 @@ class App extends StatelessWidget {
                 OfficeCubit(scenario: IntroScenario.forDay(DateTime.now())),
           ),
         ],
-        child: MaterialApp(
-          title: kGameName,
-          debugShowCheckedModeBanner: false,
-          theme: buildTheme(),
-          home: SplashPage(showScene: showScene),
+        child: SoundScope(
+          player: soundPlayer,
+          child: _SoundSettings(
+            player: soundPlayer,
+            child: MaterialApp(
+              title: kGameName,
+              debugShowCheckedModeBanner: false,
+              theme: buildTheme(),
+              builder: UiScale.builder,
+              home: SplashPage(showScene: showScene),
+            ),
+          ),
         ),
       ),
     );
   }
+}
+
+/// Keeps the [SoundPlayer] in step with the settings, and quiet while the
+/// app is in the background.
+class _SoundSettings extends StatefulWidget {
+  const new({required this.player, required this.child});
+
+  final SoundPlayer player;
+  final Widget child;
+
+  @override
+  State<_SoundSettings> createState() => _SoundSettingsState();
+}
+
+class _SoundSettingsState extends State<_SoundSettings> {
+  AppLifecycleListener? _lifecycle;
+
+  void _apply(SettingsState settings) =>
+      widget.player.configure(sound: settings.sound, music: settings.music);
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(
+      // Not on `inactive`: that is only a window that lost focus.
+      onStateChange: (state) => widget.player.setPaused(
+        paused:
+            state != AppLifecycleState.resumed &&
+            state != AppLifecycleState.inactive,
+      ),
+    );
+    _apply(context.read<SettingsCubit>().state);
+  }
+
+  @override
+  void dispose() {
+    _lifecycle?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      BlocListener<SettingsCubit, SettingsState>(
+        listener: (_, settings) => _apply(settings),
+        child: widget.child,
+      );
 }

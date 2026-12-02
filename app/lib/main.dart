@@ -1,4 +1,5 @@
 import 'package:app/app/app.dart';
+import 'package:app/audio/sound_player.dart';
 import 'package:app/daily_case/data/case_repository.dart';
 import 'package:app/diagnosis/data/diagnosis_repository.dart';
 import 'package:app/observability/sentry_setup.dart';
@@ -25,6 +26,7 @@ Future<void> main() async {
       ),
       statsRepository: HttpStatsRepository(baseUri: baseUri, client: client),
       settingsRepository: PrefsSettingsRepository(),
+      soundPlayer: AudioSoundPlayer(),
     );
   });
 }

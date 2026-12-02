@@ -9,6 +9,7 @@ import 'package:app/office/models/intro_scenario.dart';
 import 'package:app/office/office_game.dart';
 import 'package:app/office/view/office_page.dart';
 import 'package:app/stats/bloc/stats_cubit.dart';
+import 'package:app/ui/ui_scale.dart';
 import 'package:flame/components.dart';
 import 'package:flame_test/flame_test.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -92,5 +93,30 @@ void main() {
         );
       });
     }
+
+    // A big desktop window: the same layout, drawn 1.5x larger (UiScale).
+    testWidgets('on a large desktop window', (tester) async {
+      tester.view
+        ..physicalSize = const Size(1920, 960)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final bloc = CaseBloc(repository: FakeCaseRepository())
+        ..add(const CaseRequested());
+      addTearDown(bloc.close);
+      await tester.pumpWithBloc(
+        const OfficePage(showScene: false),
+        bloc: bloc,
+        images: true,
+      );
+      await tester.pumpAndSettle();
+      expect(UiScale.of(const Size(1920, 960)), 1.5);
+      expect(UiScale.of(const Size(1366, 657)), 1);
+      expect(UiScale.of(const Size(2560, 1300)), 2);
+      expect(UiScale.of(const Size(844, 340)), 1);
+      await expectLater(
+        find.byType(MaterialApp),
+        matchesGoldenFile('goldens/office_page_desktop.png'),
+      );
+    });
   });
 }
