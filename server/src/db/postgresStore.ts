@@ -52,6 +52,12 @@ export class PostgresStore implements Store {
   /** Connects and brings the schema up to date. */
   static async connect(connectionString: string): Promise<PostgresStore> {
     const pool = new pg.Pool({ connectionString, max: 10 });
+    // An idle client losing its connection (a Postgres restart) emits 'error';
+    // without a listener Node would crash the whole process. The pool drops
+    // the client and the next query opens a new one.
+    pool.on('error', (error) => {
+      console.error('Postgres pool error:', error.message);
+    });
     const store = new PostgresStore(pool);
     try {
       await store.migrate();
@@ -162,6 +168,14 @@ export class PostgresStore implements Store {
     );
     const row = result.rows[0];
     return row && toPlay(row);
+  }
+
+  async latestPlayDate(playerId: string): Promise<string | undefined> {
+    const result = await this.pool.query<{ latest: string | null }>(
+      `SELECT to_char(max(play_date), 'YYYY-MM-DD') AS latest FROM plays WHERE player_id = $1`,
+      [playerId],
+    );
+    return result.rows[0]?.latest ?? undefined;
   }
 
   async finishedPlays(playerId: string): Promise<PlayRecord[]> {

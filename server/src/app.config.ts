@@ -38,8 +38,9 @@ const plays = new PlayService(await FileCaseStore.load(casesDir), store);
 // @colyseus/tools ships CommonJS types, so its default `config()` helper is not
 // callable under NodeNext. It only returns its argument, so a typed object is equivalent.
 const app: ConfigOptions = {
-  initializeGameServer: () => {
+  initializeGameServer: (gameServer) => {
     // No rooms yet. Live case races (v1.1) define the first one here.
+    gameServer.onShutdown(() => store.close());
   },
 
   initializeExpress: (app) => {

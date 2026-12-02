@@ -25,15 +25,22 @@ src/
 | `POST /api/plays/:playId/call` | Body `{ answer, flipped }`. Returns `{ verdict }`, plus `debrief` (diagnosis, pearl, author, score, label) when the case ends. Another player's play is a 404 |
 | `GET /api/me/stats?date=YYYY-MM-DD` | `played`, `solved`, `solveRate` (%), `averageScore`, `labels` (count per result label), `streak` (`current`, `best`, `callOutAvailable`), `lastPlayed` |
 
-`date` is the player's local date and must be within a day of the server's UTC date (time zones
-span UTC-12 to UTC+14), so nobody can open another day's case. Without it the server's UTC date
-is used.
+`date` is the player's local date and must be a real day within one day of the server's UTC date
+(time zones span UTC-12 to UTC+14). Without it the server's UTC date is used. Dates only move
+forward for a player: after playing a day, an earlier day is refused (409). So at most one extra
+day (tomorrow's case) is reachable early.
 
 ## Players and persistence
 
-Every `/api` request gets a player from the `callit_player` cookie (HttpOnly, SameSite=Lax,
-Secure over HTTPS, about 400 days, refreshed each visit). No cookie or an unknown id creates a
-new guest. Accounts will attach to this player id so a guest keeps their stats.
+The player comes from the `callit_player` cookie (HttpOnly, SameSite=Lax, Secure over HTTPS,
+about 400 days, refreshed each visit). Only `GET /api/cases/today` creates a new guest when the
+cookie is missing or unknown; the other routes treat such a visitor as having no plays, so bots
+do not fill the players table. Accounts will attach to this player id so a guest keeps their
+stats. The cookie is same-origin: a client on another origin (for example `flutter run` against
+the API on another port) would need CORS with credentials, which we do not enable.
+
+Known gap: `flipped` in a call comes from the client, so the score it feeds into stats can be
+inflated. Recording card flips on the server is a later change.
 
 A player has at most one play per local date (unique index in Postgres). Calls save with a
 version check, so two tabs calling at once cannot double count; the loser gets a 409.

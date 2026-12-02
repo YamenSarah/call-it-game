@@ -84,6 +84,14 @@ for (const [name, factory] of factories) {
       expect(await store.getPlay(play.id)).toMatchObject({ wrong: 1, nearMisses: 0 });
     });
 
+    it('knows the date of the newest play', async () => {
+      const playerId = await store.createPlayer();
+      expect(await store.latestPlayDate(playerId)).toBeUndefined();
+      await newPlay(playerId, '2026-12-02');
+      await newPlay(playerId, '2026-11-30');
+      expect(await store.latestPlayDate(playerId)).toBe('2026-12-02');
+    });
+
     it('lists only finished plays, oldest first', async () => {
       const playerId = await store.createPlayer();
       const finishedAt = new Date('2026-12-02T10:00:00Z');

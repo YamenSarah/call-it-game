@@ -86,8 +86,7 @@ export class PlayService {
    * for another day's case.
    */
   private checkDate(date: string): void {
-    const day = dayNumber(date);
-    if (Number.isNaN(day) || Math.abs(day - dayNumber(this.today())) > 1) {
+    if (!isRealDate(date) || Math.abs(dayNumber(date) - dayNumber(this.today())) > 1) {
       throw new PlayError(400, 'date must be your local date');
     }
   }
@@ -100,6 +99,12 @@ export class PlayService {
     this.checkDate(date);
     let play = await this.store.findPlay(playerId, date);
     if (!play) {
+      // The ±1 day window would otherwise let one sitting play yesterday,
+      // today and tomorrow. Dates only move forward for a player.
+      const latest = await this.store.latestPlayDate(playerId);
+      if (latest && date < latest) {
+        throw new PlayError(409, 'You have already played a later day');
+      }
       const caseData = await this.cases.forDate(date);
       play = await this.store.createPlay({ id: randomUUID(), playerId, caseId: caseData.id, date });
     }
@@ -109,14 +114,14 @@ export class PlayService {
   }
 
   async call(
-    playerId: string,
+    playerId: string | undefined,
     playId: string,
     answer: string,
     flipped: CardType[],
   ): Promise<CallOutcome> {
-    const play = await this.store.getPlay(playId);
+    const play = playerId ? await this.store.getPlay(playId) : undefined;
     // Someone else's play looks the same as a missing one.
-    if (play?.playerId !== playerId) throw new PlayError(404, 'Unknown play');
+    if (!play || play.playerId !== playerId) throw new PlayError(404, 'Unknown play');
     if (play.finishedAt) throw new PlayError(409, 'This case is already over');
     const caseData = await this.cases.get(play.caseId);
     if (!caseData) throw new PlayError(404, 'Unknown case');
@@ -146,9 +151,9 @@ export class PlayService {
   }
 
   /** Lifetime stats and streaks, with [date] as the player's today. */
-  async stats(playerId: string, date: string): Promise<PlayerStats> {
+  async stats(playerId: string | undefined, date: string): Promise<PlayerStats> {
     this.checkDate(date);
-    const plays = await this.store.finishedPlays(playerId);
+    const plays = playerId ? await this.store.finishedPlays(playerId) : [];
     const labels: Record<string, number> = {};
     let solved = 0;
     let total = 0;
@@ -171,6 +176,12 @@ export class PlayService {
       lastPlayed: plays.at(-1)?.date ?? null,
     };
   }
+}
+
+/** YYYY-MM-DD naming a real day: 2026-02-30 is refused, not rolled into March. */
+function isRealDate(date: string): boolean {
+  const day = dayNumber(date);
+  return !Number.isNaN(day) && new Date(day * 86_400_000).toISOString().slice(0, 10) === date;
 }
 
 function debriefOf(play: PlayRecord, caseData: Case): Debrief | undefined {

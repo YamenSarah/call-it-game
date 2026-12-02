@@ -51,6 +51,14 @@ export class MemoryStore implements Store {
     return Promise.resolve({ ...saved });
   }
 
+  latestPlayDate(playerId: string): Promise<string | undefined> {
+    let latest: string | undefined;
+    for (const play of this.plays.values()) {
+      if (play.playerId === playerId && (!latest || play.date > latest)) latest = play.date;
+    }
+    return Promise.resolve(latest);
+  }
+
   finishedPlays(playerId: string): Promise<PlayRecord[]> {
     const plays = [...this.plays.values()]
       .filter((play) => play.playerId === playerId && play.finishedAt !== null)

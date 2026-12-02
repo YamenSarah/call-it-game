@@ -43,6 +43,8 @@ export interface Store {
    * `version`). Returns the saved play, or undefined when it lost the race.
    */
   savePlay(play: PlayRecord): Promise<PlayRecord | undefined>;
+  /** The date of the player's newest play, finished or not. */
+  latestPlayDate(playerId: string): Promise<string | undefined>;
   /** The player's finished plays, oldest date first. */
   finishedPlays(playerId: string): Promise<PlayRecord[]>;
 

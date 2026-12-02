@@ -73,6 +73,17 @@ describe('guest players', () => {
     expect(res.headers['set-cookie']?.[0]).toContain('Secure');
   });
 
+  it('only creates a player when a play starts', async () => {
+    const stats = await request(app).get('/api/me/stats').expect(200);
+    expect(stats.headers['set-cookie']).toBeUndefined();
+    expect(stats.body).toMatchObject({ played: 0 });
+    const call = await request(app)
+      .post('/api/plays/nope/call')
+      .send({ answer: 'x', flipped: [] })
+      .expect(404);
+    expect(call.headers['set-cookie']).toBeUndefined();
+  });
+
   it('replaces an unknown or malformed cookie with a new guest', async () => {
     for (const value of ['00000000-0000-4000-8000-000000000000', 'garbage', '%E0%A4%A']) {
       const res = await request(app)
@@ -124,9 +135,20 @@ describe('GET /api/cases/today', () => {
     await agent.get('/api/cases/today?date=2026-11-30').expect(400);
   });
 
-  it('rejects a malformed date', async () => {
+  it('refuses going back to an earlier day after playing a later one', async () => {
+    const agent = guest();
+    await startPlay(agent, '2026-12-03');
+    const res = await agent.get('/api/cases/today?date=2026-12-02').expect(409);
+    expect(res.body).toEqual({ error: 'You have already played a later day' });
+    await agent.get('/api/cases/today?date=2026-12-03').expect(200);
+  });
+
+  it('rejects a malformed or impossible date', async () => {
     await guest().get('/api/cases/today?date=tomorrow').expect(400);
     await guest().get('/api/cases/today?date=2026-13-45').expect(400);
+    now = new Date('2026-03-01T12:00:00Z');
+    await guest().get('/api/cases/today?date=2026-02-29').expect(400);
+    await guest().get('/api/cases/today?date=2026-02-28').expect(200);
   });
 });
 
