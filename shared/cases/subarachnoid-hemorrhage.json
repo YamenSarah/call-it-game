@@ -1,0 +1,81 @@
+{
+  "id": "subarachnoid-hemorrhage",
+  "version": 1,
+  "status": "in_review",
+  "specialty": "neurology",
+  "difficulty": "horse",
+  "patient": {
+    "age": 45,
+    "sex": "female"
+  },
+  "chiefComplaint": "45-year-old woman with a sudden severe headache that peaked within a minute while lifting a box",
+  "vitals": {
+    "HR": "88",
+    "BP": "182/100",
+    "RR": "18",
+    "SpO2": "98%",
+    "T": "37.0"
+  },
+  "tokens": 5,
+  "cards": [
+    {
+      "type": "history",
+      "label": "History",
+      "finding": "Worst headache of her life. Vomited twice. Smokes 20 a day. Her mother died of a 'bleed on the brain'.",
+      "keyClue": "Worst headache of her life"
+    },
+    {
+      "type": "exam",
+      "label": "Exam",
+      "finding": "Stiff neck. Drowsy but follows commands. No weakness in the limbs.",
+      "keyClue": "Stiff neck"
+    },
+    {
+      "type": "labs",
+      "label": "Labs",
+      "finding": "Blood count, clotting and electrolytes all normal.",
+      "keyClue": "clotting and electrolytes all normal"
+    },
+    {
+      "type": "imaging",
+      "label": "CT head",
+      "finding": "Blood in the basal cisterns and both Sylvian fissures.",
+      "keyClue": "Blood in the basal cisterns"
+    },
+    {
+      "type": "test",
+      "label": "CT angiogram",
+      "finding": "7 mm aneurysm at the anterior communicating artery.",
+      "keyClue": "7 mm aneurysm"
+    }
+  ],
+  "answers": {
+    "accepted": [
+      "subarachnoid hemorrhage",
+      "subarachnoid haemorrhage",
+      "SAH",
+      "aneurysmal subarachnoid hemorrhage",
+      "aneurysmal subarachnoid haemorrhage",
+      "aSAH",
+      "ruptured cerebral aneurysm",
+      "ruptured intracranial aneurysm",
+      "ruptured berry aneurysm"
+    ],
+    "nearMiss": [
+      "intracranial hemorrhage",
+      "intracranial haemorrhage",
+      "brain bleed",
+      "hemorrhagic stroke",
+      "haemorrhagic stroke",
+      "stroke"
+    ]
+  },
+  "diagnosis": "Subarachnoid hemorrhage",
+  "pearl": "A thunderclap headache that peaks within a minute is a subarachnoid hemorrhage until proven otherwise. A CT within 6 hours of onset is very sensitive; after that, a normal CT still needs a lumbar puncture or CT angiography.",
+  "author": "Call It case team",
+  "reviewers": [],
+  "sources": [
+    "Hoh BL et al. 2023 Guideline for the Management of Patients With Aneurysmal Subarachnoid Hemorrhage (AHA/ASA). Stroke 2023",
+    "Perry JJ et al. Sensitivity of computed tomography performed within six hours of onset of headache for diagnosis of subarachnoid haemorrhage. BMJ 2011"
+  ]
+}

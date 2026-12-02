@@ -43,7 +43,8 @@ Two layers:
 
 - Before opening a PR, the author agent runs the `code-review` skill on its diff.
 - On every PR, `.github/workflows/claude-review.yml` runs Claude Code as a reviewer and comments
-  on the PR. It needs a `CLAUDE_CODE_OAUTH_TOKEN` (or `ANTHROPIC_API_KEY`) repository secret;
-  without one the job skips itself and says so.
+  on the PR. It authenticates with Anthropic workload identity federation (the job's GitHub OIDC
+  token is exchanged for a short-lived Claude API token), so no API key secret is needed. The
+  federation rule, organization, service account and workspace ids are in the workflow file.
 
 A person (Yamen) merges. Agents never merge their own PRs.

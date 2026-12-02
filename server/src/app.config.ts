@@ -1,4 +1,5 @@
 import type { ConfigOptions } from '@colyseus/tools';
+import * as Sentry from '@sentry/node';
 import express from 'express';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
@@ -69,6 +70,9 @@ const app: ConfigOptions = {
         res.sendFile(path.join(webDir, 'index.html'));
       });
     }
+
+    // Reports unhandled route errors to Sentry; does nothing when Sentry is off.
+    Sentry.setupExpressErrorHandler(app);
   },
 };
 

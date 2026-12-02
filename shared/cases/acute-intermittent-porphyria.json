@@ -1,0 +1,74 @@
+{
+  "id": "acute-intermittent-porphyria",
+  "version": 1,
+  "status": "in_review",
+  "specialty": "gastroenterology",
+  "difficulty": "zebra",
+  "patient": {
+    "age": 26,
+    "sex": "female"
+  },
+  "chiefComplaint": "26-year-old woman with two days of severe belly pain, vomiting and constipation",
+  "vitals": {
+    "HR": "124",
+    "BP": "158/98",
+    "RR": "18",
+    "SpO2": "99%",
+    "T": "37.0"
+  },
+  "tokens": 5,
+  "cards": [
+    {
+      "type": "history",
+      "label": "History",
+      "finding": "Two milder attacks before her periods last year. Started a crash diet last week.",
+      "keyClue": "Started a crash diet"
+    },
+    {
+      "type": "exam",
+      "label": "Exam",
+      "finding": "Writhing in pain, yet the belly is soft and barely tender. Weak when lifting her arms.",
+      "keyClue": "the belly is soft and barely tender"
+    },
+    {
+      "type": "labs",
+      "label": "Labs",
+      "finding": "Sodium 122 mmol/L. Lipase, liver tests and pregnancy test normal.",
+      "keyClue": "Sodium 122 mmol/L"
+    },
+    {
+      "type": "imaging",
+      "label": "CT abdomen",
+      "finding": "No obstruction, no appendicitis, normal pancreas.",
+      "keyClue": "No obstruction"
+    },
+    {
+      "type": "test",
+      "label": "Urine porphobilinogen",
+      "finding": "Porphobilinogen 48 mg/g creatinine (normal under 2). Urine darkens on standing.",
+      "keyClue": "Porphobilinogen 48 mg/g creatinine"
+    }
+  ],
+  "answers": {
+    "accepted": [
+      "acute intermittent porphyria",
+      "AIP",
+      "acute hepatic porphyria",
+      "acute porphyria",
+      "porphyria"
+    ],
+    "nearMiss": [
+      "SIADH",
+      "hyponatremia",
+      "hyponatraemia"
+    ]
+  },
+  "diagnosis": "Acute intermittent porphyria",
+  "pearl": "Severe belly pain with a soft abdomen, low sodium, high blood pressure and dark urine in a young woman should prompt a urine porphobilinogen. Treat attacks with IV hemin and glucose, and stop triggers such as fasting and certain drugs.",
+  "author": "Call It case team",
+  "reviewers": [],
+  "sources": [
+    "Wang B et al. AGA Clinical Practice Update on Diagnosis and Management of Acute Hepatic Porphyrias: Expert Review. Gastroenterology 2023",
+    "Balwani M et al. Acute hepatic porphyrias: Recommendations for evaluation and long-term management. Hepatology 2017"
+  ]
+}

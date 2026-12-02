@@ -14,24 +14,18 @@ jobs:
       issues: write
       id-token: write
     steps:
-      - name: Check for a Claude credential
-        id: creds
-        env:
-          OAUTH: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-        run: |
-          if [ -n "$OAUTH$API_KEY" ]; then echo "ok=true" >> "$GITHUB_OUTPUT"; else
-            echo "::notice::Skipping AI review: add CLAUDE_CODE_OAUTH_TOKEN or ANTHROPIC_API_KEY as a repository secret."
-            echo "ok=false" >> "$GITHUB_OUTPUT"; fi
       - uses: actions/checkout@v4
-        if: steps.creds.outputs.ok == 'true'
         with:
           fetch-depth: 0
+      # Authenticates with Anthropic workload identity federation: the action trades this
+      # job's GitHub OIDC token (id-token: write) for a short-lived Claude API token, so
+      # there is no API key secret. These ids are identifiers, not credentials.
       - uses: anthropics/claude-code-action@v1
-        if: steps.creds.outputs.ok == 'true'
         with:
-          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          anthropic_federation_rule_id: fdrl_019FY4Q8W3oiyp46kgwPoSa1
+          anthropic_organization_id: 065bf23c-1562-4037-86dc-4643872a1965
+          anthropic_service_account_id: svac_01Fxkti2xPCo9UYmceouXg2L
+          anthropic_workspace_id: wrkspc_0183V8chc6hDHcpqojBnknwg
           track_progress: true
           prompt: |
             REPO: ${{ github.repository }}

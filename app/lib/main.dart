@@ -1,13 +1,23 @@
 import 'package:app/app/app.dart';
 import 'package:app/daily_case/data/case_repository.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:app/observability/sentry_setup.dart';
+import 'package:sentry_flutter/sentry_flutter.dart';
 
 /// The API base URL. On the web build it defaults to the page's own origin,
 /// because the server serves the app. Override with
 /// `--dart-define=API_BASE_URL=http://localhost:8080` for local dev.
 const String _apiBaseUrl = String.fromEnvironment('API_BASE_URL');
 
-void main() {
+Future<void> main() async {
   final baseUri = _apiBaseUrl.isEmpty ? Uri.base : Uri.parse(_apiBaseUrl);
-  runApp(App(caseRepository: HttpCaseRepository(baseUri: baseUri)));
+  await runWithSentry(
+    () => App(
+      caseRepository: HttpCaseRepository(
+        baseUri: baseUri,
+        // Records API calls as spans and reports failed requests to Sentry.
+        // Without a DSN it behaves like a plain http.Client.
+        client: SentryHttpClient(),
+      ),
+    ),
+  );
 }

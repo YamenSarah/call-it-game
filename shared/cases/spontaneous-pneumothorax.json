@@ -1,0 +1,75 @@
+{
+  "id": "spontaneous-pneumothorax",
+  "version": 1,
+  "status": "in_review",
+  "specialty": "pulmonology",
+  "difficulty": "horse",
+  "patient": {
+    "age": 21,
+    "sex": "male"
+  },
+  "chiefComplaint": "21-year-old man with sudden sharp left chest pain and breathlessness while sitting in class",
+  "vitals": {
+    "HR": "104",
+    "BP": "124/78",
+    "RR": "22",
+    "SpO2": "94%",
+    "T": "36.7"
+  },
+  "tokens": 5,
+  "cards": [
+    {
+      "type": "history",
+      "label": "History",
+      "finding": "Tall and thin. Smokes tobacco and cannabis. No lung problems before.",
+      "keyClue": "Tall and thin"
+    },
+    {
+      "type": "exam",
+      "label": "Exam",
+      "finding": "Quiet breath sounds and a drum-like note on the left. Trachea in the midline.",
+      "keyClue": "drum-like note on the left"
+    },
+    {
+      "type": "labs",
+      "label": "Labs",
+      "finding": "D-dimer 310 ng/mL FEU (normal under 500).",
+      "keyClue": "D-dimer 310"
+    },
+    {
+      "type": "imaging",
+      "label": "Chest X-ray",
+      "finding": "A visible left lung edge with no lung markings beyond it, 3 cm from the chest wall at the hilum.",
+      "keyClue": "A visible left lung edge"
+    },
+    {
+      "type": "test",
+      "label": "ECG",
+      "finding": "Sinus tachycardia. Normal axis, no ST changes.",
+      "keyClue": "no ST changes"
+    }
+  ],
+  "answers": {
+    "accepted": [
+      "primary spontaneous pneumothorax",
+      "spontaneous pneumothorax",
+      "pneumothorax",
+      "left pneumothorax",
+      "left sided pneumothorax",
+      "PSP"
+    ],
+    "nearMiss": [
+      "secondary spontaneous pneumothorax",
+      "collapsed lung",
+      "lung collapse"
+    ]
+  },
+  "diagnosis": "Primary spontaneous pneumothorax",
+  "pearl": "A tall, thin young smoker with sudden one-sided pleuritic pain is the classic primary spontaneous pneumothorax. A stable patient with a midline trachea does not have tension, and many small or mildly symptomatic ones can be managed without a drain.",
+  "author": "Call It case team",
+  "reviewers": [],
+  "sources": [
+    "Roberts ME et al. British Thoracic Society Guideline for pleural disease. Thorax 2023",
+    "Brown SGA et al. Conservative versus Interventional Treatment for Spontaneous Pneumothorax. N Engl J Med 2020"
+  ]
+}
