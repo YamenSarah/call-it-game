@@ -4,6 +4,7 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { FileCaseStore } from './cases/caseStore.js';
+import { createStore } from './db/index.js';
 import { apiRouter } from './http/api.js';
 import { PlayService } from './plays/playService.js';
 
@@ -25,7 +26,9 @@ const revalidate = new Set([
   'version.json',
 ]);
 
-const plays = new PlayService(await FileCaseStore.load(casesDir));
+/** Postgres when DATABASE_URL is set, else memory (see docs/deploy.md). */
+const store = await createStore();
+const plays = new PlayService(await FileCaseStore.load(casesDir), store);
 
 /**
  * One process serves the JSON API, the Colyseus websocket (case races later)
@@ -43,7 +46,7 @@ const app: ConfigOptions = {
     app.get('/health', (_req, res) => {
       res.json({ ok: true });
     });
-    app.use('/api', apiRouter(plays));
+    app.use('/api', apiRouter(plays, store));
 
     if (existsSync(webDir)) {
       app.use(

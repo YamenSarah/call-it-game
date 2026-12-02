@@ -5,7 +5,9 @@ import express, {
   type Response,
 } from 'express';
 import { z } from 'zod';
+import { guestPlayer, playerOf } from '../auth/guest.js';
 import { cardTypes, toCaseView } from '../cases/caseSchema.js';
+import type { Store } from '../db/store.js';
 import { PlayError, type PlayService } from '../plays/playService.js';
 
 const callBody = z.object({
@@ -28,12 +30,15 @@ function handle(fn: (req: Request, res: Response) => Promise<void>): RequestHand
 }
 
 /** The JSON API under /api. Kept separate from the server so tests can mount it alone. */
-export function apiRouter(plays: PlayService): express.Router {
+export function apiRouter(plays: PlayService, store: Store): express.Router {
   const router = express.Router();
   router.use(express.json({ limit: '16kb' }));
+  // Every API caller is a player: a guest until accounts arrive.
+  router.use(guestPlayer(store));
 
   // Today's case for this player, without answers. `date` is the player's
-  // local date so the case switches at their midnight.
+  // local date so the case switches at their midnight. One play per player
+  // per date: asking again returns the same play and where it stands.
   router.get(
     '/cases/today',
     handle(async (req, res) => {
@@ -42,9 +47,25 @@ export function apiRouter(plays: PlayService): express.Router {
         res.status(400).json({ error: 'date must be YYYY-MM-DD' });
         return;
       }
-      const date = query.data.date ?? new Date().toISOString().slice(0, 10);
-      const { caseData, play } = await plays.start(date);
-      res.json(toCaseView(caseData, play.id));
+      const date = query.data.date ?? plays.today();
+      const { caseData, play, progress } = await plays.start(playerOf(req), date);
+      res.setHeader('Cache-Control', 'no-store');
+      res.json({ ...toCaseView(caseData, play.id), progress });
+    }),
+  );
+
+  // Lifetime stats and the shift streak. `date` is the player's local date.
+  router.get(
+    '/me/stats',
+    handle(async (req, res) => {
+      const query = dateQuery.safeParse(req.query);
+      if (!query.success) {
+        res.status(400).json({ error: 'date must be YYYY-MM-DD' });
+        return;
+      }
+      const stats = await plays.stats(playerOf(req), query.data.date ?? plays.today());
+      res.setHeader('Cache-Control', 'no-store');
+      res.json(stats);
     }),
   );
 
@@ -57,7 +78,7 @@ export function apiRouter(plays: PlayService): express.Router {
         return;
       }
       const playId = req.params.playId ?? '';
-      const outcome = await plays.call(playId, body.data.answer, body.data.flipped);
+      const outcome = await plays.call(playerOf(req), playId, body.data.answer, body.data.flipped);
       res.json(outcome);
     }),
   );

@@ -51,6 +51,11 @@ npm run lint && npm run typecheck && npm test
 npx vitest run src/cases/scoring.test.ts
 ```
 
+API tests use `MemoryStore` and pin the clock with `PlayService`'s `now` option. Storage behaviour
+goes in `src/db/store.test.ts`, which runs one contract against both stores. Its Postgres half
+runs only with `TEST_DATABASE_URL` set to a database it may empty (CI starts one), for example
+`TEST_DATABASE_URL=postgres://postgres:postgres@localhost:5432/callit_test npm test`.
+
 ## After a failure
 
 Re-run only the failing file while fixing it, then the whole suite once at the end.

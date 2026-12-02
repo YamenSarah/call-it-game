@@ -24,12 +24,15 @@ that builds the server, and a slim Node runtime that serves both on `$PORT` (808
 | `PORT` | `8080` | Port to listen on; Railway sets it |
 | `CASES_DIR` | `shared/cases` | Folder of case JSON files |
 | `WEB_DIR` | `app/build/web` | Flutter web build to serve |
+| `DATABASE_URL` | unset | Postgres connection string. Unset keeps players and plays in memory, lost on restart; staging and production must set it |
 
-Later: `DATABASE_URL` (Postgres), `JWT_SECRET`, `GOOGLE_CLIENT_ID`, `RESEND_API_KEY`,
+Later: `JWT_SECRET`, `GOOGLE_CLIENT_ID`, `RESEND_API_KEY`,
 `SENTRY_DSN`. Set them in Railway, never in the repo.
 
 ## Setting up Railway the first time
 
 Create a project with one service from the GitHub repo, then two environments: `staging` tracking
 the `staging` branch and `production` tracking `main`. Generate a Railway domain for each. Add a
-Postgres database when persistence lands.
+Postgres database to each environment and set the service's `DATABASE_URL` to
+`${{Postgres.DATABASE_URL}}` (the private network URL). The server creates and migrates its tables
+on startup (`server/src/db/migrations.ts`).
