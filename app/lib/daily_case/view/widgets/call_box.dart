@@ -1,6 +1,10 @@
 import 'package:app/daily_case/bloc/case_bloc.dart';
 import 'package:app/diagnosis/bloc/diagnosis_list_cubit.dart';
 import 'package:app/diagnosis/search/diagnosis_search.dart';
+import 'package:app/ui/text_styles.dart';
+import 'package:app/ui/tokens.dart';
+import 'package:app/ui/widgets/pixel_box.dart';
+import 'package:app/ui/widgets/pixel_button.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -46,7 +50,7 @@ class _CallBoxState extends State<CallBox> {
       (cubit) => cubit.state.search,
     );
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+      padding: const EdgeInsets.fromLTRB(Space.m, 0, Space.m, Space.m),
       child: Row(
         children: [
           Expanded(
@@ -66,9 +70,9 @@ class _CallBoxState extends State<CallBox> {
                     focusNode: focusNode,
                     enabled: widget.enabled,
                     autocorrect: false,
+                    style: GameText.body.onPaper,
                     decoration: const InputDecoration(
                       hintText: 'Your diagnosis',
-                      border: OutlineInputBorder(),
                     ),
                     onSubmitted: (_) => _submit(),
                   ),
@@ -77,10 +81,10 @@ class _CallBoxState extends State<CallBox> {
             ),
           ),
           const SizedBox(width: 8),
-          FilledButton(
+          PixelButton(
             key: const Key('call-button'),
+            label: 'Call it',
             onPressed: widget.enabled ? _submit : null,
-            child: const Text('Call it'),
           ),
         ],
       ),
@@ -96,34 +100,39 @@ class _Suggestions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     final list = options.toList();
     return Align(
       alignment: Alignment.bottomLeft,
-      child: Material(
+      child: PixelPanel(
         key: const Key('call-suggestions'),
-        elevation: 4,
-        color: theme.colorScheme.surfaceContainerHigh,
-        borderRadius: BorderRadius.circular(8),
-        clipBehavior: Clip.antiAlias,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxHeight: 240),
-          child: ListView.builder(
-            padding: EdgeInsets.zero,
-            shrinkWrap: true,
-            itemCount: list.length,
-            itemBuilder: (context, index) {
-              final match = list[index];
-              final alias = match.matchedAlias;
-              return ListTile(
-                key: Key('call-suggestion-$index'),
-                dense: true,
-                minTileHeight: 48,
-                title: Text(match.diagnosis.name),
-                subtitle: alias == null ? null : Text(alias),
-                onTap: () => onSelected(match),
-              );
-            },
+        padding: EdgeInsets.zero,
+        // Inside the panel, so hover and focus ink shows over the paper.
+        child: Material(
+          type: MaterialType.transparency,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxHeight: 240),
+            child: ListView.builder(
+              padding: EdgeInsets.zero,
+              shrinkWrap: true,
+              itemCount: list.length,
+              itemBuilder: (context, index) {
+                final match = list[index];
+                final alias = match.matchedAlias;
+                return ListTile(
+                  key: Key('call-suggestion-$index'),
+                  dense: true,
+                  minTileHeight: 48,
+                  title: Text(
+                    match.diagnosis.name,
+                    style: GameText.body.onPaper,
+                  ),
+                  subtitle: alias == null
+                      ? null
+                      : Text(alias, style: GameText.bodySmall.onPaperSoft),
+                  onTap: () => onSelected(match),
+                );
+              },
+            ),
           ),
         ),
       ),

@@ -1,7 +1,13 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'package:app/app/app.dart';
 import 'package:app/diagnosis/bloc/diagnosis_list_cubit.dart';
+import 'package:app/office/bloc/office_cubit.dart';
+import 'package:app/settings/bloc/settings_cubit.dart';
+import 'package:app/settings/data/settings_repository.dart';
+import 'package:app/stats/bloc/stats_cubit.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,14 +16,21 @@ import 'fakes.dart';
 
 extension PumpApp on WidgetTester {
   /// Pumps [widget] inside the app theme with [bloc] provided above it,
-  /// and a [DiagnosisListCubit] for the call box's suggestions ([diagnoses],
-  /// or one loading [kTestDiagnoses] when not given).
+  /// and the app-wide cubits every screen expects: a [DiagnosisListCubit]
+  /// for the call box's suggestions ([diagnoses], or one loading
+  /// [kTestDiagnoses]), and an [OfficeCubit], [SettingsCubit] and
+  /// [StatsCubit] ([office], [settings], [stats], or ones on fakes).
+  /// Goldens pass [images] so icons are decoded and show up.
   Future<void> pumpWithBloc<B extends BlocBase<Object?>>(
     Widget widget, {
     required B bloc,
     DiagnosisListCubit? diagnoses,
-  }) {
-    return pumpWidget(
+    OfficeCubit? office,
+    SettingsCubit? settings,
+    StatsCubit? stats,
+    bool images = false,
+  }) async {
+    await pumpWidget(
       MultiBlocProvider(
         providers: [
           BlocProvider<B>.value(value: bloc),
@@ -33,6 +46,23 @@ extension PumpApp on WidgetTester {
                 return cubit;
               },
             ),
+          if (office != null)
+            BlocProvider.value(value: office)
+          else
+            BlocProvider(create: (_) => OfficeCubit()),
+          if (settings != null)
+            BlocProvider.value(value: settings)
+          else
+            BlocProvider(
+              create: (_) =>
+                  SettingsCubit(repository: MemorySettingsRepository()),
+            ),
+          if (stats != null)
+            BlocProvider.value(value: stats)
+          else
+            BlocProvider(
+              create: (_) => StatsCubit(repository: FakeStatsRepository()),
+            ),
         ],
         child: MaterialApp(
           debugShowCheckedModeBanner: false,
@@ -41,6 +71,24 @@ extension PumpApp on WidgetTester {
         ),
       ),
     );
+    if (images) await loadUiImages();
+  }
+
+  /// Decodes every bundled UI image (icons, title art) so goldens show
+  /// them. Image decoding is real async work, which a widget test only
+  /// does inside [runAsync]. Call after the first pump, then pump again.
+  Future<void> loadUiImages() async {
+    final context = element(find.byType(MaterialApp));
+    await runAsync(() async {
+      final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
+      for (final asset in manifest.listAssets()) {
+        if (asset.startsWith('assets/images/icons/') ||
+            asset.startsWith('assets/images/ui/')) {
+          await precacheImage(AssetImage(asset), context);
+        }
+      }
+    });
+    await pump();
   }
 }
 
@@ -55,3 +103,7 @@ ThemeData testTheme() {
     ),
   );
 }
+
+/// Used by tests that read a bundled JSON file directly.
+Future<Map<String, dynamic>> loadJsonAsset(String key) async =>
+    jsonDecode(await rootBundle.loadString(key)) as Map<String, dynamic>;

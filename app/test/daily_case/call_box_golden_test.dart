@@ -21,7 +21,11 @@ void main() {
           ..add(const CaseRequested());
         addTearDown(bloc.close);
 
-        await tester.pumpWithBloc(const CasePage(showScene: false), bloc: bloc);
+        await tester.pumpWithBloc(
+          const CasePage(showScene: false),
+          bloc: bloc,
+          images: true,
+        );
         await tester.pumpAndSettle();
         await tester.enterText(find.byKey(const Key('call-input')), 'inf');
         await tester.pumpAndSettle();

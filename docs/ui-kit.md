@@ -1,0 +1,49 @@
+# UI kit
+
+Every screen is built from the kit in `app/lib/ui/`. It gives the game one look: warm pixel
+panels over a night background, the same honey wood, cream, sage and teal as the art
+(`docs/art.md`). The player acts through this UI; the Flame scenes are there to be watched.
+
+See it all on one page: `test/ui/goldens/ui_kit.png` is a golden of `UiKitPage`
+(`lib/ui/gallery/ui_kit_page.dart`). When you add or change a component, add it to the gallery
+and update that golden.
+
+## Tokens (`tokens.dart`, `text_styles.dart`, `theme.dart`)
+
+- `Palette`: every colour. Feature code never writes a hex value.
+- `Space`: the spacing steps (`xs` to `xl`). `kPixel` (2) is the size of one drawn pixel: borders,
+  bevels and shadows are whole multiples of it. `kMaxContentWidth` (480) caps a column.
+- `GameText`: the type scale. Two bundled variable fonts (OFL, `assets/fonts/`):
+  - Pixelify Sans for the game's voice: `logo`, `title`, `heading`, `button`, `label`.
+  - Nunito for anything a clinician reads: `body`, `bodyLarge`, `bodySmall`. Complaints,
+    findings and pearls are never in a pixel face.
+  - `number` and `numberSmall` are Nunito too, because the pixel face's 5 looks like an S.
+    Scores, counts, streaks, vitals and clock times use them.
+  - Colour comes from the extension: `.onPaper`, `.onPaperSoft`, `.onNight`, `.onNightSoft`.
+- `buildTheme()` is the app theme; `fadeRoute` is the page transition.
+
+## Components (`widgets/`)
+
+| Component | Use |
+| --- | --- |
+| `PixelPanel` / `PixelBoxPainter` | The box everything sits in. Styles: `paper`, `paperInset`, `night`, `wood`, `sage`, `warning`, `danger` |
+| `PixelButton` | `primary` (one per screen), `secondary`, `quiet`; `icon`, `expand`, `compact`. Presses down, works with keyboard focus. `PixelIconButton` for icon-only actions (needs a `tooltip`, which is also its screen reader label) |
+| `PixelPressable` | What makes a kit widget a control: tap, Tab focus, Enter or Space, focus ring. Build any new tappable widget on it, never on a bare `GestureDetector` |
+| `PixelChip` | A small labelled tag with an optional value: rank, vitals, streak |
+| `PixelIcon` | A 16x16 icon from `assets/images/icons/` by name, drawn at a whole-number scale |
+| `HeartMeter`, `TokenMeter` | Hearts and tokens in the case header |
+| `PixelTabBar` | The office's bottom bar |
+| `PixelSheet` | A bottom sheet with a title bar and close button: `PixelSheet.show(context, title:, icon:, builder:)` |
+| `PixelToast` | A short message over the screen ("Copied") |
+| `PixelToggle` | An on/off setting with a help line |
+| `PulseLine` | The ECG trace: the loading indicator and the logo's underline |
+| `GameLogo` | The name from `kGameName` (`docs/renaming.md`) |
+
+## Rules
+
+- Pixel art is drawn at whole multiples with `FilterQuality.none`.
+- Respect reduced motion: check `MediaQuery.disableAnimationsOf(context)` for decorative
+  animation; the in-game setting (`SettingsCubit`) stills the office.
+- Widget tests of a screen with a `PulseLine` showing pump for a set time; `pumpAndSettle` never
+  returns while it animates.
+- Goldens that show icons pass `images: true` to `pumpWithBloc`, which decodes them first.

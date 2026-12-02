@@ -32,9 +32,11 @@ existing bloc into the component tree, and `FlameBlocListenable` gives a compone
 exposing it to Flutter through overlays; it puts rules inside the render loop and makes widget
 tests depend on a running game, so we did not take it.
 
-If a later feature needs per-frame simulation (the office scene with walking characters, live
-races), that motion state can live in Flame components, but anything that affects the score or
-what the player is allowed to do still goes through a bloc and the server.
+Per-frame motion can live in Flame components, and the office does this: `OfficeCubit` only
+says which opening scene to play and whether the room is in its intro or idling (the Flutter
+banner and Skip button read the same state), while `SceneDirector` and `OfficeCharacter` own
+where everyone stands and walks. Anything that affects the score or what the player is allowed
+to do still goes through a bloc and the server.
 
 ## Rules
 

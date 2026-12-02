@@ -2,6 +2,8 @@ import 'package:app/daily_case/data/case_repository.dart';
 import 'package:app/daily_case/models/case_models.dart';
 import 'package:app/diagnosis/data/diagnosis_repository.dart';
 import 'package:app/diagnosis/models/diagnosis.dart';
+import 'package:app/stats/data/stats_repository.dart';
+import 'package:app/stats/models/player_stats.dart';
 
 /// A small case that never changes, for widget and golden tests.
 const CaseView kTestCase = CaseView(
@@ -114,5 +116,37 @@ class FakeDiagnosisRepository implements DiagnosisRepository {
   Future<List<Diagnosis>> fetchAll() async {
     if (fails) throw DiagnosisRepositoryException(503);
     return diagnoses;
+  }
+}
+
+/// Stats for a player a few cases in.
+const PlayerStats kTestStats = PlayerStats(
+  played: 12,
+  solved: 10,
+  solveRate: 83,
+  averageScore: 71,
+  labels: {
+    'Sharp call': 4,
+    'Solid workup': 4,
+    'Got there': 2,
+    'Transferred': 2,
+  },
+  currentStreak: 5,
+  bestStreak: 9,
+  callOutAvailable: true,
+);
+
+class FakeStatsRepository implements StatsRepository {
+  new({this.stats = kTestStats, this.fail = false});
+
+  PlayerStats stats;
+  bool fail;
+  int fetches = 0;
+
+  @override
+  Future<PlayerStats> fetch(DateTime today) async {
+    fetches += 1;
+    if (fail) throw StatsRepositoryException(503);
+    return stats;
   }
 }

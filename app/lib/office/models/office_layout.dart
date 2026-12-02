@@ -1,7 +1,7 @@
 import 'dart:ui';
 
 import 'package:app/office/models/office_grid.dart';
-import 'package:app/office/models/office_prop.dart';
+import 'package:app/office/models/tile.dart';
 
 /// Where a piece of the office goes.
 enum Mount {
@@ -17,7 +17,7 @@ enum Mount {
   rightWall,
 }
 
-/// One sprite in the office: furniture, decor or a tappable prop.
+/// One sprite in the office: furniture or decor.
 class OfficePiece {
   /// A floor piece whose front-bottom point sits at the front corner of the
   /// footprint starting at tile (`col`, `row`), `cols` x `rows` tiles big.
@@ -29,7 +29,6 @@ class OfficePiece {
     int cols = 1,
     int rows = 1,
     this.nudge = Offset.zero,
-    this.prop,
   }) : mount = Mount.floor,
        _a = col,
        _b = row,
@@ -44,7 +43,6 @@ class OfficePiece {
     int rows = 1,
   }) : mount = Mount.flat,
        nudge = Offset.zero,
-       prop = null,
        _a = col,
        _b = row,
        _c = cols,
@@ -58,7 +56,6 @@ class OfficePiece {
     required bool left,
     required int along,
     required int up,
-    this.prop,
   }) : mount = left ? Mount.leftWall : Mount.rightWall,
        nudge = Offset.zero,
        _a = along,
@@ -70,9 +67,6 @@ class OfficePiece {
   final String name;
   final Mount mount;
   final Offset nudge;
-
-  /// What tapping it does, or null for decor.
-  final OfficeProp? prop;
 
   final int _a;
   final int _b;
@@ -108,7 +102,14 @@ class OfficePiece {
     }
   }
 
-  /// For floor pieces, the front corner of the footprint: what the intern
+  /// The tiles a floor piece stands on. Characters walk around them.
+  List<Tile> get footprint => [
+    if (mount == Mount.floor)
+      for (var col = _a; col < _a + _c; col++)
+        for (var row = _b; row < _b + _d; row++) Tile(col, row),
+  ];
+
+  /// For floor pieces, the front corner of the footprint: what a character
   /// is compared with for depth.
   Offset get anchor => switch (mount) {
     Mount.floor || Mount.flat => OfficeGrid.tileTop(_a + _c, _b + _d),
@@ -123,41 +124,17 @@ abstract final class OfficeLayout {
   static const List<OfficePiece> pieces = [
     // On the walls.
     OfficePiece.wall('window', left: true, along: 8, up: 32),
-    OfficePiece.wall(
-      'board',
-      left: true,
-      along: 66,
-      up: 36,
-      prop: OfficeProp.board,
-    ),
+    OfficePiece.wall('board', left: true, along: 66, up: 36),
     OfficePiece.wall('clock', left: false, along: 40, up: 44),
-    OfficePiece.wall(
-      'door',
-      left: false,
-      along: 82,
-      up: 0,
-      prop: OfficeProp.door,
-    ),
+    OfficePiece.wall('door', left: false, along: 82, up: 0),
 
     // On the floor.
     OfficePiece.flat('rug', col: 3, row: 3, cols: 2, rows: 2),
     OfficePiece.floor('snake_plant', col: 0, row: 0),
-    OfficePiece.floor(
-      'filing_cabinet',
-      col: 1,
-      row: 0,
-      prop: OfficeProp.caseFile,
-    ),
+    OfficePiece.floor('filing_cabinet', col: 1, row: 0),
     OfficePiece.floor('coffee_table', col: 3, row: 0),
-    OfficePiece.floor('locker', col: 4, row: 0, prop: OfficeProp.locker),
-    OfficePiece.floor(
-      'desk',
-      col: 0,
-      row: 2,
-      cols: 2,
-      rows: 2,
-      prop: OfficeProp.computer,
-    ),
+    OfficePiece.floor('locker', col: 4, row: 0),
+    OfficePiece.floor('desk', col: 0, row: 2, cols: 2, rows: 2),
     OfficePiece.floor('chair', col: 2, row: 3),
     OfficePiece.floor('trash_bin', col: 0, row: 4),
     OfficePiece.floor('paper_stack', col: 0, row: 5),

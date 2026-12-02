@@ -43,8 +43,45 @@
 
   <title>Call It</title>
   <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#131B27">
+
+  <!--
+    What shows while the engine downloads: the night background and a pulse,
+    so the page never flashes white before the splash screen. Removed on
+    Flutter's first frame. Colours are Palette.night and Palette.amber.
+  -->
+  <style>
+    html, body { height: 100%; margin: 0; background: #131B27; }
+    #boot {
+      position: fixed; inset: 0; display: flex; align-items: center;
+      justify-content: center; transition: opacity 200ms linear;
+    }
+    #boot svg { width: 180px; height: 36px; }
+    #boot path {
+      fill: none; stroke: #F9A959; stroke-width: 2; stroke-linejoin: miter;
+      stroke-dasharray: 260; stroke-dashoffset: 260;
+      animation: boot-pulse 1.4s linear infinite;
+    }
+    @keyframes boot-pulse { to { stroke-dashoffset: 0; } }
+    @media (prefers-reduced-motion: reduce) {
+      #boot path { animation: none; stroke-dashoffset: 0; }
+    }
+  </style>
 </head>
 <body>
+  <div id="boot" role="status" aria-label="Loading">
+    <svg viewBox="0 0 180 36" aria-hidden="true">
+      <path d="M0 20 H60 L66 14 L72 20 H80 L86 30 L94 4 L102 26 L106 20 H120 L128 12 L136 20 H180"/>
+    </svg>
+  </div>
+  <script>
+    window.addEventListener('flutter-first-frame', function () {
+      var boot = document.getElementById('boot');
+      if (!boot) return;
+      boot.style.opacity = '0';
+      setTimeout(function () { boot.remove(); }, 220);
+    });
+  </script>
   <!--
     You can customize the "flutter_bootstrap.js" script.
     This is useful to provide a custom configuration to the Flutter loader

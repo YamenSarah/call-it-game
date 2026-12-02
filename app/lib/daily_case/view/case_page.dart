@@ -7,6 +7,11 @@ import 'package:app/daily_case/view/widgets/call_feedback.dart';
 import 'package:app/daily_case/view/widgets/card_hand.dart';
 import 'package:app/daily_case/view/widgets/debrief_panel.dart';
 import 'package:app/daily_case/view/widgets/findings_panel.dart';
+import 'package:app/ui/text_styles.dart';
+import 'package:app/ui/tokens.dart';
+import 'package:app/ui/widgets/meters.dart';
+import 'package:app/ui/widgets/pixel_button.dart';
+import 'package:app/ui/widgets/pulse_line.dart';
 import 'package:flame/game.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
@@ -26,11 +31,31 @@ class CasePage extends StatelessWidget {
       body: SafeArea(
         child: BlocBuilder<CaseBloc, CaseState>(
           builder: (context, state) => switch (state.status) {
-            CaseStatus.initial || CaseStatus.loading => const Center(
-              child: CircularProgressIndicator(),
+            CaseStatus.initial || CaseStatus.loading => Center(
+              child: PulseLine(
+                animate: !MediaQuery.disableAnimationsOf(context),
+              ),
             ),
-            CaseStatus.failure => const Center(
-              child: Text("Couldn't load today's case."),
+            CaseStatus.failure => Center(
+              child: Padding(
+                padding: const EdgeInsets.all(Space.xl),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      "Couldn't load today's case.",
+                      style: GameText.bodyLarge.onNight,
+                    ),
+                    const SizedBox(height: Space.m),
+                    PixelButton(
+                      key: const Key('retry-case'),
+                      label: 'Try again',
+                      onPressed: () =>
+                          context.read<CaseBloc>().add(const CaseRequested()),
+                    ),
+                  ],
+                ),
+              ),
             ),
             _ => _CaseLayout(state: state, showScene: showScene),
           },
@@ -50,7 +75,7 @@ class _CaseLayout extends StatelessWidget {
   final bool showScene;
 
   /// Controls never get wider than this; desktops centre them.
-  static const double maxControlsWidth = 480;
+  static const double maxControlsWidth = kMaxContentWidth;
 
   @override
   Widget build(BuildContext context) {
@@ -58,7 +83,7 @@ class _CaseLayout extends StatelessWidget {
       aspectRatio: sceneAspectRatio,
       child: showScene
           ? _BedsideScene(caseBloc: context.read<CaseBloc>())
-          : const ColoredBox(color: Color(0xFF1A2630)),
+          : const ColoredBox(color: Palette.nightSoft),
     );
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -75,11 +100,11 @@ class _CaseLayout extends StatelessWidget {
             ],
           );
         }
-        // Portrait: the scene keeps its 4:3 shape but takes at most 40% of
+        // Portrait: the scene keeps its 4:3 shape but takes at most 36% of
         // the height.
         final sceneHeight = math.min(
           math.min(constraints.maxWidth, maxControlsWidth) / sceneAspectRatio,
-          constraints.maxHeight * 0.4,
+          constraints.maxHeight * 0.36,
         );
         return Center(
           child: ConstrainedBox(
@@ -115,22 +140,34 @@ class _Controls extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+          padding: const EdgeInsets.fromLTRB(Space.s, Space.xs, Space.m, 0),
           child: Row(
             children: [
               // Back to the office when the case was opened from it.
               if (ModalRoute.of(context)?.canPop ?? false)
-                IconButton(
+                PixelIconButton(
                   key: const Key('back-to-office'),
                   tooltip: 'Back to the office',
                   onPressed: () => Navigator.of(context).maybePop(),
-                  icon: const Icon(Icons.arrow_back),
-                ),
+                  icon: Icons.arrow_back,
+                )
+              else
+                const SizedBox(width: Space.xs),
+              const SizedBox(width: Space.xs),
               Expanded(
                 child: Text(
-                  state.caseView!.chiefComplaint,
-                  style: Theme.of(context).textTheme.titleMedium,
+                  over ? 'DEBRIEF' : 'AT THE BEDSIDE',
+                  style: GameText.label.onNightSoft,
                 ),
+              ),
+              if (!over) ...[
+                TokenMeter(key: const Key('tokens'), tokens: state.tokens),
+                const SizedBox(width: Space.m),
+              ],
+              HeartMeter(
+                key: const Key('hearts'),
+                hearts: state.hearts,
+                max: CaseBloc.startingHearts,
               ),
             ],
           ),

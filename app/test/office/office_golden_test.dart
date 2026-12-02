@@ -1,12 +1,18 @@
 @Tags(['golden'])
 library;
 
+import 'dart:math' as math;
+
 import 'package:app/daily_case/bloc/case_bloc.dart';
+import 'package:app/office/bloc/office_cubit.dart';
+import 'package:app/office/models/intro_scenario.dart';
 import 'package:app/office/office_game.dart';
 import 'package:app/office/view/office_page.dart';
+import 'package:app/stats/bloc/stats_cubit.dart';
 import 'package:flame/components.dart';
 import 'package:flame_test/flame_test.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../helpers/fakes.dart';
 import '../helpers/pump_app.dart';
@@ -16,17 +22,41 @@ import '../helpers/viewports.dart';
 /// viewport (with the scene swapped out, as for the case page).
 /// Update with: flutter test --tags golden --update-goldens
 void main() {
+  // The room at rest: reduced motion, so the intern stands on the rug.
+  final atRest = OfficeCubit()..entered(reducedMotion: true);
   testGolden(
     'intern office scene',
     (game, tester) async {
       // The images load for real, so wait for onLoad, not just a frame.
       await game.loaded;
       await game.ready();
-      game.update(0.5);
+      game.update(0);
+      await game.ready();
     },
-    game: OfficeGame(onPropOpened: (_) {}),
+    game: OfficeGame(officeCubit: atRest),
     size: Vector2(OfficeGame.logicalWidth, OfficeGame.logicalHeight),
     goldenFile: 'goldens/office_scene.png',
+  );
+
+  // Mid-scene: the senior resident has walked in and is talking.
+  final preRounds = OfficeCubit(scenario: IntroScenario.preRounds)
+    ..entered(reducedMotion: false);
+  testGolden(
+    'an opening scene with a visitor and a speech bubble',
+    (game, tester) async {
+      await game.loaded;
+      await game.ready();
+      for (var i = 0; i < 110; i++) {
+        game.update(0.05);
+        if (i % 4 == 0) {
+          await Future<void>.delayed(Duration.zero);
+          await game.ready();
+        }
+      }
+    },
+    game: OfficeGame(officeCubit: preRounds, random: math.Random(1)),
+    size: Vector2(OfficeGame.logicalWidth, OfficeGame.logicalHeight),
+    goldenFile: 'goldens/office_scene_intro.png',
   );
 
   group('OfficePage goldens', () {
@@ -37,15 +67,28 @@ void main() {
           ..add(const CaseRequested());
         addTearDown(bloc.close);
 
+        final stats = StatsCubit(repository: FakeStatsRepository());
+        addTearDown(stats.close);
+
         await tester.pumpWithBloc(
           const OfficePage(showScene: false),
           bloc: bloc,
+          stats: stats,
+          images: true,
         );
         await tester.pumpAndSettle();
 
         await expectLater(
           find.byType(OfficePage),
           matchesGoldenFile('goldens/office_page_${viewport.name}.png'),
+        );
+
+        // After the scene: its caption stays on the banner.
+        await tester.tap(find.byKey(const Key('skip-scene')));
+        await tester.pumpAndSettle();
+        await expectLater(
+          find.byType(OfficePage),
+          matchesGoldenFile('goldens/office_page_idle_${viewport.name}.png'),
         );
       });
     }

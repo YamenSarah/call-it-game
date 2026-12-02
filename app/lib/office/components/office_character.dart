@@ -1,0 +1,214 @@
+import 'dart:collection';
+import 'dart:ui';
+
+import 'package:app/office/models/character_sheet.dart';
+import 'package:app/office/models/facing.dart';
+import 'package:app/office/models/office_grid.dart';
+import 'package:app/office/models/office_map.dart';
+import 'package:app/office/models/scene_script.dart';
+import 'package:app/office/models/tile.dart';
+import 'package:app/office/office_game.dart';
+import 'package:flame/components.dart';
+
+/// Someone in the office: the intern or a visitor. Stands on a tile, faces
+/// one of the four grid directions and walks tile by tile along the grid,
+/// like a character in a tile-based RPG. Each pose and direction is one row
+/// of the character's sprite sheet.
+///
+/// Characters only act out what the scene director tells them. Nothing
+/// here knows about cases, scores or rules.
+class OfficeCharacter extends SpriteAnimationComponent
+    with HasGameReference<OfficeGame> {
+  new({required this.actor, required this._tile, required this._facing})
+    : super(paint: Paint()..filterQuality = FilterQuality.none);
+
+  static String imagePath(Actor actor) =>
+      'office/characters/${actor.sheet}.png';
+
+  /// Walking speed. One walk cycle is two steps, so the feet match the
+  /// floor at [walkFramesPerTile].
+  static const double tilesPerSecond = 2.4;
+  static const double walkFramesPerTile = 3;
+
+  final Actor actor;
+  Tile _tile;
+  Facing _facing;
+  String _pose = Pose.idle;
+
+  late final CharacterSheet _sheet;
+  final Map<String, SpriteAnimation> _animations = {};
+
+  final Queue<Tile> _path = Queue();
+  final Vector2 _from = Vector2.zero();
+  final Vector2 _to = Vector2.zero();
+  Tile? _next;
+  double _progress = 0;
+  Facing? _arriveFacing;
+  VoidCallback? _onArrive;
+
+  /// The tile the character stands on (while walking: the one just left).
+  Tile get tile => _tile;
+  Facing get facing => _facing;
+  String get pose => _pose;
+  bool get isWalking => _next != null || _path.isNotEmpty;
+
+  /// The top of the head in art pixels, for bubbles.
+  Vector2 get headTop =>
+      _headTop..setValues(position.x, position.y - _sheet.feet.dy + 14);
+  final Vector2 _headTop = Vector2.zero();
+
+  // Not async: the images are already loaded, and a visitor who enters
+  // mid-scene must be ready on the very next tick.
+  @override
+  void onLoad() {
+    _sheet = game.sheets[actor]!;
+    final image = game.images.fromCache(imagePath(actor));
+    final cell = Vector2(_sheet.cell.width, _sheet.cell.height);
+    for (final MapEntry(key: pose, value: animation)
+        in _sheet.animations.entries) {
+      for (final MapEntry(key: direction, value: row)
+          in animation.rows.entries) {
+        _animations['$pose/$direction'] = SpriteAnimation.fromFrameData(
+          image,
+          SpriteAnimationData.sequenced(
+            amount: animation.frames,
+            stepTime: pose == Pose.walk
+                ? 1 / (tilesPerSecond * walkFramesPerTile)
+                : 1 / animation.fps,
+            textureSize: cell,
+            texturePosition: Vector2(0, row * cell.y),
+          ),
+        );
+      }
+    }
+    size = cell;
+    anchor = Anchor(_sheet.feet.dx / cell.x, _sheet.feet.dy / cell.y);
+    _placeOn(_tile);
+    _show();
+  }
+
+  /// Puts the character on [tile] at once, standing idle.
+  void teleport(Tile tile, Facing facing) {
+    _path.clear();
+    _next = null;
+    _onArrive = null;
+    _arriveFacing = null;
+    _tile = tile;
+    _facing = facing;
+    _pose = Pose.idle;
+    _placeOn(tile);
+    _show();
+  }
+
+  void face(Facing facing) {
+    if (isWalking) {
+      _arriveFacing = facing;
+      return;
+    }
+    _facing = facing;
+    _show();
+  }
+
+  /// Holds [pose] (looping) until another pose or a walk replaces it.
+  void hold(String pose) {
+    if (isWalking) return;
+    _pose = pose;
+    _show();
+  }
+
+  /// Walks to [target] one tile at a time, around the furniture, then
+  /// turns to [facing] and calls [onArrive]. A new walk replaces the old
+  /// one once the current step is finished. Where there is no way, the
+  /// character stays put and [onArrive] is still called, so a scene never
+  /// hangs on a blocked walk.
+  void walkTo(Tile target, {Facing? facing, VoidCallback? onArrive}) {
+    final start = _next ?? _tile;
+    _path
+      ..clear()
+      ..addAll(OfficeMap.findPath(start, target));
+    _arriveFacing = facing;
+    _onArrive = onArrive;
+    if (_next == null && _path.isEmpty) _arrive();
+  }
+
+  @override
+  void update(double dt) {
+    super.update(dt);
+    if (_next == null && _path.isEmpty) return;
+    var travel = dt * tilesPerSecond;
+    while (travel > 0) {
+      if (_next == null) {
+        if (_path.isEmpty) {
+          _arrive();
+          return;
+        }
+        _startStep(_path.removeFirst());
+      }
+      final left = 1 - _progress;
+      if (travel < left) {
+        _progress += travel;
+        travel = 0;
+      } else {
+        travel -= left;
+        _progress = 1;
+      }
+      // Whole art pixels, so the sprite never blurs between two.
+      position.setValues(
+        (_from.x + (_to.x - _from.x) * _progress).roundToDouble(),
+        (_from.y + (_to.y - _from.y) * _progress).roundToDouble(),
+      );
+      _sortByDepth();
+      if (_progress >= 1) {
+        _tile = _next!;
+        _next = null;
+      }
+    }
+    if (_next == null && _path.isEmpty) _arrive();
+  }
+
+  void _startStep(Tile next) {
+    final step = Facing.ofStep(next.col - _tile.col, next.row - _tile.row);
+    if (step != null) _facing = step;
+    _next = next;
+    _progress = 0;
+    _setCenter(_from, _tile);
+    _setCenter(_to, next);
+    _pose = Pose.walk;
+    _show();
+  }
+
+  void _arrive() {
+    _pose = Pose.idle;
+    final facing = _arriveFacing;
+    if (facing != null) _facing = facing;
+    _arriveFacing = null;
+    _show();
+    final onArrive = _onArrive;
+    _onArrive = null;
+    onArrive?.call();
+  }
+
+  void _placeOn(Tile tile) {
+    _setCenter(position, tile);
+    _sortByDepth();
+  }
+
+  static void _setCenter(Vector2 out, Tile tile) {
+    final center = OfficeGrid.tileCenter(tile.col, tile.row);
+    out.setValues(center.dx, center.dy);
+  }
+
+  /// Keeps the character behind what is in front of them and in front of
+  /// what is behind, as they walk.
+  void _sortByDepth() {
+    final depth = OfficeGame.depthPriority(position.y);
+    if (depth != priority) priority = depth;
+  }
+
+  void _show() {
+    final next =
+        _animations['$_pose/${_facing.sheetName}'] ??
+        _animations['${Pose.idle}/${_facing.sheetName}'];
+    if (next != null && !identical(next, animation)) animation = next;
+  }
+}

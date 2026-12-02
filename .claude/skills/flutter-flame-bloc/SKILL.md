@@ -12,6 +12,9 @@ Read `docs/architecture/flutter-flame-bloc.md` once; this is the working checkli
 - Feature folders under `app/lib/<feature>/` with `bloc/`, `models/`, `data/`, `view/` (and
   `view/widgets/`). Flame scenes get their own feature folder (`bedside/`, `office/`) with
   the `FlameGame` at the top and components in `components/`.
+- Screens are built from the UI kit in `app/lib/ui/` (`docs/ui-kit.md`): `PixelPanel`,
+  `PixelButton`, `PixelSheet`, `PixelChip`, `GameText`, `Palette`, `Space`. No raw colours, font
+  sizes or Material buttons in feature code.
 - One file per public widget or component. `main.dart` only builds dependencies and calls
   `runApp`.
 - Import with `package:app/...` (lint `always_use_package_imports`). Import

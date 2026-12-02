@@ -1,0 +1,39 @@
+{
+ "cell": [
+  96,
+  96
+ ],
+ "feet": [
+  48,
+  74
+ ],
+ "animations": {
+  "idle": {
+   "frames": 4,
+   "fps": 4,
+   "rows": {
+    "south-east": 0,
+    "south-west": 1,
+    "north-west": 2,
+    "north-east": 3
+   }
+  },
+  "talk": {
+   "frames": 6,
+   "fps": 7,
+   "rows": {
+    "south-west": 4
+   }
+  },
+  "walk": {
+   "frames": 6,
+   "fps": 8,
+   "rows": {
+    "south-east": 5,
+    "south-west": 6,
+    "north-west": 7,
+    "north-east": 8
+   }
+  }
+ }
+}

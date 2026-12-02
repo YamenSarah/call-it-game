@@ -1,7 +1,11 @@
 import 'package:app/daily_case/bloc/case_bloc.dart';
 import 'package:app/daily_case/view/case_page.dart';
-import 'package:app/office/models/office_prop.dart';
+import 'package:app/office/bloc/office_cubit.dart';
 import 'package:app/office/view/office_page.dart';
+import 'package:app/settings/bloc/settings_cubit.dart';
+import 'package:app/settings/data/settings_repository.dart';
+import 'package:app/stats/bloc/stats_cubit.dart';
+import 'package:app/ui/widgets/pixel_button.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -10,12 +14,19 @@ import '../helpers/pump_app.dart';
 
 void main() {
   group(OfficePage, () {
-    testWidgets('shows the chief complaint and opens the case', (tester) async {
+    // Create blocs inside the test body (see case_page_test.dart).
+    CaseBloc loadedCase() {
       final bloc = CaseBloc(repository: FakeCaseRepository())
         ..add(const CaseRequested());
       addTearDown(bloc.close);
+      return bloc;
+    }
 
-      await tester.pumpWithBloc(const OfficePage(showScene: false), bloc: bloc);
+    testWidgets('shows the chief complaint and opens the case', (tester) async {
+      await tester.pumpWithBloc(
+        const OfficePage(showScene: false),
+        bloc: loadedCase(),
+      );
       await tester.pumpAndSettle();
       expect(find.text(kTestCase.chiefComplaint), findsOneWidget);
 
@@ -35,30 +46,116 @@ void main() {
       addTearDown(bloc.close);
 
       await tester.pumpWithBloc(const OfficePage(showScene: false), bloc: bloc);
-      final button = tester.widget<FilledButton>(
+      final button = tester.widget<PixelButton>(
         find.byKey(const Key('open-case')),
       );
       expect(button.onPressed, isNull);
     });
 
-    testWidgets('the case file opens the case; other props are coming soon', (
+    testWidgets('plays the opening scene once, with a way to skip it', (
       tester,
     ) async {
-      final bloc = CaseBloc(repository: FakeCaseRepository())
-        ..add(const CaseRequested());
-      addTearDown(bloc.close);
-      await tester.pumpWithBloc(const OfficePage(showScene: false), bloc: bloc);
+      final office = OfficeCubit();
+      addTearDown(office.close);
+      await tester.pumpWithBloc(
+        const OfficePage(showScene: false),
+        bloc: loadedCase(),
+        office: office,
+      );
       await tester.pumpAndSettle();
-      final context = tester.element(find.byType(Scaffold).first);
-      OfficePage page() => tester.widget<OfficePage>(find.byType(OfficePage));
 
-      page().openProp(context, OfficeProp.door);
-      await tester.pump();
-      expect(find.text('Door: coming soon'), findsOneWidget);
+      expect(office.state.phase, OfficePhase.intro);
+      expect(find.textContaining('3:02 A.M.'), findsOneWidget);
 
-      page().openProp(context, OfficeProp.caseFile);
+      await tester.tap(find.byKey(const Key('skip-scene')));
       await tester.pumpAndSettle();
-      expect(find.byType(CasePage), findsOneWidget);
+      expect(office.state.phase, OfficePhase.idle);
+      expect(find.byKey(const Key('skip-scene')), findsNothing);
+      expect(find.text(office.state.scenario.caption), findsOneWidget);
+    });
+
+    testWidgets('reduced motion skips the opening scene', (tester) async {
+      final office = OfficeCubit();
+      final settings = SettingsCubit(
+        repository: MemorySettingsRepository(reducedMotion: true),
+      );
+      addTearDown(office.close);
+      addTearDown(settings.close);
+      await tester.runAsync(settings.load);
+
+      await tester.pumpWithBloc(
+        const OfficePage(showScene: false),
+        bloc: loadedCase(),
+        office: office,
+        settings: settings,
+      );
+      await tester.pumpAndSettle();
+
+      expect(office.state.phase, OfficePhase.idle);
+      expect(office.state.reducedMotion, isTrue);
+    });
+
+    testWidgets('shows the streak and opens each tab’s sheet', (tester) async {
+      final stats = StatsCubit(repository: FakeStatsRepository());
+      addTearDown(stats.close);
+      await tester.pumpWithBloc(
+        const OfficePage(showScene: false),
+        bloc: loadedCase(),
+        stats: stats,
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('streak-chip')),
+          matching: find.text('5'),
+        ),
+        findsOneWidget,
+      );
+
+      for (final (tab, sheet) in const [
+        ('league', 'league-sheet'),
+        ('stats', 'stats-sheet'),
+        ('help', 'how-to-play'),
+        ('settings', 'settings-sheet'),
+      ]) {
+        await tester.tap(find.byKey(Key('tab-$tab')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(Key(sheet)), findsOneWidget, reason: tab);
+        await tester.tap(find.byKey(const Key('sheet-close')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(Key(sheet)), findsNothing, reason: tab);
+      }
+    });
+
+    testWidgets('settings can replay a scene and turn motion off', (
+      tester,
+    ) async {
+      final office = OfficeCubit();
+      addTearDown(office.close);
+      await tester.pumpWithBloc(
+        const OfficePage(showScene: false),
+        bloc: loadedCase(),
+        office: office,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('skip-scene')));
+      await tester.pumpAndSettle();
+      final first = office.state.scenario;
+
+      await tester.tap(find.byKey(const Key('tab-settings')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('play-next-scene')));
+      await tester.pumpAndSettle();
+      expect(office.state.phase, OfficePhase.intro);
+      expect(office.state.scenario, first.next);
+
+      await tester.tap(find.byKey(const Key('tab-settings')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('reduced-motion')));
+      await tester.pumpAndSettle();
+      expect(office.state.reducedMotion, isTrue);
+      expect(office.state.phase, OfficePhase.idle);
     });
   });
 }
