@@ -8,7 +8,9 @@ their pull requests from colliding and keep quality even.
 - `main` is production. `staging` is the integration branch and deploys to the staging service.
 - Every change is a branch off `staging` named `<area>/<short-topic>` (for example
   `app/share-grid`, `server/postgres-plays`) and a pull request into `staging`.
-- Promote by opening a PR from `staging` to `main` once staging has been checked.
+- Promote by opening a PR from `staging` to `main` once staging has been checked. That is a
+  release (`release` skill): it bumps the version, gathers `changelog.d/` into `CHANGELOG.md`
+  and marks the released features live in the features catalog.
 
 ## Areas, so parallel work does not collide
 
@@ -28,14 +30,16 @@ widget file, a new route file, a new test file.
 
 ## Definition of done for a PR
 
-1. `scripts/check.sh` passes locally (lints, unit, bloc, widget, Flame and golden tests, server
+1. A `changelog.d/<branch>.md` entry describes the change (see `changelog.d/README.md`), and the
+   features catalog lists any feature it adds or changes (see `CLAUDE.md`).
+2. `scripts/check.sh` passes locally (lints, unit, bloc, widget, Flame and golden tests, server
    lint, typecheck, tests, build).
-2. New behaviour has tests at the lowest level that can show it: scoring and judging in server
+3. New behaviour has tests at the lowest level that can show it: scoring and judging in server
    unit tests, state changes in `blocTest`, UI in widget tests, scene reactions in
    `testWithGame`, layout in goldens.
-3. You ran the `code-review` skill on your diff and fixed what it found.
-4. The PR description says what changed, how it was tested, and whether goldens changed.
-5. CI is green and the AI review's findings are fixed or answered.
+4. You ran the `code-review` skill on your diff and fixed what it found.
+5. The PR description says what changed, how it was tested, and whether goldens changed.
+6. CI is green and the AI review's findings are fixed or answered.
 
 ## AI code review
 

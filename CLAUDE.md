@@ -8,6 +8,7 @@ Product docs live outside the repo. Start at the hub, which links everything els
 - Hub (decisions, MVP plan, doc index): https://claude.ai/artifact/4WD8wkGdytzT5ohTAGwyPq
 - GDD (rules, scoring, look and feel): https://claude.ai/artifact/Prq7oceo1osYgnNwuw7kCf
 - Product plan: https://claude.ai/artifact/VPz9xACrqTyY39vgnKF7gs
+- Features catalog (what is live, on staging, in review): https://claude.ai/artifact/QqYrP2vXjTDMxotEvoLb51
 
 ## Layout
 
@@ -26,6 +27,7 @@ Flutter web build (see `Dockerfile`).
 
 ```bash
 scripts/check.sh                # everything CI runs (app + server); `app` or `server` for one
+node scripts/changelog.mjs      # preview the next release's changelog from changelog.d/
 # app/
 flutter analyze --fatal-infos   # lints (very_good_analysis)
 flutter test                    # unit, bloc, widget, Flame and golden tests
@@ -44,7 +46,17 @@ http://localhost:8080. For `flutter run -d web-server` against the API on anothe
 ## Rules
 
 - Pull requests target `staging`; `main` is production. Merging to `staging` deploys staging on
-  Railway, merging `staging` to `main` deploys production.
+  Railway, merging `staging` to `main` deploys production (a release: `release` skill).
+- Note every notable change in a new file of your own, `changelog.d/<branch>.md` (format in
+  `changelog.d/README.md`). Never edit `CHANGELOG.md` or the version outside a release: PRs all
+  adding to the same spot is what causes changelog merge conflicts, and `scripts/check.sh` rejects
+  it.
+- Keep the features catalog current (link above). It lists every player-facing feature as live,
+  on staging or in review, and marketing and SEO agents rely on it. When your work adds, changes
+  or removes a feature (PR opened, merged to `staging`, released to `main`), update it in the same
+  piece of work: read it with the Artifact tool, edit the `FEATURES` list and `UPDATED` at the top
+  of its script, and republish to the same link. If you can't reach the Artifact tool, say so in
+  the PR description.
 - Before opening a PR, run `scripts/check.sh` and the `code-review` skill on your diff; CI runs
   the same checks plus an AI review. See the `steward` skill.
 - Game rules and scoring live in the server and in blocs, never in Flame components. Flame
@@ -62,7 +74,7 @@ http://localhost:8080. For `flutter run -d web-server` against the API on anothe
 ## Skills
 
 In `.claude/skills/`. Ours: `flutter-flame-bloc`, `testing`, `run-locally`, `steward`, `deploy`,
-`case-authoring`. Official, installed with `npx skills` (see `skills-lock.json`, update with
+`release`, `case-authoring`. Official, installed with `npx skills` (see `skills-lock.json`, update with
 `npx skills update -p`): `flame-best-practices`, `flame-cli`, `flutter-*` and `dart-*`.
 `flame-best-practices` is written for Flame 2 (still a dev release); `flutter-flame-bloc` says
 where it differs from the Flame 1.38 we use.
