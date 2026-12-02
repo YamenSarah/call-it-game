@@ -25,6 +25,7 @@ that builds the server, and a slim Node runtime that serves both on `$PORT` (808
 | `PORT` | `8080` | Port to listen on; Railway sets it |
 | `CASES_DIR` | `shared/cases` | Folder of case JSON files |
 | `WEB_DIR` | `app/build/web` | Flutter web build to serve |
+| `DIAGNOSES_FILE` | `shared/diagnoses/diagnoses.json` | Diagnosis list for autocomplete and synonym judging |
 | `SENTRY_DSN` | unset (off) | Sentry DSN for the server (`call-it-server` project) |
 | `SENTRY_DSN_APP` | unset (off) | Sentry DSN for the web app (`call-it-app`), a build arg |
 | `SENTRY_TRACES_SAMPLE_RATE` | `1` | Share of requests traced, 0 to 1. Staging 1, production 0.2 |

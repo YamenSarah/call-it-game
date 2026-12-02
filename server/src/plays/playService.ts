@@ -9,6 +9,7 @@ import {
   type Verdict,
 } from '../cases/scoring.js';
 import type { PlayRecord, Store } from '../db/store.js';
+import { diagnoses } from '../diagnoses/diagnosisList.js';
 import { computeStreaks, dayNumber, type Streaks } from './streaks.js';
 
 export interface Debrief {
@@ -126,7 +127,7 @@ export class PlayService {
     const caseData = await this.cases.get(play.caseId);
     if (!caseData) throw new PlayError(404, 'Unknown case');
 
-    const verdict = judgeAnswer(caseData, answer);
+    const verdict = judgeAnswer(caseData, answer, diagnoses);
     const next: PlayRecord = { ...play };
     if (verdict === 'wrong') next.wrong += 1;
     if (verdict === 'nearMiss') next.nearMisses += 1;

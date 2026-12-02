@@ -1,0 +1,31 @@
+{
+  "acute-intermittent-porphyria": {
+    "syndrome of inappropriate antidiuretic hormone": "nearMiss",
+    "syndrome of inappropriate ADH secretion": "nearMiss"
+  },
+  "aortic-dissection-type-a": {
+    "dissection of the aorta": "correct"
+  },
+  "appendicitis-migrating-pain": {},
+  "demo-chest-pain": {},
+  "dka-new-onset": {
+    "type 1 diabetes mellitus": "nearMiss"
+  },
+  "ectopic-pregnancy-rupture": {},
+  "gallstone-pancreatitis": {},
+  "giant-cell-arteritis": {},
+  "guillain-barre-syndrome": {},
+  "meningococcal-meningitis": {},
+  "pe-after-long-flight": {
+    "deep venous thrombosis": "nearMiss"
+  },
+  "pheochromocytoma": {},
+  "pneumococcal-pneumonia": {},
+  "primary-adrenal-insufficiency": {},
+  "spontaneous-pneumothorax": {},
+  "subarachnoid-hemorrhage": {
+    "CVA": "nearMiss",
+    "cerebrovascular accident": "nearMiss"
+  },
+  "thrombotic-thrombocytopenic-purpura": {}
+}

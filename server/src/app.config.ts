@@ -7,6 +7,8 @@ import { fileURLToPath } from 'node:url';
 import { FileCaseStore } from './cases/caseStore.js';
 import { createStore } from './db/index.js';
 import { apiRouter } from './http/api.js';
+import { diagnoses } from './diagnoses/diagnosisList.js';
+import { diagnosesRouter } from './http/diagnoses.js';
 import { PlayService } from './plays/playService.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -45,6 +47,8 @@ const app: ConfigOptions = {
   },
 
   initializeExpress: (app) => {
+    // The autocomplete vocabulary: one list for everyone, never per case.
+    app.use('/api', diagnosesRouter(diagnoses));
     app.get('/health', (_req, res) => {
       res.json({ ok: true });
     });

@@ -1,3 +1,4 @@
+import type { DiagnosisList } from '../diagnoses/diagnosisList.js';
 import type { Case } from './caseSchema.js';
 
 /**
@@ -9,25 +10,41 @@ export type Verdict = 'correct' | 'nearMiss' | 'wrong';
 
 export const MAX_WRONG_CALLS = 3;
 
-/** Lower-case, drop punctuation and extra spaces, so "Inferior STEMI." matches. */
+/**
+ * Lower-case, drop accents, punctuation and extra spaces, and fold British
+ * "ae"/"oe" to "e", so "Inferior STEMI." matches and "haemorrhage" matches
+ * "hemorrhage". The app's diagnosis search folds the same way.
+ */
 export function normalizeAnswer(answer: string): string {
   return answer
     .toLowerCase()
     .normalize('NFKD')
+    .replace(/\p{M}/gu, '')
     .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+    .replace(/ae|oe/g, 'e')
     .replace(/\s+/g, ' ')
     .trim();
 }
 
-export function judgeAnswer(caseData: Case, answer: string): Verdict {
-  const given = normalizeAnswer(answer);
-  if (caseData.answers.accepted.some((accepted) => normalizeAnswer(accepted) === given)) {
-    return 'correct';
-  }
-  if (caseData.answers.nearMiss.some((near) => normalizeAnswer(near) === given)) {
-    return 'nearMiss';
-  }
+function verdictFor(caseData: Case, given: readonly string[]): Verdict {
+  const matches = (answers: string[]) =>
+    answers.some((answer) => given.includes(normalizeAnswer(answer)));
+  if (matches(caseData.answers.accepted)) return 'correct';
+  if (matches(caseData.answers.nearMiss)) return 'nearMiss';
   return 'wrong';
+}
+
+/**
+ * The case's own answer lists decide first. Only an answer they don't list is
+ * read through the diagnosis list: if it is a name or alias there, the
+ * entry's other names are tried too, so a synonym the author didn't list
+ * still counts.
+ */
+export function judgeAnswer(caseData: Case, answer: string, diagnoses?: DiagnosisList): Verdict {
+  const given = normalizeAnswer(answer);
+  const direct = verdictFor(caseData, [given]);
+  if (direct !== 'wrong' || !diagnoses) return direct;
+  return verdictFor(caseData, diagnoses.synonymsOf(given));
 }
 
 /**
