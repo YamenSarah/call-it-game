@@ -15,8 +15,19 @@ WORKDIR /src/app
 COPY app/pubspec.yaml app/pubspec.lock ./
 RUN flutter pub get
 COPY app/ ./
+# Sentry settings compiled into the web build. Railway passes service variables
+# (and its own RAILWAY_* variables) as build args when they are declared here.
+# All empty means Sentry is off.
+ARG SENTRY_DSN_APP=""
+ARG SENTRY_TRACES_SAMPLE_RATE=""
+ARG RAILWAY_ENVIRONMENT_NAME=""
+ARG RAILWAY_GIT_COMMIT_SHA=""
 # Self-host CanvasKit (no gstatic CDN) and hash file names so deploys bust caches.
-RUN flutter build web --release --no-web-resources-cdn --web-content-hash
+RUN flutter build web --release --no-web-resources-cdn --web-content-hash \
+      --dart-define=SENTRY_DSN="${SENTRY_DSN_APP}" \
+      --dart-define=SENTRY_ENVIRONMENT="${RAILWAY_ENVIRONMENT_NAME}" \
+      --dart-define=SENTRY_RELEASE="${RAILWAY_GIT_COMMIT_SHA}" \
+      --dart-define=SENTRY_TRACES_SAMPLE_RATE="${SENTRY_TRACES_SAMPLE_RATE}"
 
 # ---- Server build ----
 FROM node:24-bookworm-slim AS server
@@ -37,4 +48,4 @@ COPY shared/ shared/
 COPY --from=web /src/app/build/web app/build/web
 USER node
 EXPOSE 8080
-CMD ["node", "server/dist/index.js"]
+CMD ["node", "--import", "./server/dist/instrument.js", "server/dist/index.js"]
