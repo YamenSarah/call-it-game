@@ -5,7 +5,7 @@ description: Which tests exist in Call It, where a new test goes, and how to run
 
 # Testing Call It
 
-Everything CI runs: `scripts/check.sh` (or `scripts/check.sh app` / `scripts/check.sh server`).
+Every check (required before a PR while CI is paused): `scripts/check.sh` (or `scripts/check.sh app` / `scripts/check.sh server`).
 Flutter runs tests on the VM with the web-safe code paths; no device or browser is needed.
 
 ## App (`app/`)
