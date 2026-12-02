@@ -1,5 +1,6 @@
 import 'package:app/daily_case/bloc/case_bloc.dart';
 import 'package:app/daily_case/view/case_page.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -45,6 +46,97 @@ void main() {
 
       expect(find.byKey(const Key('debrief')), findsOneWidget);
       expect(find.text('Score 85'), findsOneWidget);
+    });
+    Future<void> call(WidgetTester tester, String answer) async {
+      await tester.enterText(find.byKey(const Key('call-input')), answer);
+      await tester.tap(find.byKey(const Key('call-button')));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('a near miss asks for more specificity and keeps hearts', (
+      tester,
+    ) async {
+      await pumpCase(tester);
+
+      await call(tester, 'ACS');
+
+      expect(find.byKey(const Key('call-feedback-nearMiss')), findsOneWidget);
+      expect(find.text('“ACS” is close. Be more specific.'), findsOneWidget);
+      expect(find.text('Tokens 5 · Hearts 3'), findsOneWidget);
+    });
+
+    testWidgets('a wrong call says a heart was lost', (tester) async {
+      await pumpCase(tester);
+
+      await call(tester, 'pneumonia');
+      expect(
+        find.text('“pneumonia” isn’t it. You lost a heart, 2 hearts left.'),
+        findsOneWidget,
+      );
+
+      await call(tester, 'pericarditis');
+      expect(
+        find.text('“pericarditis” isn’t it. You lost a heart, 1 heart left.'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('three wrong calls end with a transferred debrief', (
+      tester,
+    ) async {
+      await pumpCase(tester);
+
+      for (final answer in ['pneumonia', 'pericarditis', 'gerd']) {
+        await call(tester, answer);
+      }
+
+      expect(find.text('Transferred'), findsOneWidget);
+      expect(find.text('Lost 3 hearts'), findsOneWidget);
+      expect(find.text('⬛⬛⬛⬛⬛\n🤍🤍🤍 0 · Transferred'), findsOneWidget);
+    });
+
+    testWidgets('the debrief shows label, hearts lost and the share grid', (
+      tester,
+    ) async {
+      await pumpCase(tester);
+      await tester.tap(find.byKey(const Key('card-labs')));
+      await tester.pumpAndSettle();
+      await call(tester, 'acs');
+      await call(tester, 'pneumonia');
+      await call(tester, 'inferior STEMI');
+
+      expect(find.text('Sharp call'), findsOneWidget);
+      expect(find.text('Lost 1 heart · 1 near miss'), findsOneWidget);
+      expect(find.text('⬛⬛🟧⬛⬛\n❤️❤️🤍 85 · Sharp call'), findsOneWidget);
+    });
+
+    testWidgets('share copies the grid text to the clipboard', (tester) async {
+      final copied = <String>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          if (call.method == 'Clipboard.setData') {
+            copied.add((call.arguments as Map)['text'] as String);
+          }
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+      await pumpCase(tester);
+      await call(tester, 'inferior stemi');
+
+      await tester.tap(find.byKey(const Key('share-button')));
+      await tester.pumpAndSettle();
+
+      expect(copied, hasLength(1));
+      expect(copied.single, startsWith('Call It · '));
+      expect(copied.single, endsWith('⬛⬛⬛⬛⬛\n❤️❤️❤️ 85 · Sharp call'));
+      expect(find.text('Copied. Paste it in your group chat.'), findsOneWidget);
     });
   });
 }

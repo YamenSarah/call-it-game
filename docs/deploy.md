@@ -2,15 +2,16 @@
 
 ## Pipeline
 
-1. A PR into `staging` runs CI (`.github/workflows/ci.yml`): Flutter analyze, format check, all
-   tests including goldens, a web build, and the server's lint, typecheck, tests and build. It
-   also builds the Docker image, so a broken Dockerfile fails before merge.
+1. Before a PR into `staging`, the author runs `scripts/check.sh`: Flutter analyze, format
+   check, all tests including goldens, and the server's lint, typecheck, tests and build. GitHub
+   CI (`.github/workflows/ci.yml`, which also builds the Docker image) is paused for now and
+   only runs manually.
 2. Merging into `staging` deploys the staging service on Railway.
 3. Merging `staging` into `main` deploys production.
 
 Railway builds from the `Dockerfile` at the repo root (`railway.json` points to it) and checks
-`/health`. Each Railway environment (staging, production) tracks its branch with "Wait for CI"
-on, so a red build never deploys.
+`/health`. Each Railway environment (staging, production) tracks its branch. "Wait for CI" is
+off while CI is paused, so every merge deploys; a failing health check keeps the old deploy.
 
 ## Image
 
@@ -58,7 +59,7 @@ Done on Dec 2, 2026. Railway project `call-it` (workspace "yamensarah's Projects
 | `staging` | `staging` | `call-it-staging.up.railway.app` | `Postgres` service, `DATABASE_URL` referenced |
 | `production` | `main` | `call-it-production-8af3ef77.up.railway.app` | none yet |
 
-Both have "Wait for CI" on, so a commit deploys only after the `CI` workflow passes. Railway's
+"Wait for CI" is off in both while CI is paused (turn it back on with CI). Railway's
 GitHub app must have access to this repo for pushes to deploy.
 
 The server creates and migrates its tables on startup (`server/src/db/migrations.ts`), so a new
