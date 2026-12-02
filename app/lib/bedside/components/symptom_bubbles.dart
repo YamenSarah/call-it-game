@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:app/bedside/bedside_game.dart';
 import 'package:app/bedside/components/icon_bubble.dart';
 import 'package:app/daily_case/bloc/case_bloc.dart';
@@ -42,7 +44,7 @@ class SymptomBubbles extends PositionComponent
     final count = symptoms.length;
     const step = IconBubble.bubbleSize + gap;
     size.setValues(
-      count * step - gap,
+      math.max(0, count * step - gap),
       IconBubble.bubbleSize + IconBubble.tailSize,
     );
     for (var i = 0; i < maxBubbles; i++) {

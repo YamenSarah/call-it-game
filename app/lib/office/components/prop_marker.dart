@@ -41,8 +41,9 @@ class PropMarker extends PositionComponent {
   ];
 
   @override
-  void onMount() {
-    super.onMount();
+  Future<void> onLoad() async {
+    // Once only: update moves position.y, so a later remount must not
+    // re-read it.
     _base.setFrom(position);
   }
 
