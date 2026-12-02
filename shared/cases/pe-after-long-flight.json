@@ -1,0 +1,77 @@
+{
+  "id": "pe-after-long-flight",
+  "version": 1,
+  "status": "in_review",
+  "specialty": "emergency",
+  "difficulty": "horse",
+  "patient": {
+    "age": 34,
+    "sex": "female"
+  },
+  "chiefComplaint": "34-year-old woman with sudden right-sided chest pain and breathlessness since this morning",
+  "vitals": {
+    "HR": "118",
+    "BP": "118/76",
+    "RR": "24",
+    "SpO2": "91%",
+    "T": "37.4"
+  },
+  "tokens": 5,
+  "cards": [
+    {
+      "type": "history",
+      "label": "History",
+      "finding": "Flew home from Sydney three days ago. Takes a combined oral contraceptive pill. No cough or sputum.",
+      "keyClue": "Takes a combined oral contraceptive pill"
+    },
+    {
+      "type": "exam",
+      "label": "Exam",
+      "finding": "Pain worse on deep breaths. Chest clear. Left calf swollen and tender, 3 cm bigger than the right.",
+      "keyClue": "Left calf swollen and tender"
+    },
+    {
+      "type": "labs",
+      "label": "Labs",
+      "finding": "D-dimer 2,800 ng/mL FEU (normal under 500). Troponin slightly raised at 38 ng/L.",
+      "keyClue": "D-dimer 2,800 ng/mL"
+    },
+    {
+      "type": "imaging",
+      "label": "CT pulmonary angiogram",
+      "finding": "Filling defects in the right lower lobe segmental arteries. RV/LV ratio 0.8.",
+      "keyClue": "Filling defects in the right lower lobe segmental arteries"
+    },
+    {
+      "type": "test",
+      "label": "ECG",
+      "finding": "Sinus tachycardia at 118. No ST elevation.",
+      "keyClue": "Sinus tachycardia"
+    }
+  ],
+  "answers": {
+    "accepted": [
+      "pulmonary embolism",
+      "PE",
+      "pulmonary embolus",
+      "acute pulmonary embolism",
+      "pulmonary thromboembolism",
+      "segmental pulmonary embolism"
+    ],
+    "nearMiss": [
+      "venous thromboembolism",
+      "VTE",
+      "deep vein thrombosis",
+      "DVT",
+      "thromboembolism"
+    ]
+  },
+  "diagnosis": "Pulmonary embolism",
+  "pearl": "A fast heart rate and low oxygen with a clear chest should make you think of PE. Estrogen and long travel add risk; with a normal blood pressure and a normal-sized right ventricle, most patients start a direct oral anticoagulant.",
+  "author": "Call It case team",
+  "reviewers": [],
+  "sources": [
+    "2019 ESC Guidelines for the diagnosis and management of acute pulmonary embolism",
+    "Stevens SM et al. Antithrombotic Therapy for VTE Disease: Second Update of the CHEST Guideline. Chest 2021"
+  ]
+}

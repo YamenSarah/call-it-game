@@ -1,0 +1,75 @@
+{
+  "id": "gallstone-pancreatitis",
+  "version": 1,
+  "status": "in_review",
+  "specialty": "gastroenterology",
+  "difficulty": "horse",
+  "patient": {
+    "age": 48,
+    "sex": "female"
+  },
+  "chiefComplaint": "48-year-old woman with severe upper belly pain boring through to her back since last night",
+  "vitals": {
+    "HR": "112",
+    "BP": "124/80",
+    "RR": "22",
+    "SpO2": "96%",
+    "T": "37.8"
+  },
+  "tokens": 5,
+  "cards": [
+    {
+      "type": "history",
+      "label": "History",
+      "finding": "Several past bouts of right upper pain after fatty meals. Drinks alcohol rarely.",
+      "keyClue": "right upper pain after fatty meals"
+    },
+    {
+      "type": "exam",
+      "label": "Exam",
+      "finding": "Epigastric tenderness with guarding. Sitting forward eases the pain. Whites of the eyes faintly yellow.",
+      "keyClue": "Epigastric tenderness"
+    },
+    {
+      "type": "labs",
+      "label": "Labs",
+      "finding": "Lipase 2,450 U/L (normal under 60). ALT 310 U/L, bilirubin 2.4 mg/dL. Triglycerides and calcium normal.",
+      "keyClue": "Lipase 2,450 U/L"
+    },
+    {
+      "type": "imaging",
+      "label": "RUQ ultrasound",
+      "finding": "Multiple gallstones. Common bile duct 8 mm. Pancreas hidden by bowel gas.",
+      "keyClue": "Multiple gallstones"
+    },
+    {
+      "type": "test",
+      "label": "ECG",
+      "finding": "Sinus tachycardia. No ST changes.",
+      "keyClue": "No ST changes"
+    }
+  ],
+  "answers": {
+    "accepted": [
+      "gallstone pancreatitis",
+      "acute gallstone pancreatitis",
+      "biliary pancreatitis",
+      "acute biliary pancreatitis"
+    ],
+    "nearMiss": [
+      "acute pancreatitis",
+      "pancreatitis",
+      "choledocholithiasis",
+      "gallstones",
+      "cholelithiasis"
+    ]
+  },
+  "diagnosis": "Gallstone pancreatitis",
+  "pearl": "Two of three (typical pain, lipase over three times normal, imaging) make acute pancreatitis, and an ALT over 150 points to gallstones. Give measured, not aggressive, fluids, and remove the gallbladder in the same admission when the attack is mild.",
+  "author": "Call It case team",
+  "reviewers": [],
+  "sources": [
+    "Tenner S et al. American College of Gastroenterology Guidelines: Management of Acute Pancreatitis. Am J Gastroenterol 2024",
+    "de-Madaria E et al. Aggressive or Moderate Fluid Resuscitation in Acute Pancreatitis (WATERFALL). N Engl J Med 2022"
+  ]
+}

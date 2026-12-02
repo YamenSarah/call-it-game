@@ -1,7 +1,8 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
-import { FileCaseStore } from './caseStore.js';
+import { FileCaseStore, readCaseFiles } from './caseStore.js';
+import { normalizeAnswer } from './scoring.js';
 
 const casesDir = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -10,7 +11,25 @@ const casesDir = path.resolve(
 
 describe('shared/cases', () => {
   it('every case file passes the schema', async () => {
-    // load() throws with the file name and the problem if any case is invalid.
+    // Throws with the file name and the problem if any case is invalid.
+    await expect(readCaseFiles(casesDir)).resolves.not.toHaveLength(0);
     await expect(FileCaseStore.load(casesDir)).resolves.toBeInstanceOf(FileCaseStore);
+  });
+
+  it('no answer is both accepted and a near miss', async () => {
+    for (const { file, caseData } of await readCaseFiles(casesDir)) {
+      const accepted = new Set(caseData.answers.accepted.map(normalizeAnswer));
+      const overlap = caseData.answers.nearMiss.filter((near) =>
+        accepted.has(normalizeAnswer(near)),
+      );
+      expect(overlap, file).toEqual([]);
+    }
+  });
+
+  it('the canonical diagnosis is an accepted answer', async () => {
+    for (const { file, caseData } of await readCaseFiles(casesDir)) {
+      const accepted = caseData.answers.accepted.map(normalizeAnswer);
+      expect(accepted, file).toContain(normalizeAnswer(caseData.diagnosis));
+    }
   });
 });

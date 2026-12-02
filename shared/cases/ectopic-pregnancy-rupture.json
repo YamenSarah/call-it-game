@@ -1,0 +1,79 @@
+{
+  "id": "ectopic-pregnancy-rupture",
+  "version": 1,
+  "status": "in_review",
+  "specialty": "obstetrics and gynecology",
+  "difficulty": "horse",
+  "patient": {
+    "age": 27,
+    "sex": "female"
+  },
+  "chiefComplaint": "27-year-old woman with sudden lower left belly pain who nearly fainted at work",
+  "vitals": {
+    "HR": "124",
+    "BP": "86/54",
+    "RR": "22",
+    "SpO2": "98%",
+    "T": "36.8"
+  },
+  "tokens": 5,
+  "cards": [
+    {
+      "type": "history",
+      "label": "History",
+      "finding": "Last period seven weeks ago. Light vaginal spotting for two days. Treated for chlamydia three years ago.",
+      "keyClue": "Last period seven weeks ago"
+    },
+    {
+      "type": "exam",
+      "label": "Exam",
+      "finding": "Pale and clammy. Belly tender with guarding, worst on the left. Pain in the right shoulder tip when lying flat.",
+      "keyClue": "Pain in the right shoulder tip"
+    },
+    {
+      "type": "labs",
+      "label": "Labs",
+      "finding": "Hemoglobin 9.1 g/dL, down from 13.0 at a clinic visit last month. Blood group O negative.",
+      "keyClue": "Hemoglobin 9.1 g/dL"
+    },
+    {
+      "type": "imaging",
+      "label": "Pelvic ultrasound",
+      "finding": "Empty uterus. Left adnexal mass and a large amount of free fluid in the pouch of Douglas.",
+      "keyClue": "Empty uterus"
+    },
+    {
+      "type": "test",
+      "label": "Urine pregnancy test",
+      "finding": "Positive within a minute.",
+      "keyClue": "Positive"
+    }
+  ],
+  "answers": {
+    "accepted": [
+      "ruptured ectopic pregnancy",
+      "ectopic pregnancy",
+      "ruptured ectopic",
+      "ectopic",
+      "ruptured tubal ectopic pregnancy",
+      "tubal ectopic pregnancy",
+      "ruptured tubal pregnancy"
+    ],
+    "nearMiss": [
+      "hemoperitoneum",
+      "haemoperitoneum",
+      "intra-abdominal bleeding",
+      "pregnancy of unknown location",
+      "hemorrhagic shock",
+      "haemorrhagic shock"
+    ]
+  },
+  "diagnosis": "Ruptured ectopic pregnancy",
+  "pearl": "Any woman who could be pregnant with belly pain and shock has a ruptured ectopic until a pregnancy test says otherwise. Unstable patients need surgery, not methotrexate.",
+  "author": "Call It case team",
+  "reviewers": [],
+  "sources": [
+    "ACOG Practice Bulletin No. 193: Tubal Ectopic Pregnancy. Obstet Gynecol 2018",
+    "NICE guideline NG126: Ectopic pregnancy and miscarriage: diagnosis and initial management"
+  ]
+}

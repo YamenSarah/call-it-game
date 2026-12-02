@@ -1,0 +1,78 @@
+{
+  "id": "guillain-barre-syndrome",
+  "version": 1,
+  "status": "in_review",
+  "specialty": "neurology",
+  "difficulty": "zebra",
+  "patient": {
+    "age": 32,
+    "sex": "male"
+  },
+  "chiefComplaint": "32-year-old man with tingling feet and legs that have grown weak over four days",
+  "vitals": {
+    "HR": "92",
+    "BP": "132/84",
+    "RR": "20",
+    "SpO2": "97%",
+    "T": "36.9",
+    "FVC": "2.9 L"
+  },
+  "tokens": 5,
+  "cards": [
+    {
+      "type": "history",
+      "label": "History",
+      "finding": "Had diarrhea after a barbecue three weeks ago. Now struggles to climb stairs.",
+      "keyClue": "diarrhea after a barbecue three weeks ago"
+    },
+    {
+      "type": "exam",
+      "label": "Exam",
+      "finding": "Both legs weaker than the arms, equally on each side. Absent knee and ankle reflexes. Feeling only mildly reduced.",
+      "keyClue": "Absent knee and ankle reflexes"
+    },
+    {
+      "type": "labs",
+      "label": "Labs",
+      "finding": "Electrolytes, CK and glucose normal.",
+      "keyClue": "CK and glucose normal"
+    },
+    {
+      "type": "imaging",
+      "label": "MRI spine",
+      "finding": "No cord compression. Enhancement of the cauda equina nerve roots.",
+      "keyClue": "Enhancement of the cauda equina nerve roots"
+    },
+    {
+      "type": "test",
+      "label": "Lumbar puncture",
+      "finding": "Protein 140 mg/dL (1.4 g/L) with 2 white cells/µL.",
+      "keyClue": "Protein 140 mg/dL"
+    }
+  ],
+  "answers": {
+    "accepted": [
+      "Guillain-Barre syndrome",
+      "Guillain-Barré syndrome",
+      "GBS",
+      "acute inflammatory demyelinating polyneuropathy",
+      "AIDP",
+      "acute motor axonal neuropathy",
+      "AMAN"
+    ],
+    "nearMiss": [
+      "polyneuropathy",
+      "peripheral neuropathy",
+      "acute flaccid paralysis",
+      "ascending paralysis"
+    ]
+  },
+  "diagnosis": "Guillain-Barré syndrome",
+  "pearl": "Rising weakness with lost reflexes weeks after a gut or chest infection is Guillain-Barré; high CSF protein with a normal cell count supports it. Check vital capacity often: about a quarter of patients need a ventilator.",
+  "author": "Call It case team",
+  "reviewers": [],
+  "sources": [
+    "Leonhard SE et al. Diagnosis and management of Guillain-Barré syndrome in ten steps. Nat Rev Neurol 2019",
+    "van Doorn PA et al. European Academy of Neurology/Peripheral Nerve Society Guideline on diagnosis and treatment of Guillain-Barré syndrome. Eur J Neurol 2023"
+  ]
+}

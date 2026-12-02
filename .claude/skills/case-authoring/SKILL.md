@@ -22,6 +22,7 @@ Cases are JSON files in `shared/cases/<slug>.json`, validated by `caseSchema` in
   STEMI); a near miss costs less than a wrong call.
 - `diagnosis`: the canonical answer shown in the debrief. `pearl`: one or two teaching sentences.
 - `author`, `reviewers` (physicians who signed it), `sources` (at least one reference).
+- `scheduledFor`: optional day the case runs, see Scheduling.
 
 Answers are matched after normalisation (lower case, punctuation and extra spaces removed), so
 list real variants, not capitalisation variants.
@@ -33,6 +34,20 @@ reviewer concern pulls it) and `retired`. Only `approved`, `scheduled` and `live
 served. **An agent may write `draft` or `in_review` cases only.** A physician reviewer (Yamen's
 wife for the first batch) moves a case to `approved` and is added to `reviewers`.
 
+## Scheduling
+
+`scheduledFor` (YYYY-MM-DD) pins a case to a day; a `scheduled` case must have one, and two
+served cases can't share a day. On a day with nothing scheduled the server rotates through the
+served cases that have no date. After a reviewer approves cases, schedule them onto the next
+free days:
+
+```bash
+cd server && npm run cases:schedule -- 2026-12-10          # preview
+cd server && npm run cases:schedule -- 2026-12-10 --write  # sets status and scheduledFor
+```
+
+Only schedule cases a physician approved; the command skips everything else.
+
 ## Clinical content
 
 Cases must be clinically accurate and internally consistent: vitals, findings and the diagnosis
@@ -43,5 +58,11 @@ for the reviewer.
 ## Check
 
 ```bash
-cd server && npx vitest run src/cases/sharedCases.test.ts
+cd server && npx vitest run src/cases/
 ```
+
+The shared-case test also checks that the file name matches `id`, no answer is both accepted and
+a near miss, and `diagnosis` is one of the accepted answers.
+
+Cases written by an agent go to a physician with a review sheet (one row per case: the cards,
+the answers, the pearl, and questions for the reviewer). Link the sheet in the PR.

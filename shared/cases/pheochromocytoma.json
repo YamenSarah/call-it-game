@@ -1,0 +1,76 @@
+{
+  "id": "pheochromocytoma",
+  "version": 1,
+  "status": "in_review",
+  "specialty": "endocrinology",
+  "difficulty": "zebra",
+  "patient": {
+    "age": 41,
+    "sex": "male"
+  },
+  "chiefComplaint": "41-year-old man with six months of spells of pounding headache, sweating and a racing heart",
+  "vitals": {
+    "HR": "112",
+    "BP": "214/118",
+    "RR": "18",
+    "SpO2": "99%",
+    "T": "37.2"
+  },
+  "tokens": 5,
+  "cards": [
+    {
+      "type": "history",
+      "label": "History",
+      "finding": "Spells last 10 to 20 minutes and can start when he bends or strains. Blood pressure still high on three medicines.",
+      "keyClue": "Spells last 10 to 20 minutes"
+    },
+    {
+      "type": "exam",
+      "label": "Exam",
+      "finding": "Pale, sweaty and shaking during a spell. Thyroid not enlarged.",
+      "keyClue": "Pale, sweaty and shaking during a spell"
+    },
+    {
+      "type": "labs",
+      "label": "Labs",
+      "finding": "Plasma free normetanephrine 9.4 nmol/L (normal under 0.9). TSH normal.",
+      "keyClue": "normetanephrine 9.4 nmol/L"
+    },
+    {
+      "type": "imaging",
+      "label": "CT adrenals",
+      "finding": "4.5 cm right adrenal mass measuring 38 Hounsfield units before contrast.",
+      "keyClue": "4.5 cm right adrenal mass"
+    },
+    {
+      "type": "test",
+      "label": "ECG",
+      "finding": "Sinus tachycardia with left ventricular hypertrophy.",
+      "keyClue": "left ventricular hypertrophy"
+    }
+  ],
+  "answers": {
+    "accepted": [
+      "pheochromocytoma",
+      "phaeochromocytoma",
+      "pheo",
+      "adrenal pheochromocytoma",
+      "adrenal phaeochromocytoma"
+    ],
+    "nearMiss": [
+      "paraganglioma",
+      "adrenal mass",
+      "adrenal tumor",
+      "adrenal tumour",
+      "secondary hypertension",
+      "catecholamine excess"
+    ]
+  },
+  "diagnosis": "Pheochromocytoma",
+  "pearl": "Spells of headache, sweating and palpitations with hard-to-control blood pressure call for plasma or urine metanephrines. Start an alpha-blocker before any beta-blocker, and before surgery.",
+  "author": "Call It case team",
+  "reviewers": [],
+  "sources": [
+    "Lenders JW et al. Pheochromocytoma and Paraganglioma: An Endocrine Society Clinical Practice Guideline. J Clin Endocrinol Metab 2014"
+  ]
+}

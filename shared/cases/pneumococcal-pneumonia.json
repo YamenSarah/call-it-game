@@ -1,0 +1,79 @@
+{
+  "id": "pneumococcal-pneumonia",
+  "version": 1,
+  "status": "in_review",
+  "specialty": "internal medicine",
+  "difficulty": "horse",
+  "patient": {
+    "age": 71,
+    "sex": "male"
+  },
+  "chiefComplaint": "71-year-old man with three days of fever, cough with rusty sputum and right-sided chest pain",
+  "vitals": {
+    "HR": "108",
+    "BP": "112/70",
+    "RR": "30",
+    "SpO2": "89%",
+    "T": "39.1"
+  },
+  "tokens": 5,
+  "cards": [
+    {
+      "type": "history",
+      "label": "History",
+      "finding": "Shaking chills on the first day. Lives at home, no hospital stay or antibiotics in the last three months.",
+      "keyClue": "Shaking chills"
+    },
+    {
+      "type": "exam",
+      "label": "Exam",
+      "finding": "Alert and oriented. Dull to percussion at the right base with bronchial breath sounds and crackles.",
+      "keyClue": "bronchial breath sounds"
+    },
+    {
+      "type": "labs",
+      "label": "Labs",
+      "finding": "White cell count 17.2 x10^9/L, BUN 25 mg/dL (urea 8.9 mmol/L), procalcitonin 4.6 ng/mL.",
+      "keyClue": "White cell count 17.2"
+    },
+    {
+      "type": "imaging",
+      "label": "Chest X-ray",
+      "finding": "Dense right lower lobe consolidation with air bronchograms. No effusion.",
+      "keyClue": "Dense right lower lobe consolidation"
+    },
+    {
+      "type": "test",
+      "label": "Urine antigens",
+      "finding": "Streptococcus pneumoniae antigen positive. Legionella antigen negative.",
+      "keyClue": "Streptococcus pneumoniae antigen positive"
+    }
+  ],
+  "answers": {
+    "accepted": [
+      "pneumococcal pneumonia",
+      "community acquired pneumonia",
+      "CAP",
+      "pneumonia",
+      "lobar pneumonia",
+      "Streptococcus pneumoniae pneumonia",
+      "right lower lobe pneumonia",
+      "bacterial pneumonia",
+      "community acquired pneumococcal pneumonia"
+    ],
+    "nearMiss": [
+      "lower respiratory tract infection",
+      "LRTI",
+      "chest infection",
+      "sepsis"
+    ]
+  },
+  "diagnosis": "Pneumococcal pneumonia",
+  "pearl": "Rigors, rusty sputum and lobar consolidation are the textbook picture of pneumococcal pneumonia. CURB-65 helps decide where to treat: this man scores 3 (urea, respiratory rate, age), so he needs admission.",
+  "author": "Call It case team",
+  "reviewers": [],
+  "sources": [
+    "Metlay JP et al. Diagnosis and Treatment of Adults with Community-acquired Pneumonia: ATS/IDSA guideline. Am J Respir Crit Care Med 2019",
+    "Lim WS et al. Defining community acquired pneumonia severity on presentation to hospital (CURB-65). Thorax 2003"
+  ]
+}
