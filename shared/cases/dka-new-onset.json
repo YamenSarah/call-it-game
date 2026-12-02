@@ -1,0 +1,79 @@
+{
+  "id": "dka-new-onset",
+  "version": 1,
+  "status": "in_review",
+  "specialty": "endocrinology",
+  "difficulty": "horse",
+  "patient": {
+    "age": 19,
+    "sex": "female"
+  },
+  "chiefComplaint": "19-year-old woman with two days of vomiting, belly pain and feeling short of breath",
+  "vitals": {
+    "HR": "122",
+    "BP": "98/60",
+    "RR": "30",
+    "SpO2": "99%",
+    "T": "37.1"
+  },
+  "tokens": 5,
+  "cards": [
+    {
+      "type": "history",
+      "label": "History",
+      "finding": "Three weeks of thirst, getting up at night to pass urine and 4 kg weight loss. No past illnesses.",
+      "keyClue": "thirst, getting up at night to pass urine and 4 kg weight loss"
+    },
+    {
+      "type": "exam",
+      "label": "Exam",
+      "finding": "Dry mouth, deep sighing breaths and a fruity smell on the breath. Belly diffusely tender, no guarding.",
+      "keyClue": "deep sighing breaths"
+    },
+    {
+      "type": "labs",
+      "label": "Labs",
+      "finding": "Glucose 576 mg/dL (32 mmol/L), bicarbonate 8 mmol/L, anion gap 28, beta-hydroxybutyrate 6.2 mmol/L. Potassium 5.4 mmol/L.",
+      "keyClue": "beta-hydroxybutyrate 6.2 mmol/L"
+    },
+    {
+      "type": "imaging",
+      "label": "Chest X-ray",
+      "finding": "Clear lungs. No free air under the diaphragm.",
+      "keyClue": "No free air under the diaphragm"
+    },
+    {
+      "type": "test",
+      "label": "Blood gas",
+      "finding": "Venous pH 7.08 with pCO2 18 mmHg.",
+      "keyClue": "pH 7.08"
+    }
+  ],
+  "answers": {
+    "accepted": [
+      "diabetic ketoacidosis",
+      "DKA",
+      "ketoacidosis",
+      "diabetic ketoacidosis new onset type 1 diabetes",
+      "new onset type 1 diabetes with DKA",
+      "type 1 diabetes with diabetic ketoacidosis"
+    ],
+    "nearMiss": [
+      "type 1 diabetes",
+      "new onset diabetes",
+      "diabetes",
+      "T1DM",
+      "hyperglycemia",
+      "hyperglycaemia",
+      "metabolic acidosis",
+      "high anion gap metabolic acidosis"
+    ]
+  },
+  "diagnosis": "Diabetic ketoacidosis",
+  "pearl": "Deep sighing (Kussmaul) breathing and belly pain in a young adult should prompt a glucose and ketone check. Start fluids first, and check potassium before insulin: hold insulin and replace potassium if it is under 3.5 mmol/L.",
+  "author": "Call It case team",
+  "reviewers": [],
+  "sources": [
+    "Umpierrez GE et al. Hyperglycemic crises in adults with diabetes: a consensus report (ADA, EASD, JBDS, AACE, DTS). Diabetes Care 2024"
+  ]
+}

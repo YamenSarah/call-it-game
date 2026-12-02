@@ -1,0 +1,82 @@
+{
+  "id": "primary-adrenal-insufficiency",
+  "version": 1,
+  "status": "in_review",
+  "specialty": "endocrinology",
+  "difficulty": "zebra",
+  "patient": {
+    "age": 36,
+    "sex": "female"
+  },
+  "chiefComplaint": "36-year-old woman with weeks of tiredness, now vomiting and dizzy on standing after a stomach bug",
+  "vitals": {
+    "HR": "116",
+    "BP": "82/48",
+    "RR": "20",
+    "SpO2": "98%",
+    "T": "37.9"
+  },
+  "tokens": 5,
+  "cards": [
+    {
+      "type": "history",
+      "label": "History",
+      "finding": "Lost 6 kg over three months and craves salt. Has vitiligo and takes levothyroxine for an underactive thyroid.",
+      "keyClue": "craves salt"
+    },
+    {
+      "type": "exam",
+      "label": "Exam",
+      "finding": "Dark creases in the palms and dark patches inside the cheeks.",
+      "keyClue": "Dark creases in the palms"
+    },
+    {
+      "type": "labs",
+      "label": "Labs",
+      "finding": "Sodium 124 mmol/L, potassium 6.1 mmol/L, glucose 58 mg/dL.",
+      "keyClue": "potassium 6.1 mmol/L"
+    },
+    {
+      "type": "imaging",
+      "label": "Chest X-ray",
+      "finding": "Normal heart size. Clear lungs.",
+      "keyClue": "Clear lungs"
+    },
+    {
+      "type": "test",
+      "label": "Cortisol and ACTH",
+      "finding": "Random cortisol 2.1 µg/dL with ACTH 890 pg/mL.",
+      "keyClue": "cortisol 2.1 µg/dL"
+    }
+  ],
+  "answers": {
+    "accepted": [
+      "adrenal crisis",
+      "Addisonian crisis",
+      "Addison disease",
+      "Addison's disease",
+      "Addisons disease",
+      "primary adrenal insufficiency",
+      "adrenal insufficiency",
+      "acute adrenal insufficiency",
+      "hypoadrenalism",
+      "autoimmune adrenalitis",
+      "autoimmune polyglandular syndrome type 2"
+    ],
+    "nearMiss": [
+      "hyponatremia",
+      "hyponatraemia",
+      "hyperkalemia",
+      "hyperkalaemia",
+      "hypovolemic shock",
+      "hypovolaemic shock"
+    ]
+  },
+  "diagnosis": "Adrenal crisis",
+  "pearl": "Low sodium with high potassium, low blood pressure and darkened skin should make you think of Addison's. Don't wait for results: give hydrocortisone 100 mg IV and fluids as soon as you suspect a crisis.",
+  "author": "Call It case team",
+  "reviewers": [],
+  "sources": [
+    "Bornstein SR et al. Diagnosis and Treatment of Primary Adrenal Insufficiency: An Endocrine Society Clinical Practice Guideline. J Clin Endocrinol Metab 2016"
+  ]
+}

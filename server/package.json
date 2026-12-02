@@ -15,7 +15,8 @@
     "lint": "eslint . && prettier --check .",
     "format": "prettier --write .",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "cases:schedule": "tsx src/cases/scheduleCli.ts"
   },
   "dependencies": {
     "@colyseus/tools": "^0.16.20",

@@ -1,0 +1,72 @@
+{
+  "id": "appendicitis-migrating-pain",
+  "version": 1,
+  "status": "in_review",
+  "specialty": "surgery",
+  "difficulty": "horse",
+  "patient": {
+    "age": 22,
+    "sex": "male"
+  },
+  "chiefComplaint": "22-year-old man with belly pain that started around the navel yesterday and moved to the lower right side",
+  "vitals": {
+    "HR": "98",
+    "BP": "128/78",
+    "RR": "18",
+    "SpO2": "99%",
+    "T": "38.2"
+  },
+  "tokens": 5,
+  "cards": [
+    {
+      "type": "history",
+      "label": "History",
+      "finding": "Went off his food before the pain started. Vomited once. No diarrhea, no urinary symptoms.",
+      "keyClue": "Went off his food before the pain started"
+    },
+    {
+      "type": "exam",
+      "label": "Exam",
+      "finding": "Tender with guarding at McBurney's point. Pressing on the lower left side hurts on the right.",
+      "keyClue": "Pressing on the lower left side hurts on the right"
+    },
+    {
+      "type": "labs",
+      "label": "Labs",
+      "finding": "White cell count 14.8 x10^9/L, 85% neutrophils. CRP 46 mg/L.",
+      "keyClue": "White cell count 14.8"
+    },
+    {
+      "type": "imaging",
+      "label": "CT abdomen",
+      "finding": "Appendix dilated to 11 mm with a thick wall and surrounding fat stranding. No abscess, no free air.",
+      "keyClue": "Appendix dilated to 11 mm"
+    },
+    {
+      "type": "test",
+      "label": "Urine dipstick",
+      "finding": "No blood, no nitrites, no leukocytes.",
+      "keyClue": "No blood"
+    }
+  ],
+  "answers": {
+    "accepted": [
+      "acute appendicitis",
+      "appendicitis",
+      "uncomplicated appendicitis",
+      "uncomplicated acute appendicitis"
+    ],
+    "nearMiss": [
+      "acute abdomen",
+      "surgical abdomen"
+    ]
+  },
+  "diagnosis": "Acute appendicitis",
+  "pearl": "Loss of appetite, then pain that moves from the navel to the right lower quadrant, is the classic story. Most patients have an appendectomy; antibiotics alone are a reasonable option for selected uncomplicated cases.",
+  "author": "Call It case team",
+  "reviewers": [],
+  "sources": [
+    "Di Saverio S et al. Diagnosis and treatment of acute appendicitis: 2020 update of the WSES Jerusalem guidelines. World J Emerg Surg 2020",
+    "CODA Collaborative. A Randomized Trial Comparing Antibiotics with Appendectomy for Appendicitis. N Engl J Med 2020"
+  ]
+}

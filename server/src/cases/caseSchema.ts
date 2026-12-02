@@ -17,6 +17,18 @@ export const workupCardSchema = z.object({
   keyClue: z.string().min(1),
 });
 
+/** A calendar day, YYYY-MM-DD, that exists (no 2026-02-30). */
+export const calendarDate = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/)
+  .refine((value) => {
+    const time = Date.parse(`${value}T00:00:00Z`);
+    return !Number.isNaN(time) && new Date(time).toISOString().startsWith(value);
+  }, 'not a real calendar date');
+
+/** Statuses the server serves to players. Everything else stays in the repo only. */
+export const servedStatuses = ['approved', 'scheduled', 'live'] as const;
+
 export const caseSchema = z
   .object({
     id: z.string().regex(/^[a-z0-9-]+$/),
@@ -38,8 +50,17 @@ export const caseSchema = z
     author: z.string().min(1),
     reviewers: z.array(z.string()),
     sources: z.array(z.string()).min(1),
+    /** The day this case is the daily case. Required once `status` is `scheduled`. */
+    scheduledFor: calendarDate.optional(),
   })
   .superRefine((value, ctx) => {
+    if (value.status === 'scheduled' && !value.scheduledFor) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['scheduledFor'],
+        message: 'a scheduled case needs scheduledFor',
+      });
+    }
     const types = new Set(value.cards.map((card) => card.type));
     if (types.size !== cardTypes.length) {
       ctx.addIssue({ code: 'custom', message: 'cards must cover each card type once' });

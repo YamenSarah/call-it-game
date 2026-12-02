@@ -1,0 +1,75 @@
+{
+  "id": "aortic-dissection-type-a",
+  "version": 1,
+  "status": "in_review",
+  "specialty": "cardiology",
+  "difficulty": "horse",
+  "patient": {
+    "age": 58,
+    "sex": "male"
+  },
+  "chiefComplaint": "58-year-old man with sudden tearing chest pain that moved through to his back",
+  "vitals": {
+    "HR": "96",
+    "BP": "178/96 right arm, 138/82 left arm",
+    "RR": "20",
+    "SpO2": "97%",
+    "T": "36.8"
+  },
+  "tokens": 5,
+  "cards": [
+    {
+      "type": "history",
+      "label": "History",
+      "finding": "Long-standing high blood pressure, often skips his tablets. The pain was at its worst the moment it started.",
+      "keyClue": "at its worst the moment it started"
+    },
+    {
+      "type": "exam",
+      "label": "Exam",
+      "finding": "New early diastolic murmur at the left sternal edge. Left radial pulse weaker than the right.",
+      "keyClue": "early diastolic murmur"
+    },
+    {
+      "type": "labs",
+      "label": "Labs",
+      "finding": "Troponin 14 ng/L (normal under 20). D-dimer 3,900 ng/mL FEU. Creatinine normal.",
+      "keyClue": "Troponin 14 ng/L"
+    },
+    {
+      "type": "imaging",
+      "label": "CT aortogram",
+      "finding": "Intimal flap from the aortic root through the arch into the descending aorta.",
+      "keyClue": "Intimal flap from the aortic root"
+    },
+    {
+      "type": "test",
+      "label": "ECG",
+      "finding": "Left ventricular hypertrophy. No ST elevation.",
+      "keyClue": "No ST elevation"
+    }
+  ],
+  "answers": {
+    "accepted": [
+      "type A aortic dissection",
+      "acute type A aortic dissection",
+      "Stanford type A aortic dissection",
+      "aortic dissection",
+      "acute aortic dissection",
+      "thoracic aortic dissection"
+    ],
+    "nearMiss": [
+      "acute aortic syndrome",
+      "dissecting aneurysm",
+      "dissecting aortic aneurysm"
+    ]
+  },
+  "diagnosis": "Type A aortic dissection",
+  "pearl": "Tearing pain that is worst at onset, a blood pressure or pulse difference between the arms and a new aortic regurgitation murmur point to dissection. Type A involves the ascending aorta and needs emergency surgery; never give clot-busting drugs for a presumed heart attack first.",
+  "author": "Call It case team",
+  "reviewers": [],
+  "sources": [
+    "Isselbacher EM et al. 2022 ACC/AHA Guideline for the Diagnosis and Management of Aortic Disease. Circulation 2022",
+    "2024 ESC Guidelines for the management of peripheral arterial and aortic diseases"
+  ]
+}
