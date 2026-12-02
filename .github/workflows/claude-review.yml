@@ -46,7 +46,12 @@ jobs:
       # The action hides Claude's output; when the run fails, print only the final
       # result message (for example an auth or model access error) so it can be fixed.
       - name: Show why the review failed
-        if: failure() && steps.review.outputs.execution_file != ''
-        env:
-          EXECUTION_FILE: ${{ steps.review.outputs.execution_file }}
-        run: jq -r '.[] | select(.type == "result") | .result // .errors // "no result text"' "$EXECUTION_FILE" || true
+        if: failure()
+        # The action's outputs are empty when it fails, so read its fixed log path.
+        run: |
+          f="$RUNNER_TEMP/claude-execution-output.json"
+          if [ -f "$f" ]; then
+            jq -r '.[] | select(.type == "result") | .result // .errors // "no result text"' "$f"
+          else
+            echo "No Claude execution log at $f"
+          fi
