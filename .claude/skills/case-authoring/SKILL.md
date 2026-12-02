@@ -12,6 +12,11 @@ Cases are JSON files in `shared/cases/<slug>.json`, validated by `caseSchema` in
 
 - `id` (the slug, matches the file name), `version` (bump on every clinical edit).
 - `specialty`, `difficulty` (`horse` for common, `zebra` for rare), `patient` (`age`, `sex`).
+- `patientLook` (optional): the bedside sprite, one of `older_woman`, `young_woman`,
+  `woman_bob`, `older_man`, `man_dark_hair` (see `docs/art.md`); it must match `patient.sex`.
+  Sent to the app as `patient`.
+- `symptoms` (optional, up to 3): bubble icons over the patient, from `symptomIcons` in the
+  schema. Show the presenting complaint only, never the answer or a finding from a card.
 - `chiefComplaint`: one line with age, sex, symptom and timing. `vitals`: label to value.
 - `tokens`: cards the player may flip (default 5).
 - `cards`: exactly five, one each of `history`, `exam`, `labs`, `imaging`, `test`. Each has a short

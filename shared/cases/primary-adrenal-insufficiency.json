@@ -8,6 +8,11 @@
     "age": 36,
     "sex": "female"
   },
+  "patientLook": "woman_bob",
+  "symptoms": [
+    "dizzy",
+    "stomach"
+  ],
   "chiefComplaint": "36-year-old woman with weeks of tiredness, now vomiting and dizzy on standing after a stomach bug",
   "vitals": {
     "HR": "116",

@@ -36,6 +36,11 @@ describe('caseSchema scheduling', () => {
     expect(() => makeCase({ id: 'a', status: 'scheduled' })).toThrow(/scheduledFor/);
   });
 
+  it('rejects a patient look or symptom the app does not ship', () => {
+    expect(() => caseSchema.parse({ ...makeCase({ id: 'a' }), patientLook: 'robot' })).toThrow();
+    expect(() => caseSchema.parse({ ...makeCase({ id: 'a' }), symptoms: ['elbow'] })).toThrow();
+  });
+
   it('rejects a date that is not on the calendar', () => {
     expect(() => makeCase({ id: 'a', scheduledFor: '2026-02-30' })).toThrow(/calendar date/);
   });

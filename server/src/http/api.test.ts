@@ -104,6 +104,8 @@ describe('GET /api/cases/today', () => {
     expect(res.body).toMatchObject({
       id: 'demo-chest-pain',
       tokens: 5,
+      patient: 'older_man',
+      symptoms: ['heart'],
       progress: { wrong: 0, nearMisses: 0, finished: false },
     });
     expect(body).not.toMatch(/accepted|nearMiss"|diagnosis|pearl|keyClue|STEMI/);

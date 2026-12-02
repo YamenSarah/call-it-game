@@ -8,6 +8,11 @@
     "age": 19,
     "sex": "male"
   },
+  "patientLook": "man_dark_hair",
+  "symptoms": [
+    "headache",
+    "fever"
+  ],
   "chiefComplaint": "19-year-old college student with headache, fever and vomiting since this afternoon",
   "vitals": {
     "HR": "120",
