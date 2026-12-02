@@ -24,12 +24,39 @@ that builds the server, and a slim Node runtime that serves both on `$PORT` (808
 | `PORT` | `8080` | Port to listen on; Railway sets it |
 | `CASES_DIR` | `shared/cases` | Folder of case JSON files |
 | `WEB_DIR` | `app/build/web` | Flutter web build to serve |
+| `SENTRY_DSN` | unset (off) | Sentry DSN for the server (`call-it-server` project) |
+| `SENTRY_DSN_APP` | unset (off) | Sentry DSN for the web app (`call-it-app`), a build arg |
+| `SENTRY_TRACES_SAMPLE_RATE` | `1` | Share of requests traced, 0 to 1. Staging 1, production 0.2 |
+| `SENTRY_ENVIRONMENT` | `RAILWAY_ENVIRONMENT_NAME`, else `development` | Server only |
+| `DATABASE_URL` | unset | Postgres; staging references the Railway `Postgres` service |
 
-Later: `DATABASE_URL` (Postgres), `JWT_SECRET`, `GOOGLE_CLIENT_ID`, `RESEND_API_KEY`,
-`SENTRY_DSN`. Set them in Railway, never in the repo.
+Later: `JWT_SECRET`, `GOOGLE_CLIENT_ID`, `RESEND_API_KEY`. Set them in Railway, never in the
+repo.
+
+## Sentry
+
+Two projects in the `yamen-sarah` org: `call-it-server` (Node, `@sentry/node`) and `call-it-app`
+(Flutter web, `sentry_flutter`). Both send errors, traces and logs, tagged with the Railway
+environment (`staging` or `production`) and the git commit as the release. Request bodies,
+cookies and user fields are not sent, so answers and player ids stay out of Sentry.
+
+- Server: `server/src/instrument.ts` runs first via `node --import` (see `npm start` and the
+  `Dockerfile` CMD) so Express and http are instrumented. `console.log/warn/error` become Sentry
+  logs. `Sentry.setupExpressErrorHandler` reports route errors.
+- App: `app/lib/observability/sentry_setup.dart` wraps `runApp`; `SentryHttpClient` traces API
+  calls. Settings are compiled in with `--dart-define`, so changing `SENTRY_DSN_APP` needs a
+  rebuild (any Railway redeploy does that).
+- Without a DSN (tests, local dev, CI) both are off.
 
 ## Setting up Railway the first time
 
-Create a project with one service from the GitHub repo, then two environments: `staging` tracking
-the `staging` branch and `production` tracking `main`. Generate a Railway domain for each. Add a
-Postgres database when persistence lands.
+Done on Dec 2, 2026. Railway project `call-it` (workspace "yamensarah's Projects"), one service
+`call-it` built from this repo's `Dockerfile`, us-west2, one replica:
+
+| Environment | Branch | Domain | Database |
+| --- | --- | --- | --- |
+| `staging` | `staging` | `call-it-staging.up.railway.app` | `Postgres` service, `DATABASE_URL` referenced |
+| `production` | `main` | `call-it-production-8af3ef77.up.railway.app` | none yet |
+
+Both have "Wait for CI" on, so a commit deploys only after the `CI` workflow passes. Railway's
+GitHub app must have access to this repo for pushes to deploy.
