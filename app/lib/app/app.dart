@@ -3,9 +3,9 @@ import 'dart:async';
 import 'package:app/app/brand.dart';
 import 'package:app/daily_case/bloc/case_bloc.dart';
 import 'package:app/daily_case/data/case_repository.dart';
-import 'package:app/daily_case/view/case_page.dart';
 import 'package:app/diagnosis/bloc/diagnosis_list_cubit.dart';
 import 'package:app/diagnosis/data/diagnosis_repository.dart';
+import 'package:app/office/view/office_page.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -43,7 +43,7 @@ class App extends StatelessWidget {
           title: kGameName,
           debugShowCheckedModeBanner: false,
           theme: buildTheme(),
-          home: const CasePage(),
+          home: const OfficePage(),
         ),
       ),
     );

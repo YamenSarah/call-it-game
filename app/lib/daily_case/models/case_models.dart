@@ -42,6 +42,8 @@ class CaseView extends Equatable {
     required this.vitals,
     required this.cards,
     this.tokens = 5,
+    this.patient,
+    this.symptoms = const [],
   });
 
   factory fromJson(Map<String, dynamic> json) => CaseView(
@@ -53,6 +55,11 @@ class CaseView extends Equatable {
         .map((card) => WorkupCard.fromJson(card as Map<String, dynamic>))
         .toList(),
     tokens: json['tokens'] as int? ?? 5,
+    patient: json['patient'] as String?,
+    symptoms: [
+      for (final name in json['symptoms'] as List<dynamic>? ?? const [])
+        ?SymptomIcon.tryParse(name as String),
+    ],
   );
 
   final String id;
@@ -64,6 +71,14 @@ class CaseView extends Equatable {
   final List<WorkupCard> cards;
   final int tokens;
 
+  /// Which bedside patient sprite to show (see `PatientLook`). Optional:
+  /// without it the look is picked from the case id.
+  final String? patient;
+
+  /// Icon bubbles over the patient. Symptoms are shown this way, never on
+  /// the patient's face or body (art/STYLE.md).
+  final List<SymptomIcon> symptoms;
+
   @override
   List<Object?> get props => [
     id,
@@ -72,7 +87,36 @@ class CaseView extends Equatable {
     vitals,
     cards,
     tokens,
+    patient,
+    symptoms,
   ];
+}
+
+/// Symptom bubbles the bedside can show. The name is the JSON value and the
+/// icon file in `assets/images/icons/`.
+enum SymptomIcon {
+  heart,
+  lungs,
+  stomach,
+  fever,
+  brain,
+  headache,
+  blood,
+  bone,
+  eye,
+  kidney,
+  dizzy,
+  rash,
+  throat,
+  pill;
+
+  /// Unknown names are dropped so a newer server never breaks an older app.
+  static SymptomIcon? tryParse(String value) {
+    for (final icon in values) {
+      if (icon.name == value) return icon;
+    }
+    return null;
+  }
 }
 
 enum CallVerdict {
