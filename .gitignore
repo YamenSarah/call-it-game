@@ -1,0 +1,18 @@
+# Node
+node_modules/
+server/dist/
+server/coverage/
+*.log
+
+# Env and secrets
+.env
+.env.*
+!.env.example
+
+# Editors and OS
+.DS_Store
+.idea/
+*.iml
+
+# Golden test failure diffs (the goldens themselves are committed)
+**/test/**/failures/

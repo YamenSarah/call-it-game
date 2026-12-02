@@ -1,0 +1,90 @@
+import 'package:app/daily_case/data/case_repository.dart';
+import 'package:app/daily_case/models/case_models.dart';
+import 'package:equatable/equatable.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+
+part 'case_event.dart';
+part 'case_state.dart';
+
+/// Owns one play of the daily case. Flutter widgets (card hand, findings,
+/// call box) and Flame components (the bedside patient) both read this bloc;
+/// only events change it. See docs/architecture/flutter-flame-bloc.md.
+class CaseBloc extends Bloc<CaseEvent, CaseState> {
+  new({required this._repository}) : super(const CaseState()) {
+    on<CaseRequested>(_onRequested);
+    on<CardPlayed>(_onCardPlayed);
+    on<DiagnosisCalled>(_onDiagnosisCalled);
+  }
+
+  static const int startingHearts = 3;
+
+  final CaseRepository _repository;
+
+  Future<void> _onRequested(
+    CaseRequested event,
+    Emitter<CaseState> emit,
+  ) async {
+    emit(state.copyWith(status: CaseStatus.loading));
+    try {
+      final caseView = await _repository.fetchToday();
+      emit(
+        CaseState(
+          status: CaseStatus.playing,
+          caseView: caseView,
+          tokens: caseView.tokens,
+        ),
+      );
+    } on Exception {
+      emit(state.copyWith(status: CaseStatus.failure));
+    }
+  }
+
+  void _onCardPlayed(CardPlayed event, Emitter<CaseState> emit) {
+    if (state.status != CaseStatus.playing) return;
+    if (state.tokens == 0 || state.flipped.contains(event.type)) return;
+    emit(
+      state.copyWith(
+        tokens: state.tokens - 1,
+        flipped: [...state.flipped, event.type],
+        mood: PatientMood.talking,
+      ),
+    );
+  }
+
+  Future<void> _onDiagnosisCalled(
+    DiagnosisCalled event,
+    Emitter<CaseState> emit,
+  ) async {
+    final caseView = state.caseView;
+    if (state.status != CaseStatus.playing || caseView == null) return;
+    emit(state.copyWith(status: CaseStatus.calling));
+    try {
+      final result = await _repository.call(
+        playId: caseView.playId,
+        answer: event.answer,
+        flipped: state.flipped,
+      );
+      emit(_applyResult(result));
+    } on Exception {
+      emit(state.copyWith(status: CaseStatus.playing));
+    }
+  }
+
+  CaseState _applyResult(CallResult result) {
+    final hearts = result.verdict == CallVerdict.wrong
+        ? state.hearts - 1
+        : state.hearts;
+    final over = result.debrief != null || hearts == 0;
+    return state.copyWith(
+      status: over ? CaseStatus.debrief : CaseStatus.playing,
+      hearts: hearts,
+      lastVerdict: result.verdict,
+      debrief: result.debrief,
+      mood: switch (result.verdict) {
+        CallVerdict.correct => PatientMood.relieved,
+        CallVerdict.nearMiss => PatientMood.worried,
+        CallVerdict.wrong => PatientMood.worried,
+      },
+    );
+  }
+}

@@ -1,0 +1,3 @@
+tags:
+  golden:
+    description: Layout goldens at the Wordle VS viewports. Update with --update-goldens.

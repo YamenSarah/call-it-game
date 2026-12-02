@@ -1,0 +1,40 @@
+# syntax=docker/dockerfile:1
+# One image: the Flutter web build plus the Node API/game server that serves it.
+
+# ---- Flutter web build ----
+FROM debian:bookworm-slim AS web
+ARG FLUTTER_VERSION=3.50.1
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends ca-certificates curl git unzip xz-utils \
+ && rm -rf /var/lib/apt/lists/*
+RUN curl -fsSL "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_${FLUTTER_VERSION}-stable.tar.xz" \
+  | tar -xJ -C /opt \
+ && git config --global --add safe.directory /opt/flutter
+ENV PATH="/opt/flutter/bin:${PATH}"
+WORKDIR /src/app
+COPY app/pubspec.yaml app/pubspec.lock ./
+RUN flutter pub get
+COPY app/ ./
+# Self-host CanvasKit (no gstatic CDN) and hash file names so deploys bust caches.
+RUN flutter build web --release --no-web-resources-cdn --web-content-hash
+
+# ---- Server build ----
+FROM node:24-bookworm-slim AS server
+WORKDIR /src/server
+COPY server/package.json server/package-lock.json ./
+RUN npm ci
+COPY server/ ./
+RUN npm run build && npm prune --omit=dev
+
+# ---- Runtime ----
+FROM node:24-bookworm-slim
+ENV NODE_ENV=production PORT=8080
+WORKDIR /srv
+COPY --from=server /src/server/package.json server/package.json
+COPY --from=server /src/server/node_modules server/node_modules
+COPY --from=server /src/server/dist server/dist
+COPY shared/ shared/
+COPY --from=web /src/app/build/web app/build/web
+USER node
+EXPOSE 8080
+CMD ["node", "server/dist/index.js"]

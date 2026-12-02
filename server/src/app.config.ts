@@ -1,0 +1,71 @@
+import type { ConfigOptions } from '@colyseus/tools';
+import express from 'express';
+import { existsSync } from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { FileCaseStore } from './cases/caseStore.js';
+import { apiRouter } from './http/api.js';
+import { PlayService } from './plays/playService.js';
+
+const here = path.dirname(fileURLToPath(import.meta.url));
+const repoRoot = path.resolve(here, '../..');
+
+/** Case JSON files. Override with CASES_DIR. */
+const casesDir = process.env.CASES_DIR ?? path.join(repoRoot, 'shared/cases');
+/** The Flutter web build, served as static files. Override with WEB_DIR. */
+const webDir = process.env.WEB_DIR ?? path.join(repoRoot, 'app/build/web');
+
+/** Files the browser must re-check on every load. */
+const revalidate = new Set([
+  'index.html',
+  'flutter_bootstrap.js',
+  'flutter_service_worker.js',
+  'manifest.json',
+  'precache_manifest.json',
+  'version.json',
+]);
+
+const plays = new PlayService(await FileCaseStore.load(casesDir));
+
+/**
+ * One process serves the JSON API, the Colyseus websocket (case races later)
+ * and the Flutter web build, like Wordle VS. Rooms are registered in
+ * initializeGameServer when the first real-time feature lands.
+ */
+// @colyseus/tools ships CommonJS types, so its default `config()` helper is not
+// callable under NodeNext. It only returns its argument, so a typed object is equivalent.
+const app: ConfigOptions = {
+  initializeGameServer: () => {
+    // No rooms yet. Live case races (v1.1) define the first one here.
+  },
+
+  initializeExpress: (app) => {
+    app.get('/health', (_req, res) => {
+      res.json({ ok: true });
+    });
+    app.use('/api', apiRouter(plays));
+
+    if (existsSync(webDir)) {
+      app.use(
+        express.static(webDir, {
+          index: 'index.html',
+          maxAge: '1h',
+          setHeaders: (res, filePath) => {
+            // Entry files must revalidate so a deploy is picked up; the rest
+            // are content-hashed by `flutter build web --web-content-hash`.
+            if (revalidate.has(path.basename(filePath))) {
+              res.setHeader('Cache-Control', 'no-cache');
+            }
+          },
+        }),
+      );
+      // Single-page app: unknown paths fall back to the Flutter shell.
+      app.get(/^\/(?!api\/).*/, (_req, res) => {
+        res.setHeader('Cache-Control', 'no-cache');
+        res.sendFile(path.join(webDir, 'index.html'));
+      });
+    }
+  },
+};
+
+export default app;

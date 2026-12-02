@@ -1,0 +1,74 @@
+# Call It
+
+A daily clinical case game: one patient a day, flip workup cards, make the call.
+"Call It" is a working name; see `docs/renaming.md` before changing it.
+
+Product docs live outside the repo. Start at the hub, which links everything else:
+
+- Hub (decisions, MVP plan, doc index): https://claude.ai/artifact/4WD8wkGdytzT5ohTAGwyPq
+- GDD (rules, scoring, look and feel): https://claude.ai/artifact/Prq7oceo1osYgnNwuw7kCf
+- Product plan: https://claude.ai/artifact/VPz9xACrqTyY39vgnKF7gs
+
+## Layout
+
+- `app/` Flutter 3.50 + Flame 1.38 client, web first. Feature folders under `lib/`:
+  `daily_case/` (bloc, models, data, view) and `bedside/` (the Flame scene).
+- `server/` TypeScript API and game server: Express 4 + Colyseus 0.16 on Node 24, zod, vitest.
+  The server is the only judge of answers and scores; answers never reach the client.
+- `shared/cases/` case JSON files, validated by `server/src/cases/caseSchema.ts`.
+- `docs/` architecture notes and how-tos. `docs/architecture/flutter-flame-bloc.md` explains how
+  bloc and Flame fit together; read it before touching either.
+
+In production one Node process on port 8080 serves the API, the Colyseus websocket and the
+Flutter web build (see `Dockerfile`).
+
+## Commands
+
+```bash
+scripts/check.sh                # everything CI runs (app + server); `app` or `server` for one
+# app/
+flutter analyze --fatal-infos   # lints (very_good_analysis)
+flutter test                    # unit, bloc, widget, Flame and golden tests
+flutter test --tags golden      # goldens only
+flutter test --update-goldens --tags golden   # after an intended layout change
+flutter build web --no-web-resources-cdn --web-content-hash   # -> app/build/web, served by the server
+# server/
+npm run dev                     # API on :8080 with reload (serves app/build/web if built)
+npm run lint && npm run typecheck && npm test
+```
+
+Run the app against a local server: build the web app as above, then `npm run dev` in `server/`, open
+http://localhost:8080. For `flutter run -d web-server` against the API on another port, pass
+`--dart-define=API_BASE_URL=http://localhost:8080/`.
+
+## Rules
+
+- Pull requests target `staging`; `main` is production. Merging to `staging` deploys staging on
+  Railway, merging `staging` to `main` deploys production.
+- Before opening a PR, run `scripts/check.sh` and the `code-review` skill on your diff; CI runs
+  the same checks plus an AI review. See the `steward` skill.
+- Game rules and scoring live in the server and in blocs, never in Flame components. Flame
+  components render bloc state and dispatch events. Load `flutter-flame-bloc` before writing
+  either.
+- Every layout change keeps the goldens passing at the five viewports in
+  `app/test/helpers/viewports.dart` (the same as WordLevs). Update goldens only for an intended
+  change and say so in the PR.
+- Use `package:material_ui/material_ui.dart`, not `package:flutter/material.dart`.
+- Keep this codebase independent of WordLevs: borrow patterns, never import or share code.
+- Cases carry clinical content. Only `approved`, `scheduled` or `live` cases are served, and only a
+  physician reviewer moves a case to `approved`. See the `case-authoring` skill.
+- Never commit secrets. Configuration comes from environment variables (see `docs/deploy.md`).
+
+## Skills
+
+In `.claude/skills/`. Ours: `flutter-flame-bloc`, `testing`, `run-locally`, `steward`, `deploy`,
+`case-authoring`. Official, installed with `npx skills` (see `skills-lock.json`, update with
+`npx skills update -p`): `flame-best-practices`, `flame-cli`, `flutter-*` and `dart-*`.
+`flame-best-practices` is written for Flame 2 (still a dev release); `flutter-flame-bloc` says
+where it differs from the Flame 1.38 we use.
+
+## Art
+
+Pixel art from PixelLab. Constants: office 32x16 isometric tiles, 88px walls, characters about
+16x30, office canvas 384x416; bedside scene 192x144 shown at 2x. Placeholders are coloured
+rectangles until the art direction is chosen. See `docs/art.md`.
