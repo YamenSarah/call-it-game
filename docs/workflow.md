@@ -8,7 +8,9 @@ their pull requests from colliding and keep quality even.
 - `main` is production. `staging` is the integration branch and deploys to the staging service.
 - Every change is a branch off `staging` named `<area>/<short-topic>` (for example
   `app/share-grid`, `server/postgres-plays`) and a pull request into `staging`.
-- Promote by opening a PR from `staging` to `main` once staging has been checked.
+- Promote by opening a PR from `staging` to `main` once staging has been checked. That is a
+  release (`release` skill): it bumps the version, gathers `changelog.d/` into `CHANGELOG.md`
+  and marks the released features live in the features catalog.
 
 ## Areas, so parallel work does not collide
 
@@ -28,16 +30,18 @@ widget file, a new route file, a new test file.
 
 ## Definition of done for a PR
 
-1. `scripts/check.sh` passes locally (lints, unit, bloc, widget, Flame and golden tests, server
+1. A `changelog.d/<branch>.md` entry describes the change (see `changelog.d/README.md`), and the
+   features catalog lists any feature it adds or changes (see `CLAUDE.md`).
+2. `scripts/check.sh` passes locally (lints, unit, bloc, widget, Flame and golden tests, server
    lint, typecheck, tests, build).
-2. New behaviour has tests at the lowest level that can show it: scoring and judging in server
+3. New behaviour has tests at the lowest level that can show it: scoring and judging in server
    unit tests, state changes in `blocTest`, UI in widget tests, scene reactions in
    `testWithGame`, layout in goldens.
-3. You ran the `code-review` skill on your diff and fixed what it found.
-4. The PR description says what changed, how it was tested, and whether goldens changed.
-5. Review comments are fixed or answered.
+4. You ran the `code-review` skill on your diff and fixed what it found.
+5. The PR description says what changed, how it was tested, and whether goldens changed.
+6. Review comments are fixed or answered.
 
-GitHub CI and the AI review are paused for now (Dec 2, 2026), so step 1 is the only automated
+GitHub CI and the AI review are paused for now (Dec 2, 2026), so step 2 is the only automated
 gate. They stay in `.github/workflows/` with a manual trigger only.
 
 ## AI code review
@@ -47,4 +51,6 @@ Paused with CI. Before opening a PR, the author agent runs the `code-review` ski
 workload identity federation) is kept for later but only runs manually. When re-enabled it
 works only once its file on the default branch (`staging`) matches the PR's copy.
 
-A person (Yamen) merges. Agents never merge their own PRs.
+Agents merge their own PRs into `staging` once the definition of done is met and the branch is
+up to date with `staging` (Yamen, Dec 2, 2026). They ask Yamen only when a PR needs a manual step
+from him. Releases from `staging` to `main` are still merged by Yamen.

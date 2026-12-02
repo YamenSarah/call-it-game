@@ -23,5 +23,6 @@ on the production domain.
 
 ## Promoting
 
-Open a PR from `staging` to `main` listing the PRs it carries. Only Yamen merges it. Changing
-production (variables, domains, databases) needs his go-ahead.
+Promoting `staging` to `main` is a release: follow the `release` skill (version, `CHANGELOG.md`
+from `changelog.d/`, features catalog). Only Yamen merges it. Changing production (variables,
+domains, databases) needs his go-ahead.

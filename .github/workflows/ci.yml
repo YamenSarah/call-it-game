@@ -54,6 +54,9 @@ jobs:
           cache: npm
           cache-dependency-path: server/package-lock.json
       - run: npm ci
+      - name: Changelog entry files (changelog.d/) and script tests
+        working-directory: .
+        run: node scripts/changelog.mjs --check && node --test scripts/*.test.mjs
       - run: npm run lint
       - run: npm run typecheck
       - run: npm test
