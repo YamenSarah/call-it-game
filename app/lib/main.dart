@@ -2,6 +2,8 @@ import 'package:app/app/app.dart';
 import 'package:app/daily_case/data/case_repository.dart';
 import 'package:app/diagnosis/data/diagnosis_repository.dart';
 import 'package:app/observability/sentry_setup.dart';
+import 'package:app/settings/data/settings_repository.dart';
+import 'package:app/stats/data/stats_repository.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
 /// The API base URL. On the web build it defaults to the page's own origin,
@@ -21,6 +23,8 @@ Future<void> main() async {
         baseUri: baseUri,
         client: client,
       ),
+      statsRepository: HttpStatsRepository(baseUri: baseUri, client: client),
+      settingsRepository: PrefsSettingsRepository(),
     );
   });
 }

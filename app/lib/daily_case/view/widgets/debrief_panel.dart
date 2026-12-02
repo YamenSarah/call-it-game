@@ -1,6 +1,12 @@
 import 'package:app/daily_case/bloc/case_bloc.dart';
 import 'package:app/daily_case/models/case_models.dart';
 import 'package:app/daily_case/share/share_grid.dart';
+import 'package:app/ui/text_styles.dart';
+import 'package:app/ui/tokens.dart';
+import 'package:app/ui/widgets/pixel_box.dart';
+import 'package:app/ui/widgets/pixel_button.dart';
+import 'package:app/ui/widgets/pixel_icon.dart';
+import 'package:app/ui/widgets/pixel_toast.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -29,34 +35,94 @@ class DebriefPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final debrief = state.debrief;
-    final textTheme = Theme.of(context).textTheme;
     if (debrief == null) {
-      return const Center(child: Text('Transferred. Better luck tomorrow.'));
+      return Center(
+        child: Text(
+          'Transferred. Better luck tomorrow.',
+          style: GameText.body.onNight,
+        ),
+      );
     }
+    final transferred = debrief.label == 'Transferred';
     return ListView(
       key: const Key('debrief'),
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(Space.m, Space.s, Space.m, Space.m),
       children: [
-        Text(
-          debrief.label,
-          key: const Key('result-label'),
-          style: textTheme.headlineSmall,
+        // What the patient came in with, which the workup chart showed
+        // until the debrief took its place.
+        if (state.caseView case final caseView?)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(Space.xs, 0, Space.xs, Space.s),
+            child: Text(
+              caseView.chiefComplaint,
+              key: const Key('debrief-complaint'),
+              style: GameText.body.onNight,
+            ),
+          ),
+        PixelPanel(
+          style: transferred ? PixelBoxStyle.paper : PixelBoxStyle.sage,
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      debrief.label,
+                      key: const Key('result-label'),
+                      style: GameText.title.onPaper,
+                    ),
+                    const SizedBox(height: Space.xs),
+                    Text(debrief.diagnosis, style: GameText.bodyLarge.onPaper),
+                    const SizedBox(height: 2),
+                    Text(
+                      heartsLine(state),
+                      key: const Key('hearts-lost'),
+                      style: GameText.bodySmall.onPaperSoft,
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: Space.m),
+              Column(
+                children: [
+                  PixelIcon(transferred ? 'clipboard' : 'star'),
+                  Text(
+                    '${debrief.score}',
+                    key: const Key('score'),
+                    style: GameText.numberLarge.onPaper,
+                  ),
+                  Text('SCORE', style: GameText.label.onPaperSoft),
+                ],
+              ),
+            ],
+          ),
         ),
-        const SizedBox(height: 4),
-        Text(debrief.diagnosis, style: textTheme.titleLarge),
-        const SizedBox(height: 4),
-        Text('Score ${debrief.score}', style: textTheme.titleMedium),
-        Text(
-          heartsLine(state),
-          key: const Key('hearts-lost'),
-          style: textTheme.bodyMedium,
-        ),
-        const SizedBox(height: 12),
+        const SizedBox(height: Space.s),
         _ShareCard(state: state, debrief: debrief, today: today),
-        const SizedBox(height: 16),
-        Text(debrief.pearl, style: textTheme.bodyLarge),
-        const SizedBox(height: 8),
-        Text('— ${debrief.author}', style: textTheme.bodySmall),
+        const SizedBox(height: Space.s),
+        PixelPanel(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  const PixelIcon('idea', scale: 1),
+                  const SizedBox(width: Space.s),
+                  Text('TEACHING PEARL', style: GameText.label.onPaperSoft),
+                ],
+              ),
+              const SizedBox(height: Space.s),
+              Text(debrief.pearl, style: GameText.bodyLarge.onPaper),
+              const SizedBox(height: Space.s),
+              Text(
+                '— ${debrief.author}',
+                style: GameText.bodySmall.onPaperSoft,
+              ),
+            ],
+          ),
+        ),
       ],
     );
   }
@@ -70,48 +136,40 @@ class _ShareCard extends StatelessWidget {
   final DateTime? today;
 
   Future<void> _copy(BuildContext context) async {
-    final messenger = ScaffoldMessenger.of(context);
     await Clipboard.setData(
       ClipboardData(
         text: ShareGrid.text(state, debrief, today ?? DateTime.now()),
       ),
     );
-    messenger
-      ..hideCurrentSnackBar()
-      ..showSnackBar(
-        const SnackBar(content: Text('Copied. Paste it in your group chat.')),
+    if (context.mounted) {
+      PixelToast.show(
+        context,
+        'Copied. Paste it in your group chat.',
+        icon: 'check',
       );
+    }
   }
 
   @override
-  Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: colors.surfaceContainerHigh,
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(12),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                ShareGrid.grid(state, debrief),
-                key: const Key('share-grid'),
-                style: Theme.of(context).textTheme.bodyLarge,
-              ),
-            ),
-            const SizedBox(width: 8),
-            FilledButton.icon(
-              key: const Key('share-button'),
-              onPressed: () => _copy(context),
-              icon: const Icon(Icons.copy),
-              label: const Text('Share'),
-            ),
-          ],
+  Widget build(BuildContext context) => PixelPanel(
+    style: PixelBoxStyle.night,
+    child: Row(
+      children: [
+        Expanded(
+          child: Text(
+            ShareGrid.grid(state, debrief),
+            key: const Key('share-grid'),
+            style: Theme.of(context).textTheme.bodyLarge,
+          ),
         ),
-      ),
-    );
-  }
+        const SizedBox(width: Space.s),
+        PixelButton(
+          key: const Key('share-button'),
+          label: 'Share',
+          icon: 'share',
+          onPressed: () => _copy(context),
+        ),
+      ],
+    ),
+  );
 }

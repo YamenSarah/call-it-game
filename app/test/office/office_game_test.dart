@@ -1,10 +1,18 @@
+import 'dart:math' as math;
+
+import 'package:app/office/bloc/office_cubit.dart';
+import 'package:app/office/components/bubble.dart';
+import 'package:app/office/components/office_character.dart';
 import 'package:app/office/components/office_floor.dart';
 import 'package:app/office/components/office_piece_sprite.dart';
+import 'package:app/office/models/facing.dart';
+import 'package:app/office/models/intro_scenario.dart';
 import 'package:app/office/models/office_grid.dart';
 import 'package:app/office/models/office_layout.dart';
-import 'package:app/office/models/office_prop.dart';
+import 'package:app/office/models/office_spot.dart';
+import 'package:app/office/models/scene_script.dart';
+import 'package:app/office/models/tile.dart';
 import 'package:app/office/office_game.dart';
-import 'package:flame/components.dart';
 import 'package:flame_test/flame_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -13,12 +21,44 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group(OfficeGame, () {
-    final opened = <OfficeProp>[];
-    setUp(opened.clear);
+    late OfficeCubit office;
+
+    /// A game on a fresh cubit. `testWithGame` builds the game before the
+    /// test body runs, so the cubit is made here.
+    OfficeGame create({IntroScenario scenario = IntroScenario.pager}) {
+      office = OfficeCubit(scenario: scenario);
+      addTearDown(office.close);
+      return OfficeGame(officeCubit: office, random: math.Random(7));
+    }
+
+    /// Runs the game for [seconds] in small steps, as frames would. Like
+    /// real frames it lets async work (a bubble loading) finish in between.
+    Future<void> run(OfficeGame game, double seconds) async {
+      final frames = (seconds / 0.05).round();
+      for (var i = 0; i < frames; i++) {
+        game.update(0.05);
+        if (i % 4 == 0) await Future<void>.delayed(Duration.zero);
+      }
+    }
+
+    /// Lets the scene hear the cubit's new state (bloc streams are async).
+    Future<void> heard(OfficeGame game) async {
+      await Future<void>.delayed(Duration.zero);
+      game.update(0);
+      await game.ready();
+    }
+
+    /// Opens the office with no scene to play: the intern on the rug.
+    Future<void> openIdle(OfficeGame game) async {
+      office.entered(reducedMotion: true);
+      await game.ready();
+      game.update(0);
+      await game.ready();
+    }
 
     testWithGame<OfficeGame>(
       'builds the room from a tile floor and separate pieces',
-      () => OfficeGame(onPropOpened: opened.add),
+      create,
       (game) async {
         await game.ready();
         final floor = game.world.children.whereType<OfficeFloor>().single;
@@ -26,76 +66,231 @@ void main() {
 
         expect(floor.tileCount, OfficeGrid.cols * OfficeGrid.rows);
         expect(pieces, hasLength(OfficeLayout.pieces.length));
-        expect(
-          pieces.map((p) => p.piece.prop).whereType<OfficeProp>(),
-          unorderedEquals(OfficeProp.values),
-        );
+        // Nobody is in until the player walks in.
+        expect(game.cast, isEmpty);
       },
     );
 
     testWithGame<OfficeGame>(
-      'sorts the intern by depth as they walk past the desk',
-      () => OfficeGame(onPropOpened: opened.add),
+      'walks one tile at a time along the grid, never across it',
+      create,
       (game) async {
-        await game.ready();
+        await openIdle(game);
+        final intern = game.intern!;
+        expect(intern.tile, OfficeSpot.rug.tile);
+
+        var arrived = false;
+        intern.walkTo(
+          OfficeSpot.desk.tile,
+          facing: OfficeSpot.desk.facing,
+          onArrive: () => arrived = true,
+        );
+        final visited = <Tile>[intern.tile];
+        for (var i = 0; i < 200 && !arrived; i++) {
+          game.update(0.05);
+          if (intern.tile != visited.last) visited.add(intern.tile);
+          if (intern.isWalking) expect(intern.pose, Pose.walk);
+        }
+
+        expect(arrived, isTrue);
+        expect(visited.last, OfficeSpot.desk.tile);
+        for (var i = 1; i < visited.length; i++) {
+          final dCol = visited[i].col - visited[i - 1].col;
+          final dRow = visited[i].row - visited[i - 1].row;
+          expect(
+            Facing.ofStep(dCol, dRow),
+            isNotNull,
+            reason: '${visited[i - 1]} to ${visited[i]}',
+          );
+        }
+        final center = OfficeGrid.tileCenter(
+          OfficeSpot.desk.tile.col,
+          OfficeSpot.desk.tile.row,
+        );
+        expect(intern.position.x, center.dx);
+        expect(intern.position.y, center.dy);
+        expect(intern.facing, OfficeSpot.desk.facing);
+        expect(intern.pose, Pose.idle);
+      },
+    );
+
+    testWithGame<OfficeGame>('faces the way each step goes', create, (
+      game,
+    ) async {
+      await openIdle(game);
+      final intern = game.intern!..walkTo(const Tile(6, 4));
+      game.update(0.05);
+      expect(intern.facing, Facing.southEast);
+
+      await run(game, 3);
+      intern.walkTo(const Tile(6, 2));
+      game.update(0.05);
+      expect(intern.facing, Facing.northEast);
+    });
+
+    testWithGame<OfficeGame>(
+      'a walk to a blocked tile ends at once instead of hanging',
+      create,
+      (game) async {
+        await openIdle(game);
+        var arrived = false;
+        final blocked = OfficeLayout.pieces
+            .firstWhere((p) => p.name == 'desk')
+            .footprint
+            .first;
+        game.intern!.walkTo(blocked, onArrive: () => arrived = true);
+
+        expect(arrived, isTrue);
+        expect(game.intern!.tile, OfficeSpot.rug.tile);
+      },
+    );
+
+    testWithGame<OfficeGame>(
+      'sorts the intern by depth as they walk around the desk',
+      create,
+      (game) async {
+        await openIdle(game);
+        final intern = game.intern!;
         final desk = game.world.children
             .whereType<OfficePieceSprite>()
             .singleWhere((p) => p.piece.name == 'desk');
 
-        // At home, in front of the desk.
-        expect(game.intern.priority, greaterThan(desk.priority));
+        // On the rug, in front of the desk.
+        expect(intern.priority, greaterThan(desk.priority));
 
-        // Behind the desk, between it and the wall.
-        final behind = OfficeGrid.tileCenter(1, 1);
-        game.intern.walkTo(Vector2(behind.dx, behind.dy), () {});
-        for (var i = 0; i < 30; i++) {
-          game.update(0.1);
-        }
-        expect(game.intern.priority, lessThan(desk.priority));
-        expect(
-          game.world.children.toList().indexOf(game.intern),
-          lessThan(game.world.children.toList().indexOf(desk)),
-        );
+        // At the window, behind it.
+        intern.walkTo(OfficeSpot.window.tile);
+        await run(game, 6);
+        expect(intern.tile, OfficeSpot.window.tile);
+        expect(intern.priority, lessThan(desk.priority));
       },
     );
 
     testWithGame<OfficeGame>(
-      'walks the intern to a tapped prop, then opens it',
-      () => OfficeGame(onPropOpened: opened.add),
+      'plays the opening scene, tells the cubit, then idles at random',
+      create,
       (game) async {
         await game.ready();
-        game
-          ..propTapped(OfficeProp.door)
-          ..update(0.1);
-        expect(game.intern.isWalking, isTrue);
-        expect(opened, isEmpty);
+        office.entered(reducedMotion: false);
+        await heard(game);
 
-        for (var i = 0; i < 30; i++) {
-          game.update(0.1);
+        expect(game.director.isIntroPlaying, isTrue);
+        expect(game.intern!.tile, OfficeSpot.door.tile);
+        expect(game.intern!.isWalking, isTrue);
+
+        // The pager scene: walk to the desk, pages pile up.
+        await run(game, 8);
+        await game.ready();
+        expect(game.intern!.tile, OfficeSpot.desk.tile);
+        expect(game.world.children.whereType<Bubble>(), isNotEmpty);
+        expect(office.state.phase, OfficePhase.intro);
+
+        await run(game, 20);
+        expect(game.director.isIntroPlaying, isFalse);
+        expect(office.state.phase, OfficePhase.idle);
+
+        // Then one activity after another, never the same twice running.
+        final seen = [game.director.currentActivity];
+        for (var i = 0; i < 240; i++) {
+          await run(game, 0.5);
+          final now = game.director.currentActivity;
+          if (now != seen.last) seen.add(now);
         }
-        final stand = OfficeGrid.tileCenter(
-          OfficeProp.door.standCol,
-          OfficeProp.door.standRow,
-        );
-        expect(game.intern.position.x, stand.dx);
-        expect(game.intern.position.y, stand.dy);
-        expect(opened, [OfficeProp.door]);
+        expect(seen.whereType<Object>().length, greaterThan(4));
+        expect(seen.toSet().length, greaterThan(3));
+        expect(game.cast.keys, [Actor.intern]);
+      },
+    );
+
+    for (final scenario in IntroScenario.values) {
+      testWithGame<OfficeGame>(
+        'the ${scenario.name} scene plays to its end',
+        () => create(scenario: scenario),
+        (game) async {
+          await game.ready();
+          office.entered(reducedMotion: false);
+          await heard(game);
+          for (var i = 0; i < 60; i++) {
+            await run(game, 1);
+            if (office.state.phase == OfficePhase.idle) break;
+          }
+          await game.ready();
+
+          expect(office.state.phase, OfficePhase.idle);
+          expect(game.intern, isNotNull);
+        },
+      );
+    }
+
+    testWithGame<OfficeGame>(
+      'a visitor comes in by the door and leaves by it',
+      () => create(scenario: IntroScenario.preRounds),
+      (game) async {
+        await game.ready();
+        office.entered(reducedMotion: false);
+        await heard(game);
+        await run(game, 3);
+        await game.ready();
+        expect(game.cast.keys, containsAll([Actor.intern, Actor.resident]));
+        final resident = game.cast[Actor.resident]!;
+
+        await run(game, 4);
+        expect(resident.tile, OfficeSpot.visitor.tile);
+
+        await run(game, 30);
+        await game.ready();
+        expect(game.cast.keys, [Actor.intern]);
+        expect(game.world.children.whereType<OfficeCharacter>(), hasLength(1));
       },
     );
 
     testWithGame<OfficeGame>(
-      'a second tap replaces the first walk',
-      () => OfficeGame(onPropOpened: opened.add),
+      'skipping a scene clears the stage and settles the intern',
+      () => create(scenario: IntroScenario.preRounds),
       (game) async {
         await game.ready();
-        game
-          ..propTapped(OfficeProp.door)
-          ..propTapped(OfficeProp.caseFile);
-        for (var i = 0; i < 30; i++) {
-          game.update(0.1);
-        }
+        office.entered(reducedMotion: false);
+        await heard(game);
+        await run(game, 6);
+        await game.ready();
+        expect(game.cast, hasLength(2));
 
-        expect(opened, [OfficeProp.caseFile]);
+        office.introFinished();
+        await heard(game);
+
+        expect(game.cast.keys, [Actor.intern]);
+        expect(game.intern!.tile, OfficeSpot.rug.tile);
+        expect(game.world.children.whereType<Bubble>(), isEmpty);
+        expect(game.director.isIntroPlaying, isFalse);
+      },
+    );
+
+    testWithGame<OfficeGame>(
+      'reduced motion keeps the intern still on the rug',
+      create,
+      (game) async {
+        await openIdle(game);
+        await run(game, 20);
+
+        expect(game.intern!.tile, OfficeSpot.rug.tile);
+        expect(game.intern!.isWalking, isFalse);
+        expect(game.director.currentActivity, isNull);
+        expect(game.world.children.whereType<Bubble>(), isEmpty);
+      },
+    );
+
+    testWithGame<OfficeGame>(
+      'replaying from settings starts the next scene',
+      create,
+      (game) async {
+        await openIdle(game);
+        office
+          ..setReducedMotion(reducedMotion: false)
+          ..playNextScene();
+        await heard(game);
+
+        expect(office.state.scenario, IntroScenario.preRounds);
+        expect(game.director.isIntroPlaying, isTrue);
       },
     );
   });
@@ -117,13 +312,6 @@ void main() {
         }
         final topLeft = piece.topLeft(const Size(40, 60));
         expect(topLeft.dx, topLeft.dx.roundToDouble(), reason: piece.name);
-      }
-    });
-
-    test('every prop has a stand tile on the floor', () {
-      for (final prop in OfficeProp.values) {
-        expect(prop.standCol, inInclusiveRange(0, OfficeGrid.cols - 1));
-        expect(prop.standRow, inInclusiveRange(0, OfficeGrid.rows - 1));
       }
     });
   });

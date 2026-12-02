@@ -22,7 +22,11 @@ void main() {
           ..add(const CaseRequested());
         addTearDown(bloc.close);
 
-        await tester.pumpWithBloc(const CasePage(showScene: false), bloc: bloc);
+        await tester.pumpWithBloc(
+          const CasePage(showScene: false),
+          bloc: bloc,
+          images: true,
+        );
         await tester.pumpAndSettle();
         bloc
           ..add(const CardPlayed(CardType.history))
@@ -41,7 +45,11 @@ void main() {
           ..add(const CaseRequested());
         addTearDown(bloc.close);
 
-        await tester.pumpWithBloc(const CasePage(showScene: false), bloc: bloc);
+        await tester.pumpWithBloc(
+          const CasePage(showScene: false),
+          bloc: bloc,
+          images: true,
+        );
         await tester.pumpAndSettle();
         bloc
           ..add(const CardPlayed(CardType.history))
@@ -60,7 +68,11 @@ void main() {
           ..add(const CaseRequested());
         addTearDown(bloc.close);
 
-        await tester.pumpWithBloc(const CasePage(showScene: false), bloc: bloc);
+        await tester.pumpWithBloc(
+          const CasePage(showScene: false),
+          bloc: bloc,
+          images: true,
+        );
         await tester.pumpAndSettle();
         bloc
           ..add(const CardPlayed(CardType.labs))

@@ -1,11 +1,28 @@
 import 'package:app/daily_case/bloc/case_bloc.dart';
 import 'package:app/daily_case/view/case_page.dart';
+import 'package:app/ui/widgets/meters.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../helpers/fakes.dart';
 import '../helpers/pump_app.dart';
+
+/// The token and heart meters in the case header.
+void expectMeters(
+  WidgetTester tester, {
+  required int tokens,
+  required int hearts,
+}) {
+  expect(
+    tester.widget<TokenMeter>(find.byKey(const Key('tokens'))).tokens,
+    tokens,
+  );
+  expect(
+    tester.widget<HeartMeter>(find.byKey(const Key('hearts'))).hearts,
+    hearts,
+  );
+}
 
 void main() {
   group(CasePage, () {
@@ -26,12 +43,27 @@ void main() {
     ) async {
       await pumpCase(tester);
 
-      expect(find.text('Tokens 5 · Hearts 3'), findsOneWidget);
+      expectMeters(tester, tokens: 5, hearts: 3);
       await tester.tap(find.byKey(const Key('card-labs')));
       await tester.pumpAndSettle();
 
       expect(find.text('Troponin 1,240 ng/L.'), findsOneWidget);
-      expect(find.text('Tokens 4 · Hearts 3'), findsOneWidget);
+      expectMeters(tester, tokens: 4, hearts: 3);
+    });
+
+    testWidgets('cards can be played from the keyboard', (tester) async {
+      await pumpCase(tester);
+
+      // Tab walks the cards in order; Enter or Space plays the focused one.
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(find.text(kTestCase.cards.first.finding), findsOneWidget);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.sendKeyEvent(LogicalKeyboardKey.space);
+      await tester.pumpAndSettle();
+      expectMeters(tester, tokens: 3, hearts: 3);
     });
 
     testWidgets('a correct call shows the debrief', (tester) async {
@@ -45,7 +77,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byKey(const Key('debrief')), findsOneWidget);
-      expect(find.text('Score 85'), findsOneWidget);
+      expect(tester.widget<Text>(find.byKey(const Key('score'))).data, '85');
     });
     Future<void> call(WidgetTester tester, String answer) async {
       await tester.enterText(find.byKey(const Key('call-input')), answer);
@@ -62,7 +94,7 @@ void main() {
 
       expect(find.byKey(const Key('call-feedback-nearMiss')), findsOneWidget);
       expect(find.text('“ACS” is close. Be more specific.'), findsOneWidget);
-      expect(find.text('Tokens 5 · Hearts 3'), findsOneWidget);
+      expectMeters(tester, tokens: 5, hearts: 3);
     });
 
     testWidgets('a wrong call says a heart was lost', (tester) async {
@@ -93,6 +125,26 @@ void main() {
       expect(find.text('Transferred'), findsOneWidget);
       expect(find.text('Lost 3 hearts'), findsOneWidget);
       expect(find.text('⬛⬛⬛⬛⬛\n🤍🤍🤍 0 · Transferred'), findsOneWidget);
+    });
+
+    testWidgets('the debrief still says what the patient came in with', (
+      tester,
+    ) async {
+      await pumpCase(tester);
+      await tester.enterText(
+        find.byKey(const Key('call-input')),
+        'inferior STEMI',
+      );
+      await tester.tap(find.byKey(const Key('call-button')));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('debrief')),
+          matching: find.text(kTestCase.chiefComplaint),
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('the debrief shows label, hearts lost and the share grid', (

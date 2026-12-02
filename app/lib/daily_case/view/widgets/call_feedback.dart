@@ -1,5 +1,9 @@
 import 'package:app/daily_case/bloc/case_bloc.dart';
 import 'package:app/daily_case/models/case_models.dart';
+import 'package:app/ui/text_styles.dart';
+import 'package:app/ui/tokens.dart';
+import 'package:app/ui/widgets/pixel_box.dart';
+import 'package:app/ui/widgets/pixel_icon.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// One line under the findings that says how the last call went: a near
@@ -26,33 +30,31 @@ class CallFeedback extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = message(state);
     if (text == null) return const SizedBox.shrink();
-    final colors = Theme.of(context).colorScheme;
     final nearMiss = state.lastCall!.verdict == CallVerdict.nearMiss;
-    final background = nearMiss
-        ? colors.tertiaryContainer
-        : colors.errorContainer;
-    final foreground = nearMiss
-        ? colors.onTertiaryContainer
-        : colors.onErrorContainer;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 0),
+      padding: const EdgeInsets.fromLTRB(Space.m, Space.xs, Space.m, 0),
       child: Semantics(
         liveRegion: true,
-        child: DecoratedBox(
+        child: PixelPanel(
           key: Key('call-feedback-${state.lastCall!.verdict.name}'),
-          decoration: BoxDecoration(
-            color: background,
-            borderRadius: BorderRadius.circular(8),
+          style: nearMiss ? PixelBoxStyle.warning : PixelBoxStyle.danger,
+          padding: const EdgeInsets.symmetric(
+            horizontal: Space.s,
+            vertical: Space.xs,
           ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            child: Text(
-              text,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: Theme.of(context).textTheme.bodyMedium
-                  ?.copyWith(color: foreground),
-            ),
+          child: Row(
+            children: [
+              PixelIcon(nearMiss ? 'search' : 'cross', scale: 1),
+              const SizedBox(width: Space.s),
+              Expanded(
+                child: Text(
+                  text,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: GameText.bodySmall.onPaper,
+                ),
+              ),
+            ],
           ),
         ),
       ),

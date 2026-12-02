@@ -5,20 +5,41 @@ import 'package:app/daily_case/bloc/case_bloc.dart';
 import 'package:app/daily_case/data/case_repository.dart';
 import 'package:app/diagnosis/bloc/diagnosis_list_cubit.dart';
 import 'package:app/diagnosis/data/diagnosis_repository.dart';
-import 'package:app/office/view/office_page.dart';
+import 'package:app/menu/view/splash_page.dart';
+import 'package:app/office/bloc/office_cubit.dart';
+import 'package:app/office/models/intro_scenario.dart';
+import 'package:app/settings/bloc/settings_cubit.dart';
+import 'package:app/settings/data/settings_repository.dart';
+import 'package:app/stats/bloc/stats_cubit.dart';
+import 'package:app/stats/data/stats_repository.dart';
+import 'package:app/ui/theme.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
+export 'package:app/ui/theme.dart' show buildTheme;
+
 /// Root widget. Repositories are injected so tests can pass fakes.
+///
+/// The app opens on the splash screen, then the title menu, then the
+/// office. The blocs live here, above the navigator, so every screen sees
+/// the same case, office, stats and settings.
 class App extends StatelessWidget {
   const new({
     required this.caseRepository,
     required this.diagnosisRepository,
+    required this.statsRepository,
+    required this.settingsRepository,
+    this.showScene = true,
     super.key,
   });
 
   final CaseRepository caseRepository;
   final DiagnosisRepository diagnosisRepository;
+  final StatsRepository statsRepository;
+  final SettingsRepository settingsRepository;
+
+  /// Widget tests turn the Flame scenes off.
+  final bool showScene;
 
   @override
   Widget build(BuildContext context) {
@@ -26,37 +47,43 @@ class App extends StatelessWidget {
       value: caseRepository,
       child: MultiBlocProvider(
         providers: [
+          // Not lazy: the case, the vocabulary and the settings load while
+          // the splash and title screens are up, before anything reads them.
           BlocProvider(
+            lazy: false,
             create: (_) =>
                 CaseBloc(repository: caseRepository)
                   ..add(const CaseRequested()),
           ),
           BlocProvider(
+            lazy: false,
             create: (_) {
               final cubit = DiagnosisListCubit(repository: diagnosisRepository);
               unawaited(cubit.load());
               return cubit;
             },
           ),
+          BlocProvider(
+            lazy: false,
+            create: (_) {
+              final cubit = SettingsCubit(repository: settingsRepository);
+              unawaited(cubit.load());
+              return cubit;
+            },
+          ),
+          BlocProvider(create: (_) => StatsCubit(repository: statsRepository)),
+          BlocProvider(
+            create: (_) =>
+                OfficeCubit(scenario: IntroScenario.forDay(DateTime.now())),
+          ),
         ],
         child: MaterialApp(
           title: kGameName,
           debugShowCheckedModeBanner: false,
           theme: buildTheme(),
-          home: const OfficePage(),
+          home: SplashPage(showScene: showScene),
         ),
       ),
     );
   }
 }
-
-/// Night-shift palette from the GDD. Amber means "you can act on this".
-ThemeData buildTheme() => ThemeData(
-  colorScheme: ColorScheme.fromSeed(
-    seedColor: const Color(0xFF1A2630),
-    brightness: Brightness.dark,
-    primary: const Color(0xFFF0B44C),
-    onPrimary: const Color(0xFF1A2630),
-    error: const Color(0xFFFF6B5E),
-  ),
-);

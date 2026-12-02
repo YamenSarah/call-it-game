@@ -1,0 +1,88 @@
+{
+ "cell": [
+  92,
+  92
+ ],
+ "feet": [
+  46,
+  72
+ ],
+ "animations": {
+  "drink": {
+   "frames": 6,
+   "fps": 6,
+   "rows": {
+    "south-east": 0,
+    "south-west": 1,
+    "north-west": 2,
+    "north-east": 3
+   }
+  },
+  "facepalm": {
+   "frames": 6,
+   "fps": 6,
+   "rows": {
+    "south-west": 4,
+    "north-east": 5
+   }
+  },
+  "idle": {
+   "frames": 4,
+   "fps": 4,
+   "rows": {
+    "south-east": 6,
+    "south-west": 7,
+    "north-west": 8,
+    "north-east": 9
+   }
+  },
+  "pager": {
+   "frames": 6,
+   "fps": 5,
+   "rows": {
+    "south-east": 10
+   }
+  },
+  "read": {
+   "frames": 6,
+   "fps": 4,
+   "rows": {
+    "south-west": 11
+   }
+  },
+  "talk": {
+   "frames": 6,
+   "fps": 7,
+   "rows": {
+    "south-east": 12,
+    "south-west": 13,
+    "north-west": 14,
+    "north-east": 15
+   }
+  },
+  "type": {
+   "frames": 6,
+   "fps": 9,
+   "rows": {
+    "north-west": 16
+   }
+  },
+  "walk": {
+   "frames": 6,
+   "fps": 8,
+   "rows": {
+    "south-east": 17,
+    "south-west": 18,
+    "north-west": 19,
+    "north-east": 20
+   }
+  },
+  "yawn": {
+   "frames": 8,
+   "fps": 6,
+   "rows": {
+    "south-west": 21
+   }
+  }
+ }
+}

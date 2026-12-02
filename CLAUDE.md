@@ -13,8 +13,9 @@ Product docs live outside the repo. Start at the hub, which links everything els
 ## Layout
 
 - `app/` Flutter 3.50 + Flame 1.38 client, web first. Feature folders under `lib/`:
-  `daily_case/` (bloc, models, data, view), `office/` (the home screen Flame scene) and
-  `bedside/` (the case's Flame scene).
+  `daily_case/` (bloc, models, data, view), `office/` (the home screen and its Flame scene),
+  `bedside/` (the case's Flame scene), `menu/` (splash, title, help), `settings/`, `stats/`,
+  and `ui/` (the UI kit every screen is built from; `docs/ui-kit.md`).
 - `server/` TypeScript API and game server: Express 4 + Colyseus 0.16 on Node 24, zod, vitest.
   The server is the only judge of answers and scores; answers never reach the client.
 - `shared/cases/` case JSON files, validated by `server/src/cases/caseSchema.ts`.
@@ -72,6 +73,12 @@ calls there fail with "Unknown play". Serve the build from the server to play a 
   `app/test/helpers/viewports.dart` (the same as WordLevs). Update goldens only for an intended
   change and say so in the PR.
 - Use `package:material_ui/material_ui.dart`, not `package:flutter/material.dart`.
+- Build screens from the UI kit in `app/lib/ui/` (`PixelPanel`, `PixelButton`, `PixelSheet`,
+  `GameText`, `Palette`, `Space`), not raw Material widgets, colours or font sizes. Numbers use
+  `GameText.number`, clinical text uses the body face. A new component goes in the kit and its
+  gallery (`docs/ui-kit.md`).
+- The office is a stage, not a control surface: the player acts through the Flutter UI, and
+  the scene only plays scripts (`docs/art.md`).
 - Keep this codebase independent of WordLevs: borrow patterns, never import or share code.
 - Cases carry clinical content. Only `approved`, `scheduled` or `live` cases are served, and only a
   physician reviewer moves a case to `approved`. See the `case-authoring` skill.
@@ -88,7 +95,7 @@ where it differs from the Flame 1.38 we use.
 ## Art
 
 Pixel art from PixelLab. Constants: office 32x16 isometric tiles on an 8x8 floor, 88px walls,
-office canvas 272x240 with the intern about 27x68 (changed Dec 2, 2026 so the intern reads
-bigger); bedside scene 192x144 shown at 2x. Style locked Dec 2, 2026
+office canvas 272x240 with characters about 27x64 on 72 px sheets, walking tile by tile
+(changed Dec 2, 2026 so the intern reads bigger); bedside scene 192x144 shown at 2x. Style locked Dec 2, 2026
 (office cozy warm, bedside clean clinical warmed, calm patients); rules and asset provenance in
 `docs/art.md`.
