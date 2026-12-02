@@ -10,8 +10,8 @@ import '../helpers/fakes.dart';
 import '../helpers/pump_app.dart';
 import '../helpers/viewports.dart';
 
-/// Layout goldens for the case screen at every viewport. Text renders as
-/// blocks (the test font), so these catch layout, not typography.
+/// Goldens for the case screen at every viewport, with real fonts (see
+/// test/flutter_test_config.dart) so a reviewer can read them.
 /// Update with: flutter test --tags golden --update-goldens
 void main() {
   group('CasePage goldens', () {
