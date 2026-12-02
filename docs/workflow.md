@@ -46,5 +46,6 @@ Two layers:
   on the PR. It authenticates with Anthropic workload identity federation (the job's GitHub OIDC
   token is exchanged for a short-lived Claude API token), so no API key secret is needed. The
   federation rule, organization, service account and workspace ids are in the workflow file.
+  If the review fails, its "Show why the review failed" step prints Claude's error message.
 
 A person (Yamen) merges. Agents never merge their own PRs.
