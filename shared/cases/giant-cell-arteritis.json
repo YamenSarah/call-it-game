@@ -8,6 +8,11 @@
     "age": 74,
     "sex": "female"
   },
+  "patientLook": "older_woman",
+  "symptoms": [
+    "headache",
+    "eye"
+  ],
   "chiefComplaint": "74-year-old woman with a new headache and jaw pain when chewing for two weeks",
   "vitals": {
     "HR": "84",

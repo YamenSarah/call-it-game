@@ -8,6 +8,10 @@
     "age": 45,
     "sex": "female"
   },
+  "patientLook": "woman_bob",
+  "symptoms": [
+    "headache"
+  ],
   "chiefComplaint": "45-year-old woman with a sudden severe headache that peaked within a minute while lifting a box",
   "vitals": {
     "HR": "88",

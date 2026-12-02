@@ -8,6 +8,10 @@
     "age": 58,
     "sex": "male"
   },
+  "patientLook": "older_man",
+  "symptoms": [
+    "heart"
+  ],
   "chiefComplaint": "58-year-old man with sudden tearing chest pain that moved through to his back",
   "vitals": {
     "HR": "96",

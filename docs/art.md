@@ -50,8 +50,9 @@ checks they stay on the canvas and don't overlap.
 `woman_bob`). Without it the app picks one that fits the age and sex in the chief complaint
 ("62-year-old man ..."), else a stable pick from the case id. `CaseView.symptoms` is an optional
 list of bubble icons (`heart`, `lungs`, `stomach`, `fever`, `brain`, `headache`, `blood`, `bone`,
-`eye`, `kidney`, `dizzy`, `rash`, `throat`, `pill`); unknown names are ignored. The server and
-case schema don't send either field yet.
+`eye`, `kidney`, `dizzy`, `rash`, `throat`, `pill`); unknown names are ignored. Cases and the
+case schema set them as `patientLook` and `symptoms` (`server/src/cases/caseSchema.ts`, which
+must list the same names as `PatientLook` and `SymptomIcon`).
 
 Approved constants (Dec 1, 2026):
 

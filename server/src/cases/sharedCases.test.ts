@@ -32,4 +32,15 @@ describe('shared/cases', () => {
       expect(accepted, file).toContain(normalizeAnswer(caseData.diagnosis));
     }
   });
+
+  it('the patient sprite matches the patient sex', async () => {
+    const looksBySex = {
+      female: ['older_woman', 'young_woman', 'woman_bob'],
+      male: ['older_man', 'man_dark_hair'],
+    };
+    for (const { file, caseData } of await readCaseFiles(casesDir)) {
+      if (!caseData.patientLook) continue;
+      expect(looksBySex[caseData.patient.sex], file).toContain(caseData.patientLook);
+    }
+  });
 });

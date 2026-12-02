@@ -8,6 +8,11 @@
     "age": 22,
     "sex": "male"
   },
+  "patientLook": "man_dark_hair",
+  "symptoms": [
+    "stomach",
+    "fever"
+  ],
   "chiefComplaint": "22-year-old man with belly pain that started around the navel yesterday and moved to the lower right side",
   "vitals": {
     "HR": "98",

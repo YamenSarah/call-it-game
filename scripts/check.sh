@@ -1,10 +1,16 @@
 #!/usr/bin/env bash
 # Runs every local check CI runs: Flutter analyze, format, tests (unit, widget,
 # Flame, golden) and the server's lint, typecheck, tests and build.
+# Also checks the changelog entry files (changelog.d/) and the changelog script's tests.
 # Usage: scripts/check.sh [app|server]   (default: both)
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
 target="${1:-all}"
+
+echo "== changelog: entry files and script tests"
+cd "$root"
+node scripts/changelog.mjs --check
+node --test --test-reporter=dot scripts/*.test.mjs
 
 if [[ "$target" == all || "$target" == app ]]; then
   echo "== app: analyze, format, test"

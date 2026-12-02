@@ -8,6 +8,11 @@
     "age": 38,
     "sex": "female"
   },
+  "patientLook": "young_woman",
+  "symptoms": [
+    "brain",
+    "blood"
+  ],
   "chiefComplaint": "38-year-old woman with three days of tiredness, bruising and new confusion",
   "vitals": {
     "HR": "104",
