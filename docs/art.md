@@ -98,10 +98,12 @@ A scene is a list of `SceneStep`s (`Enter`, `WalkTo`, `Face`, `Say`, `Sign`, `Em
 `Pause`, `Leave`) that the `SceneDirector` plays in order. Scripts are plain data and name
 `OfficeSpot`s, which the map resolves, so moving furniture in Tiled never means editing a script:
 
-- `IntroScenario` holds the ten opening scenes. One plays per app launch, picked by the calendar
-  day; Settings has "Play the next scene". They joke about the job, never about patients, and
-  nurses only ever help. New scenes are written as text first and reviewed for humour and for
-  sense before they go in (the six added on Dec 2, 2026 were; two drafts were cut).
+- `IntroScenario` holds the eleven opening scenes. One plays per app launch, picked by the
+  calendar day; Settings has "Play the next scene". Each retells a situation residents report
+  again and again or that studies measure; never invent one. They joke about the job, never about
+  patients, and nurses only ever help. New scenes are written as text with sources first and
+  reviewed for humour and for sense before they go in (the Dec 5, 2026 rewrite, sources in the
+  project files at `office/scenarios-real.md`).
 - `IdleActivity` holds what the intern does afterwards, picked at random forever.
 
 Rules for writing a script (the tests in `test/office/office_models_test.dart` check them):

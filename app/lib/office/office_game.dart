@@ -86,8 +86,8 @@ class OfficeGame extends FlameGame {
   /// The bubble icons scenes and idle activities use.
   static const List<String> iconNames = [
     ...['angry', 'chart', 'coffee', 'dots', 'exclaim', 'monitor', 'moon'],
-    ...['pager', 'sandwich', 'star', 'sweat', 'tired', 'trophy'],
-    ...['watering_can', 'zzz'],
+    ...['pager', 'phone', 'pizza', 'sandwich', 'star', 'sweat', 'tired'],
+    ...['trophy', 'watering_can', 'zzz'],
   ];
 
   @override
