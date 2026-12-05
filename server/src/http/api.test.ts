@@ -171,6 +171,10 @@ describe('POST /api/plays/:playId/call', () => {
         xpGained: 80,
         career: { xp: 80, rank: { id: 'ms3' } },
         rankUp: false,
+        locker: {
+          stamp: { id: 'emergency', name: 'Emergency', isNew: true },
+          unlocked: [{ id: 'first_shift', name: 'First shift' }],
+        },
       },
     });
   });
@@ -237,6 +241,21 @@ describe('GET /api/me/stats', () => {
         rank: { id: 'ms3', name: 'MS3', xp: 0, office: 'Student workroom' },
         next: { id: 'intern', name: 'Intern', xp: 1000, office: 'Intern workroom' },
       },
+      locker: {
+        stamps: expect.arrayContaining([
+          { id: 'cardiology', name: 'Cardiology', earned: false },
+        ]) as unknown,
+        achievements: expect.arrayContaining([
+          {
+            id: 'first_shift',
+            name: 'First shift',
+            goal: 'Finish your first case',
+            target: 1,
+            progress: 0,
+            earned: false,
+          },
+        ]) as unknown,
+      },
       lastPlayed: null,
     });
   });
@@ -262,6 +281,7 @@ describe('GET /api/me/stats', () => {
       labels: { 'Sharp call': 1, Transferred: 1 },
       streak: { current: 2, best: 2, callOutAvailable: true },
       career: expect.objectContaining({ xp: 95 }) as unknown,
+      locker: expect.anything() as unknown,
       lastPlayed: '2026-12-01',
     });
   });

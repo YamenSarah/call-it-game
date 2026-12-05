@@ -2,6 +2,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { FileCaseStore, readCaseFiles } from './caseStore.js';
+import { stampOfSpecialty } from '../plays/locker.js';
 import { normalizeAnswer } from './scoring.js';
 
 const casesDir = path.resolve(
@@ -23,6 +24,13 @@ describe('shared/cases', () => {
         accepted.has(normalizeAnswer(near)),
       );
       expect(overlap, file).toEqual([]);
+    }
+  });
+
+  it('every specialty has a stamp on the stamp card', async () => {
+    // Add a new specialty to stampOfSpecialty in plays/locker.ts.
+    for (const { file, caseData } of await readCaseFiles(casesDir)) {
+      expect(Object.keys(stampOfSpecialty), file).toContain(caseData.specialty.toLowerCase());
     }
   });
 

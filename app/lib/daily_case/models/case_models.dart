@@ -1,4 +1,5 @@
 import 'package:app/career/models/career.dart';
+import 'package:app/career/models/locker.dart';
 import 'package:equatable/equatable.dart';
 
 /// The five workup cards, in the fixed order the share grid uses.
@@ -170,6 +171,7 @@ class Debrief extends Equatable {
     this.xpGained = 0,
     this.career,
     this.rankUp = false,
+    this.locker,
   });
 
   factory fromJson(Map<String, dynamic> json) => Debrief(
@@ -183,6 +185,9 @@ class Debrief extends Equatable {
         ? null
         : Career.fromJson(json['career'] as Map<String, dynamic>),
     rankUp: json['rankUp'] as bool? ?? false,
+    locker: json['locker'] == null
+        ? null
+        : LockerGain.fromJson(json['locker'] as Map<String, dynamic>),
   );
 
   final String diagnosis;
@@ -203,6 +208,10 @@ class Debrief extends Equatable {
   /// Whether this case moved the player up a rank.
   final bool rankUp;
 
+  /// The stamp and achievements this case earned; null from an older
+  /// server.
+  final LockerGain? locker;
+
   @override
   List<Object?> get props => [
     diagnosis,
@@ -213,5 +222,6 @@ class Debrief extends Equatable {
     xpGained,
     career,
     rankUp,
+    locker,
   ];
 }

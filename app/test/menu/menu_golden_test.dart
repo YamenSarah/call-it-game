@@ -1,6 +1,7 @@
 @Tags(['golden'])
 library;
 
+import 'package:app/career/view/locker_sheet.dart';
 import 'package:app/daily_case/bloc/case_bloc.dart';
 import 'package:app/menu/view/how_to_play_sheet.dart';
 import 'package:app/menu/view/league_sheet.dart';
@@ -23,6 +24,7 @@ void main() {
     'how_to_play': HowToPlaySheet.show,
     'league': LeagueSheet.show,
     'stats': StatsSheet.show,
+    'locker': LockerSheet.show,
     'settings': SettingsSheet.show,
   };
 

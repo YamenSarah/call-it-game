@@ -1,4 +1,5 @@
 import 'package:app/career/models/career.dart';
+import 'package:app/career/models/locker.dart';
 import 'package:app/career/view/career_panel.dart';
 import 'package:app/daily_case/models/case_models.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -77,6 +78,48 @@ void main() {
       });
       expect(debrief.career, isNull);
       expect(debrief.rankUp, isFalse);
+    });
+  });
+
+  group(Locker, () {
+    test('reads the stamp card and achievements', () {
+      final locker = Locker.fromJson(const {
+        'stamps': [
+          {'id': 'cardiology', 'name': 'Cardiology', 'earned': true},
+          {'id': 'neurology', 'name': 'Neurology', 'earned': false},
+        ],
+        'achievements': [
+          {
+            'id': 'full_week',
+            'name': 'Full week',
+            'goal': 'Reach a 7-shift streak',
+            'target': 7,
+            'progress': 5,
+            'earned': false,
+          },
+        ],
+      });
+      expect(locker.stampsEarned, 1);
+      expect(locker.achievementsEarned, 0);
+      expect(locker.achievements.single.progress, 5);
+    });
+
+    test('reads what a case added', () {
+      final gain = LockerGain.fromJson(const {
+        'stamp': {'id': 'emergency', 'name': 'Emergency', 'isNew': true},
+        'unlocked': [
+          {'id': 'first_shift', 'name': 'First shift'},
+        ],
+      });
+      expect(gain.newStamp, isTrue);
+      expect(gain.unlocked, ['First shift']);
+      expect(gain.isEmpty, isFalse);
+      expect(
+        const LockerGain(
+          stamp: Stamp(id: 'x', name: 'X'),
+        ).isEmpty,
+        isTrue,
+      );
     });
   });
 

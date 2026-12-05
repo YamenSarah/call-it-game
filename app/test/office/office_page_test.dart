@@ -125,6 +125,7 @@ void main() {
       for (final (tab, sheet) in const [
         ('league', 'league-sheet'),
         ('stats', 'stats-sheet'),
+        ('locker', 'locker-sheet'),
         ('help', 'how-to-play'),
         ('settings', 'settings-sheet'),
       ]) {
