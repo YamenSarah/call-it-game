@@ -157,11 +157,11 @@ const List<SceneStep> _fax = [
   Pause(0.4),
   Face(_you, Facing.southWest),
   Act(_you, Pose.read, seconds: 1.2),
-  Sign('paper_stack', 'Page 1 of 212'),
+  Sign('printer', 'Page 1 of 212'),
   Act(_you, Pose.read, seconds: 1.2),
-  Sign('paper_stack', 'Page 212 of 212'),
+  Sign('printer', 'Page 212 of 212'),
   Say(_you, "Where's the discharge summary?", seconds: 1.8),
-  Sign('paper_stack', 'To follow by mail.', seconds: 2),
+  Sign('printer', 'To follow by mail.', seconds: 2),
   Act(_you, Pose.facepalm, seconds: 1.2),
 ];
 
@@ -170,7 +170,7 @@ const List<SceneStep> _coffee = [
   Emote(_you, 'tired', seconds: 1.6),
   WalkTo.spot(_you, OfficeSpot.coffee),
   Say(_you, 'Coffee. Finally.', seconds: 1.6),
-  Sign('coffee_table', 'Empty.', icon: 'coffee', seconds: 1.6),
+  Sign('coffee_counter', 'Empty.', icon: 'coffee', seconds: 1.6),
   Face(_you, Facing.southWest),
   Act(_you, Pose.facepalm, seconds: 1.2),
   Enter.at(Actor.nurse, OfficeSpot.door),
