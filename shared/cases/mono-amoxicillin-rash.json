@@ -1,0 +1,82 @@
+{
+  "id": "mono-amoxicillin-rash",
+  "version": 1,
+  "status": "in_review",
+  "specialty": "infectious disease",
+  "difficulty": "horse",
+  "patient": {
+    "age": 18,
+    "sex": "male"
+  },
+  "patientLook": "young_man_curly",
+  "symptoms": [
+    "throat",
+    "rash"
+  ],
+  "chiefComplaint": "18-year-old college freshman with a week of sore throat and exhaustion, and now a rash everywhere since urgent care gave him amoxicillin",
+  "vitals": {
+    "HR": "102",
+    "BP": "118/70",
+    "RR": "16",
+    "SpO2": "99%",
+    "T": "38.4"
+  },
+  "tokens": 5,
+  "cards": [
+    {
+      "type": "history",
+      "label": "History",
+      "finding": "Three weeks into college, \"a lot of welcome parties.\" Too tired to make his 9 a.m. class (or his 11 a.m.).",
+      "keyClue": "a lot of welcome parties"
+    },
+    {
+      "type": "exam",
+      "label": "Exam",
+      "finding": "Big tonsils with white exudate, tender nodes at the back of the neck, spleen tip palpable.",
+      "keyClue": "spleen tip palpable"
+    },
+    {
+      "type": "labs",
+      "label": "Labs",
+      "finding": "Lymphocytes 62% with many atypical lymphocytes. ALT 140 U/L.",
+      "keyClue": "many atypical lymphocytes"
+    },
+    {
+      "type": "imaging",
+      "label": "Abdominal ultrasound",
+      "finding": "Spleen 15 cm.",
+      "keyClue": "Spleen 15 cm"
+    },
+    {
+      "type": "test",
+      "label": "Monospot",
+      "finding": "Monospot positive.",
+      "keyClue": "Monospot positive"
+    }
+  ],
+  "answers": {
+    "accepted": [
+      "infectious mononucleosis",
+      "mononucleosis",
+      "mono",
+      "glandular fever",
+      "EBV infection",
+      "Epstein-Barr virus infection",
+      "EBV mononucleosis"
+    ],
+    "nearMiss": [
+      "viral pharyngitis",
+      "pharyngitis",
+      "tonsillitis",
+      "drug rash"
+    ]
+  },
+  "diagnosis": "Epstein-Barr virus infection",
+  "pearl": "A rash after amoxicillin is a classic clue to EBV, and usually not a true penicillin allergy. No contact sports for at least three weeks because the big spleen can rupture.",
+  "author": "Call It case team",
+  "reviewers": [],
+  "sources": [
+    "Womack J, Jimenez M. Common Questions About Infectious Mononucleosis. Am Fam Physician 2015",
+    "CDC. Epstein-Barr Virus and Infectious Mononucleosis: Clinical Overview"
+  ]
+}

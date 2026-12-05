@@ -8,7 +8,7 @@
     "age": 71,
     "sex": "male"
   },
-  "patientLook": "older_man",
+  "patientLook": "older_man_bald",
   "symptoms": [
     "fever",
     "lungs"

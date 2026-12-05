@@ -31,6 +31,7 @@ that builds the server, and a slim Node runtime that serves both on `$PORT` (808
 | `SENTRY_TRACES_SAMPLE_RATE` | `1` | Share of requests traced, 0 to 1. Staging 1, production 0.2 |
 | `SENTRY_ENVIRONMENT` | `RAILWAY_ENVIRONMENT_NAME`, else `development` | Server only |
 | `DATABASE_URL` | unset | Postgres; staging references the Railway `Postgres` service (`${{Postgres.DATABASE_URL}}`). Unset keeps players and plays in memory, lost on restart, so production must set it before launch |
+| `CASE_PREVIEW` | unset (off) | `on` in staging only: serves `/preview`, an index of every case in review, and `/api/preview/*` so any case can be played from `/?case=<id>` without saving plays. Never set it in production: it serves cases no physician has approved |
 
 Later: `JWT_SECRET`, `GOOGLE_CLIENT_ID`, `RESEND_API_KEY`. Set them in Railway, never in the
 repo.

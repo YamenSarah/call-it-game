@@ -1,0 +1,77 @@
+{
+  "id": "bppv-rolling-over",
+  "version": 1,
+  "status": "in_review",
+  "specialty": "neurology",
+  "difficulty": "horse",
+  "patient": {
+    "age": 67,
+    "sex": "female"
+  },
+  "patientLook": "older_woman_glasses",
+  "symptoms": [
+    "dizzy"
+  ],
+  "chiefComplaint": "67-year-old woman whose bedroom spins for 30 seconds every time she rolls over to check her phone at night",
+  "vitals": {
+    "HR": "72",
+    "BP": "134/80",
+    "RR": "14",
+    "SpO2": "98%",
+    "T": "36.6"
+  },
+  "tokens": 5,
+  "cards": [
+    {
+      "type": "history",
+      "label": "History",
+      "finding": "Spinning lasts under a minute, only with head movement. No hearing loss, no ringing, no headache.",
+      "keyClue": "under a minute, only with head movement"
+    },
+    {
+      "type": "exam",
+      "label": "Exam",
+      "finding": "Walks normally; normal neurological exam between spells.",
+      "keyClue": "normal neurological exam"
+    },
+    {
+      "type": "labs",
+      "label": "Labs",
+      "finding": "Blood count and glucose normal.",
+      "keyClue": "Blood count and glucose normal"
+    },
+    {
+      "type": "imaging",
+      "label": "MRI brain",
+      "finding": "Normal.",
+      "keyClue": "Normal"
+    },
+    {
+      "type": "test",
+      "label": "Dix-Hallpike",
+      "finding": "Head turned right and lowered brings on 20 seconds of upbeating, torsional nystagmus toward the right ear.",
+      "keyClue": "upbeating, torsional nystagmus"
+    }
+  ],
+  "answers": {
+    "accepted": [
+      "BPPV",
+      "benign paroxysmal positional vertigo",
+      "posterior canal BPPV",
+      "right posterior canal BPPV",
+      "canalithiasis"
+    ],
+    "nearMiss": [
+      "vertigo",
+      "positional vertigo",
+      "peripheral vertigo"
+    ]
+  },
+  "diagnosis": "Benign paroxysmal positional vertigo",
+  "pearl": "Short spins set off by rolling over, plus a positive Dix-Hallpike, are BPPV. An Epley manoeuvre in clinic fixes most cases; sedating \"vertigo pills\" don't help. The phone can stay.",
+  "author": "Call It case team",
+  "reviewers": [],
+  "sources": [
+    "Bhattacharyya N et al. Clinical Practice Guideline: Benign Paroxysmal Positional Vertigo (Update). Otolaryngol Head Neck Surg 2017"
+  ]
+}
