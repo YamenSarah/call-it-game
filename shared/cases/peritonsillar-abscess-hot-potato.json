@@ -2,7 +2,7 @@
   "id": "peritonsillar-abscess-hot-potato",
   "version": 1,
   "status": "in_review",
-  "specialty": "ENT",
+  "specialty": "emergency medicine",
   "difficulty": "horse",
   "patient": {
     "age": 22,

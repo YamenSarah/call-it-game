@@ -2,7 +2,7 @@
   "id": "carbon-monoxide-cabin-heater",
   "version": 1,
   "status": "in_review",
-  "specialty": "toxicology",
+  "specialty": "emergency medicine",
   "difficulty": "horse",
   "patient": {
     "age": 41,
