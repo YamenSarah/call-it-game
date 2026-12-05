@@ -206,9 +206,9 @@ const List<SceneStep> _fax = [
   Pause(0.4),
   Face(_you, Facing.southWest),
   Act(_you, Pose.read, seconds: 1.2),
-  Sign('paper_stack', 'Page 1 of 212'),
+  Sign('printer', 'Page 1 of 212'),
   Act(_you, Pose.read, seconds: 1.2),
-  Sign('paper_stack', 'Page 212: fax cover sheet.'),
+  Sign('printer', 'Page 212: fax cover sheet.'),
   Act(_you, Pose.facepalm, seconds: 1.2),
   Say(_you, 'For the discharge summary.', seconds: 2),
 ];
@@ -234,14 +234,14 @@ const List<SceneStep> _signOut = [
 // A consult call with no question in it.
 const List<SceneStep> _consult = [
   Enter.at(_you, OfficeSpot.desk),
-  Sign('desk', 'Calling GI...', icon: 'phone'),
+  Sign('wall_phone', 'Calling GI...', icon: 'phone'),
   Face(_you, Facing.southWest),
   Say(_you, 'Hi! Calling about bed 14.', seconds: 1.6),
-  Sign('desk', "GI: Sure. What's the question?", icon: 'phone'),
+  Sign('wall_phone', "GI: Sure. What's the question?", icon: 'phone'),
   Emote(_you, 'sweat', seconds: 1.2),
   Pause(1),
   Say(_you, 'Um... what would you do?', seconds: 1.8),
-  Sign('desk', 'GI: Call me back with a question.', icon: 'phone'),
+  Sign('wall_phone', 'GI: Call me back with a question.', icon: 'phone'),
   Act(_you, Pose.facepalm, seconds: 1.2),
 ];
 
@@ -282,16 +282,16 @@ const List<SceneStep> _medRec = [
 // Free lunch at protected teaching time, and a page.
 const List<SceneStep> _noonConference = [
   Enter.at(_you, OfficeSpot.rug),
-  Sign('coffee_table', 'Noon conference: free pizza!', icon: 'pizza'),
+  Sign('coffee_counter', 'Noon conference: free pizza!', icon: 'pizza'),
   Emote(_you, 'star', seconds: 1.2),
   WalkTo.spot(_you, OfficeSpot.coffee),
-  Sign('coffee_table', 'Page: bed 6, new chest pain.', icon: 'pager'),
+  Sign('coffee_counter', 'Page: bed 6, new chest pain.', icon: 'pager'),
   Emote(_you, 'exclaim', seconds: 1.2),
   WalkTo.spot(_you, OfficeSpot.door),
   Pause(1),
   Sign('clock', '12:55 p.m.'),
   WalkTo.spot(_you, OfficeSpot.coffee),
-  Sign('coffee_table', 'Pizza: gone.', icon: 'pizza'),
+  Sign('coffee_counter', 'Pizza: gone.', icon: 'pizza'),
   Face(_you, Facing.southWest),
   Act(_you, Pose.facepalm, seconds: 1.2),
   Say(_you, '...Protected time.', seconds: 1.8),

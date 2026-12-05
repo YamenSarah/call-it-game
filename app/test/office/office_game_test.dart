@@ -152,11 +152,11 @@ void main() {
             .whereType<OfficePieceSprite>()
             .singleWhere((p) => p.piece.name == name);
         final desk = sprite('desk');
-        final cabinet = sprite('filing_cabinet');
+        final cart = sprite('wow');
 
-        // On the rug: in front of everything along the walls.
+        // In the middle of the room: in front of everything along the walls.
         expect(intern.priority, greaterThan(desk.priority));
-        expect(intern.priority, greaterThan(cabinet.priority));
+        expect(intern.priority, greaterThan(cart.priority));
 
         // Walking to the desk, the intern stays in front of it the whole
         // way: no popping behind a wide piece.
@@ -171,14 +171,14 @@ void main() {
         }
         expect(arrived, isTrue);
 
-        // In the corner by the window, behind the cabinet that stands
-        // further along the same wall.
-        final box = cabinet.piece.box!;
+        // Just behind the workstation on wheels, parked in the room: behind
+        // the cart, still in front of the counter along the wall.
+        final box = cart.piece.box!;
         final behind = Tile(box.c0.toInt(), box.r0.toInt() - 1);
         intern.walkTo(behind);
         await run(game, 6);
         expect(intern.tile, behind);
-        expect(intern.priority, lessThan(cabinet.priority));
+        expect(intern.priority, lessThan(cart.priority));
         expect(intern.priority, greaterThan(desk.priority));
       },
     );

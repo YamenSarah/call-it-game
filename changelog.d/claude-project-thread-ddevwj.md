@@ -28,6 +28,6 @@
   flipped cards stay flipped, lost hearts and near misses stay counted, and a finished case opens
   on its debrief (with the share grid) instead of showing as New and refusing every call.
 - **A reload can't take back a flipped card.** Each flip is recorded as it happens
-  (`POST /api/plays/:playId/flip`, new `cards` column on `plays`, migration 2) and the score
+  (`POST /api/plays/:playId/flip`, new `cards` column on `plays`, migration 3) and the score
   counts every card the server saw flipped, so flipping all five, reloading and calling it with
   none no longer scores 110. `progress` in `GET /api/cases/today` now includes `flipped`.

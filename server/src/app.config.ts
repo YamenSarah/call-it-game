@@ -9,6 +9,8 @@ import { createStore } from './db/index.js';
 import { apiRouter } from './http/api.js';
 import { diagnoses } from './diagnoses/diagnosisList.js';
 import { diagnosesRouter } from './http/diagnoses.js';
+import { leaguesRouter } from './http/leagues.js';
+import { LeagueService } from './leagues/leagueService.js';
 import {
   patientImagesDir,
   patientImageUrls,
@@ -40,6 +42,7 @@ const revalidate = new Set([
 /** Postgres when DATABASE_URL is set, else memory (see docs/deploy.md). */
 const store = await createStore();
 const plays = new PlayService(await FileCaseStore.load(casesDir), store);
+const leagues = new LeagueService(store);
 /** Staging's case preview (CASE_PREVIEW=on): every case in review, playable on demand. */
 const previewCaseList = previewEnabled()
   ? (await readCaseFiles(casesDir)).map(({ caseData }) => caseData)
@@ -64,6 +67,7 @@ const app: ConfigOptions = {
     app.get('/health', (_req, res) => {
       res.json({ ok: true });
     });
+    app.use('/api/leagues', leaguesRouter(leagues, store));
     if (previewCaseList) {
       app.use('/api/preview', previewRouter(previewCaseList));
       const sprites = path.join(webDir, patientImagesDir);
