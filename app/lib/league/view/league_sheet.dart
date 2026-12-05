@@ -217,7 +217,7 @@ class _InviteFormState extends State<_InviteForm> {
           style: PixelBoxStyle.sage,
           child: Row(
             children: [
-              const PixelIcon('mail', scale: 3),
+              const PixelIcon('medal', scale: 3),
               const SizedBox(width: Space.m),
               Expanded(
                 child: Column(

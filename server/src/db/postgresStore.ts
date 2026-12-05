@@ -1,7 +1,15 @@
 import { randomUUID } from 'node:crypto';
 import pg from 'pg';
 import { migrations } from './migrations.js';
-import type { LeagueRecord, LeagueTotal, NewLeague, PlayerLeague } from './leagueStore.js';
+import type {
+  CreateResult,
+  JoinResult,
+  LeagueLimits,
+  LeagueRecord,
+  LeagueTotal,
+  NewLeague,
+  PlayerLeague,
+} from './leagueStore.js';
 import type { NewPlay, PlayRecord, Store } from './store.js';
 
 interface LeagueRow {
@@ -207,10 +215,41 @@ export class PostgresStore implements Store {
     return result.rows.map(toPlay);
   }
 
-  async createLeague(league: NewLeague, ownerName: string): Promise<LeagueRecord | undefined> {
+  /** Runs [work] in a transaction on one client. */
+  private async transaction<T>(work: (client: pg.PoolClient) => Promise<T>): Promise<T> {
     const client = await this.pool.connect();
     try {
       await client.query('BEGIN');
+      const result = await work(client);
+      await client.query('COMMIT');
+      return result;
+    } catch (error) {
+      await client.query('ROLLBACK');
+      throw error;
+    } finally {
+      client.release();
+    }
+  }
+
+  /** How many leagues [playerId] is in, holding their row so parallel joins queue up. */
+  private async lockedLeagueCount(client: pg.PoolClient, playerId: string): Promise<number> {
+    await client.query('SELECT 1 FROM players WHERE id = $1 FOR UPDATE', [playerId]);
+    const result = await client.query<{ count: number }>(
+      'SELECT count(*)::int AS count FROM league_members WHERE player_id = $1',
+      [playerId],
+    );
+    return result.rows[0]?.count ?? 0;
+  }
+
+  async createLeague(
+    league: NewLeague,
+    ownerName: string,
+    limits: LeagueLimits,
+  ): Promise<CreateResult> {
+    return this.transaction(async (client) => {
+      if ((await this.lockedLeagueCount(client, league.ownerId)) >= limits.leaguesPerPlayer) {
+        return { outcome: 'tooManyLeagues' };
+      }
       const inserted = await client.query<LeagueRow>(
         `INSERT INTO leagues (id, code, name, owner_id) VALUES ($1, $2, $3, $4)
          ON CONFLICT (code) DO NOTHING
@@ -218,20 +257,13 @@ export class PostgresStore implements Store {
         [league.id, league.code, league.name, league.ownerId],
       );
       const row = inserted.rows[0];
-      if (row) {
-        await client.query(
-          'INSERT INTO league_members (league_id, player_id, display_name) VALUES ($1, $2, $3)',
-          [league.id, league.ownerId, ownerName],
-        );
-      }
-      await client.query('COMMIT');
-      return row && toLeague(row);
-    } catch (error) {
-      await client.query('ROLLBACK');
-      throw error;
-    } finally {
-      client.release();
-    }
+      if (!row) return { outcome: 'codeTaken' };
+      await client.query(
+        'INSERT INTO league_members (league_id, player_id, display_name) VALUES ($1, $2, $3)',
+        [league.id, league.ownerId, ownerName],
+      );
+      return { outcome: 'created', league: toLeague(row) };
+    });
   }
 
   async findLeague(code: string): Promise<LeagueRecord | undefined> {
@@ -259,24 +291,53 @@ export class PostgresStore implements Store {
     return result.rowCount === 1;
   }
 
-  async joinLeague(leagueId: string, playerId: string, displayName: string): Promise<void> {
-    await this.pool.query(
-      `INSERT INTO league_members (league_id, player_id, display_name) VALUES ($1, $2, $3)
-       ON CONFLICT (league_id, player_id) DO UPDATE SET display_name = EXCLUDED.display_name`,
-      [leagueId, playerId, displayName],
-    );
+  async joinLeague(
+    leagueId: string,
+    playerId: string,
+    displayName: string,
+    limits: LeagueLimits,
+  ): Promise<JoinResult> {
+    return this.transaction(async (client) => {
+      // Lock order everywhere: league row, then player row.
+      const league = await client.query('SELECT 1 FROM leagues WHERE id = $1 FOR UPDATE', [
+        leagueId,
+      ]);
+      if (league.rowCount !== 1) return 'gone';
+      const renamed = await client.query(
+        'UPDATE league_members SET display_name = $3 WHERE league_id = $1 AND player_id = $2',
+        [leagueId, playerId, displayName],
+      );
+      if (renamed.rowCount === 1) return 'renamed';
+      const members = await client.query<{ count: number }>(
+        'SELECT count(*)::int AS count FROM league_members WHERE league_id = $1',
+        [leagueId],
+      );
+      if ((members.rows[0]?.count ?? 0) >= limits.membersPerLeague) return 'full';
+      if ((await this.lockedLeagueCount(client, playerId)) >= limits.leaguesPerPlayer) {
+        return 'tooManyLeagues';
+      }
+      await client.query(
+        'INSERT INTO league_members (league_id, player_id, display_name) VALUES ($1, $2, $3)',
+        [leagueId, playerId, displayName],
+      );
+      return 'joined';
+    });
   }
 
   async leaveLeague(leagueId: string, playerId: string): Promise<void> {
-    await this.pool.query('DELETE FROM league_members WHERE league_id = $1 AND player_id = $2', [
-      leagueId,
-      playerId,
-    ]);
-    await this.pool.query(
-      `DELETE FROM leagues WHERE id = $1
-       AND NOT EXISTS (SELECT 1 FROM league_members WHERE league_id = $1)`,
-      [leagueId],
-    );
+    await this.transaction(async (client) => {
+      // Holding the league row keeps a join from slipping in before it is deleted.
+      await client.query('SELECT 1 FROM leagues WHERE id = $1 FOR UPDATE', [leagueId]);
+      await client.query('DELETE FROM league_members WHERE league_id = $1 AND player_id = $2', [
+        leagueId,
+        playerId,
+      ]);
+      await client.query(
+        `DELETE FROM leagues WHERE id = $1
+         AND NOT EXISTS (SELECT 1 FROM league_members WHERE league_id = $1)`,
+        [leagueId],
+      );
+    });
   }
 
   async playerLeagues(playerId: string): Promise<PlayerLeague[]> {

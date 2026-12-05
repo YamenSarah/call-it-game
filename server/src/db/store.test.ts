@@ -130,34 +130,35 @@ for (const [name, factory] of factories) {
       });
     }
 
+    const limits = { leaguesPerPlayer: 3, membersPerLeague: 3 };
+
     async function newLeague(code: string, ownerId: string, ownerName = 'Sam') {
       const created = await store.createLeague(
         { id: randomUUID(), code, name: code, ownerId },
         ownerName,
+        limits,
       );
-      if (!created) throw new Error(`code ${code} taken`);
-      return created;
+      if (created.outcome !== 'created') throw new Error(created.outcome);
+      return created.league;
     }
 
     describe('leagues', () => {
       it('creates a league with its owner in it and refuses a taken code', async () => {
         const owner = await store.createPlayer();
-        const league = await store.createLeague(
-          { id: randomUUID(), code: 'ABC234', name: 'Night float', ownerId: owner },
-          'Sam',
-        );
-        expect(league).toMatchObject({ code: 'ABC234', name: 'Night float', ownerId: owner });
+        const league = await newLeague('ABC234', owner);
+        expect(league).toMatchObject({ code: 'ABC234', name: 'ABC234', ownerId: owner });
         expect(await store.findLeague('ABC234')).toEqual(league);
         expect(await store.findLeague('ZZZ999')).toBeUndefined();
-        expect(await store.isMember(league?.id ?? '', owner)).toBe(true);
-        expect(await store.memberCount(league?.id ?? '')).toBe(1);
+        expect(await store.isMember(league.id, owner)).toBe(true);
+        expect(await store.memberCount(league.id)).toBe(1);
 
         const other = await store.createPlayer();
         const clash = await store.createLeague(
           { id: randomUUID(), code: 'ABC234', name: 'Other', ownerId: other },
           'Lee',
+          limits,
         );
-        expect(clash).toBeUndefined();
+        expect(clash).toEqual({ outcome: 'codeTaken' });
         expect(await store.playerLeagues(other)).toEqual([]);
       });
 
@@ -165,8 +166,8 @@ for (const [name, factory] of factories) {
         const owner = await store.createPlayer();
         const league = await newLeague('JOIN22', owner);
         const guest = await store.createPlayer();
-        await store.joinLeague(league.id, guest, 'Lee');
-        await store.joinLeague(league.id, guest, 'Lee K');
+        expect(await store.joinLeague(league.id, guest, 'Lee', limits)).toBe('joined');
+        expect(await store.joinLeague(league.id, guest, 'Lee K', limits)).toBe('renamed');
         expect(await store.memberCount(league.id)).toBe(2);
         expect(await store.playerLeagues(guest)).toEqual([
           { ...league, members: 2, displayName: 'Lee K' },
@@ -177,19 +178,37 @@ for (const [name, factory] of factories) {
         expect(await store.findLeague('JOIN22')).toBeDefined();
         await store.leaveLeague(league.id, owner);
         expect(await store.findLeague('JOIN22')).toBeUndefined();
+        expect(await store.joinLeague(league.id, guest, 'Lee', limits)).toBe('gone');
+      });
+
+      it('holds the member and league caps, even for parallel requests', async () => {
+        const owner = await store.createPlayer();
+        const league = await newLeague('CAPS22', owner);
+        const guests = await Promise.all([1, 2, 3, 4].map(() => store.createPlayer()));
+        const results = await Promise.all(
+          guests.map((guest) => store.joinLeague(league.id, guest, 'G', limits)),
+        );
+        expect(results.filter((result) => result === 'joined')).toHaveLength(2);
+        expect(results.filter((result) => result === 'full')).toHaveLength(2);
+        expect(await store.memberCount(league.id)).toBe(3);
+
+        const busy = await store.createPlayer();
+        const made = await Promise.all(
+          ['BUSY22', 'BUSY23', 'BUSY24', 'BUSY25'].map((code) =>
+            store.createLeague({ id: randomUUID(), code, name: code, ownerId: busy }, 'B', limits),
+          ),
+        );
+        expect(made.filter((result) => result.outcome === 'created')).toHaveLength(3);
+        expect(made.filter((result) => result.outcome === 'tooManyLeagues')).toHaveLength(1);
+        const fourth = await newLeague('OPEN22', owner);
+        expect(await store.joinLeague(fourth.id, busy, 'B', limits)).toBe('tooManyLeagues');
       });
 
       it("lists the player's leagues newest joined first", async () => {
         const me = await store.createPlayer();
-        await store.createLeague(
-          { id: randomUUID(), code: 'FIRST2', name: 'A', ownerId: me },
-          'Me',
-        );
+        await newLeague('FIRST2', me);
         await new Promise((resolve) => setTimeout(resolve, 5));
-        await store.createLeague(
-          { id: randomUUID(), code: 'SECND2', name: 'B', ownerId: me },
-          'Me',
-        );
+        await newLeague('SECND2', me);
         expect((await store.playerLeagues(me)).map((each) => each.code)).toEqual([
           'SECND2',
           'FIRST2',
@@ -200,7 +219,7 @@ for (const [name, factory] of factories) {
         const owner = await store.createPlayer();
         const league = await newLeague('SUMS22', owner);
         const guest = await store.createPlayer();
-        await store.joinLeague(league.id, guest, 'Lee');
+        await store.joinLeague(league.id, guest, 'Lee', limits);
         const outsider = await store.createPlayer();
 
         await finish(owner, '2026-11-30', 50);

@@ -6,6 +6,7 @@ import 'package:app/league/data/league_repository.dart';
 import 'package:app/observability/sentry_setup.dart';
 import 'package:app/settings/data/settings_repository.dart';
 import 'package:app/stats/data/stats_repository.dart';
+import 'package:flutter_web_plugins/url_strategy.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
 /// The API base URL. On the web build it defaults to the page's own origin,
@@ -14,6 +15,9 @@ import 'package:sentry_flutter/sentry_flutter.dart';
 const String _apiBaseUrl = String.fromEnvironment('API_BASE_URL');
 
 Future<void> main() async {
+  // Plain paths instead of #/, so the office can drop ?league= from the
+  // address once an invite link is read (see OfficePage).
+  usePathUrlStrategy();
   final baseUri = _apiBaseUrl.isEmpty ? Uri.base : Uri.parse(_apiBaseUrl);
   // An invite link is the game's address with ?league=CODE.
   final inviteCode = Uri.base.queryParameters['league'];

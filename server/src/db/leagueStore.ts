@@ -31,17 +31,37 @@ export interface LeagueTotal {
   score: number;
 }
 
+/** Caps a store enforces atomically, so parallel requests cannot pass them. */
+export interface LeagueLimits {
+  /** Leagues one player may be in. */
+  leaguesPerPlayer: number;
+  /** Members one league may have. */
+  membersPerLeague: number;
+}
+
+/** What creating a league did. */
+export type CreateResult =
+  { outcome: 'created'; league: LeagueRecord } | { outcome: 'codeTaken' | 'tooManyLeagues' };
+
+/** What joining did. `renamed`: the player was already in and only got a new name. */
+export type JoinResult = 'joined' | 'renamed' | 'full' | 'tooManyLeagues' | 'gone';
+
 export interface LeagueStore {
   /**
-   * Inserts a league with its owner as the first member. Returns undefined,
-   * changing nothing, when the code is taken.
+   * Inserts a league with its owner as the first member, unless the code is
+   * taken or the owner is already in as many leagues as [limits] allow.
    */
-  createLeague(league: NewLeague, ownerName: string): Promise<LeagueRecord | undefined>;
+  createLeague(league: NewLeague, ownerName: string, limits: LeagueLimits): Promise<CreateResult>;
   findLeague(code: string): Promise<LeagueRecord | undefined>;
   memberCount(leagueId: string): Promise<number>;
   isMember(leagueId: string, playerId: string): Promise<boolean>;
-  /** Adds the player, or renames them if they are already in. */
-  joinLeague(leagueId: string, playerId: string, displayName: string): Promise<void>;
+  /** Adds the player within [limits], or renames them if they are already in. */
+  joinLeague(
+    leagueId: string,
+    playerId: string,
+    displayName: string,
+    limits: LeagueLimits,
+  ): Promise<JoinResult>;
   /** Removes the player; the league goes with its last member. */
   leaveLeague(leagueId: string, playerId: string): Promise<void>;
   /** The player's leagues, newest joined first. */

@@ -1,5 +1,13 @@
 import { randomUUID } from 'node:crypto';
-import type { LeagueRecord, LeagueTotal, NewLeague, PlayerLeague } from './leagueStore.js';
+import type {
+  CreateResult,
+  JoinResult,
+  LeagueLimits,
+  LeagueRecord,
+  LeagueTotal,
+  NewLeague,
+  PlayerLeague,
+} from './leagueStore.js';
 import { newPlayRecord, type NewPlay, type PlayRecord, type Store } from './store.js';
 
 interface Membership {
@@ -79,14 +87,17 @@ export class MemoryStore implements Store {
     return Promise.resolve(plays);
   }
 
-  createLeague(league: NewLeague, ownerName: string): Promise<LeagueRecord | undefined> {
+  createLeague(league: NewLeague, ownerName: string, limits: LeagueLimits): Promise<CreateResult> {
+    if (this.leaguesOf(league.ownerId) >= limits.leaguesPerPlayer) {
+      return Promise.resolve({ outcome: 'tooManyLeagues' });
+    }
     for (const existing of this.leagues.values()) {
-      if (existing.code === league.code) return Promise.resolve(undefined);
+      if (existing.code === league.code) return Promise.resolve({ outcome: 'codeTaken' });
     }
     const record: LeagueRecord = { ...league, createdAt: new Date() };
     this.leagues.set(record.id, record);
     this.addMember(record.id, league.ownerId, ownerName);
-    return Promise.resolve({ ...record });
+    return Promise.resolve({ outcome: 'created', league: { ...record } });
   }
 
   findLeague(code: string): Promise<LeagueRecord | undefined> {
@@ -104,12 +115,26 @@ export class MemoryStore implements Store {
     return Promise.resolve(this.membership(leagueId, playerId) !== undefined);
   }
 
-  joinLeague(leagueId: string, playerId: string, displayName: string): Promise<void> {
-    if (!this.leagues.has(leagueId)) return Promise.reject(new Error('Unknown league'));
+  joinLeague(
+    leagueId: string,
+    playerId: string,
+    displayName: string,
+    limits: LeagueLimits,
+  ): Promise<JoinResult> {
+    if (!this.leagues.has(leagueId)) return Promise.resolve('gone');
     const existing = this.membership(leagueId, playerId);
-    if (existing) existing.displayName = displayName;
-    else this.addMember(leagueId, playerId, displayName);
-    return Promise.resolve();
+    if (existing) {
+      existing.displayName = displayName;
+      return Promise.resolve('renamed');
+    }
+    if (this.membersOf(leagueId).length >= limits.membersPerLeague) {
+      return Promise.resolve('full');
+    }
+    if (this.leaguesOf(playerId) >= limits.leaguesPerPlayer) {
+      return Promise.resolve('tooManyLeagues');
+    }
+    this.addMember(leagueId, playerId, displayName);
+    return Promise.resolve('joined');
   }
 
   leaveLeague(leagueId: string, playerId: string): Promise<void> {
@@ -156,6 +181,10 @@ export class MemoryStore implements Store {
       return total;
     });
     return Promise.resolve(totals);
+  }
+
+  private leaguesOf(playerId: string): number {
+    return this.memberships.filter((each) => each.playerId === playerId).length;
   }
 
   private membersOf(leagueId: string): Membership[] {

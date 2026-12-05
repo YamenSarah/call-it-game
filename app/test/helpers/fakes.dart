@@ -196,11 +196,17 @@ const List<BoardRow> kTestBoardRows = [
 
 /// Leagues kept in memory, like the server would for one player.
 class FakeLeagueRepository implements LeagueRepository {
-  new({List<League> leagues = const [], this.fail = false})
-    : leagues = [...leagues];
+  new({
+    List<League> leagues = const [],
+    this.fail = false,
+    this.failList = false,
+  }) : leagues = [...leagues];
 
   final List<League> leagues;
   bool fail;
+
+  /// Fails only the list of the player's leagues.
+  bool failList;
   final List<String> requests = [];
 
   /// Invites the fake knows about, by code.
@@ -216,6 +222,7 @@ class FakeLeagueRepository implements LeagueRepository {
   Future<List<League>> mine() async {
     requests.add('mine');
     _check();
+    if (failList) throw LeagueRepositoryException(500);
     return [...leagues];
   }
 

@@ -55,8 +55,8 @@ const app: ConfigOptions = {
     app.get('/health', (_req, res) => {
       res.json({ ok: true });
     });
+    app.use('/api/leagues', leaguesRouter(leagues, store));
     app.use('/api', apiRouter(plays, store));
-    app.use('/api', leaguesRouter(leagues, store));
 
     if (existsSync(webDir)) {
       app.use(

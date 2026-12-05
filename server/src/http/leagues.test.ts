@@ -22,7 +22,7 @@ beforeEach(() => {
         .replace(/[0-7]/g, (d) => String(Number(d) + 2))}`,
   });
   app = express();
-  app.use('/api', leaguesRouter(leagues, store));
+  app.use('/api/leagues', leaguesRouter(leagues, store));
 });
 
 function guest() {

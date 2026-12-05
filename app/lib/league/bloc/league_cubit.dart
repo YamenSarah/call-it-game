@@ -122,6 +122,8 @@ class LeagueCubit extends Cubit<LeagueState> {
       );
     } on Object {
       emit(state.copyWith(status: LeagueStatus.failure));
+      // An invite can still be shown and joined without the list.
+      await _loadInvite();
       return;
     }
     await _loadInvite();
@@ -137,7 +139,8 @@ class LeagueCubit extends Cubit<LeagueState> {
   Future<void> _loadInvite() async {
     final code = state.inviteCode;
     if (code == null || state.invite != null) return;
-    final upper = code.toUpperCase();
+    // The server's form of a code: upper case, no spaces or dashes.
+    final upper = code.replaceAll(RegExp(r'[\s-]'), '').toUpperCase();
     if (state.leagues.any((league) => league.code == upper)) {
       // Already in it: just show that board.
       emit(state.copyWith(inviteCode: () => null, selected: () => upper));

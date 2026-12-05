@@ -1,5 +1,5 @@
 import { randomInt, randomUUID } from 'node:crypto';
-import type { LeagueRecord, LeagueTotal } from '../db/leagueStore.js';
+import type { LeagueLimits, LeagueRecord, LeagueTotal } from '../db/leagueStore.js';
 import type { Store } from '../db/store.js';
 import { isLocalDate } from '../plays/playService.js';
 import { dayNumber } from '../plays/streaks.js';
@@ -11,6 +11,11 @@ export const MAX_LEAGUES_PER_PLAYER = 10;
 export const MAX_MEMBERS = 50;
 export const MAX_LEAGUE_NAME = 32;
 export const MAX_DISPLAY_NAME = 20;
+const limits: LeagueLimits = {
+  leaguesPerPlayer: MAX_LEAGUES_PER_PLAYER,
+  membersPerLeague: MAX_MEMBERS,
+};
+const tooManyLeagues = `You can be in at most ${MAX_LEAGUES_PER_PLAYER} leagues`;
 
 export const periods = ['day', 'week', 'all'] as const;
 export type Period = (typeof periods)[number];
@@ -81,14 +86,17 @@ export class LeagueService {
   async create(playerId: string, name: string, displayName: string): Promise<MyLeague> {
     const leagueName = cleanName(name, MAX_LEAGUE_NAME, 'League name');
     const you = cleanName(displayName, MAX_DISPLAY_NAME, 'Your name');
-    await this.checkRoomFor(playerId);
     // A clash in 31^6 codes is rare; a few tries makes it vanishingly so.
     for (let attempt = 0; attempt < 5; attempt += 1) {
-      const league = await this.store.createLeague(
+      const result = await this.store.createLeague(
         { id: randomUUID(), code: this.newCode(), name: leagueName, ownerId: playerId },
         you,
+        limits,
       );
-      if (league) return { code: league.code, name: league.name, members: 1, you };
+      if (result.outcome === 'tooManyLeagues') throw new LeagueError(409, tooManyLeagues);
+      if (result.outcome === 'created') {
+        return { code: result.league.code, name: result.league.name, members: 1, you };
+      }
     }
     throw new Error('Could not find a free league code');
   }
@@ -103,14 +111,17 @@ export class LeagueService {
   async join(playerId: string, code: string, displayName: string): Promise<MyLeague> {
     const you = cleanName(displayName, MAX_DISPLAY_NAME, 'Your name');
     const league = await this.find(code);
-    if (!(await this.store.isMember(league.id, playerId))) {
-      await this.checkRoomFor(playerId);
-      if ((await this.store.memberCount(league.id)) >= MAX_MEMBERS) {
+    switch (await this.store.joinLeague(league.id, playerId, you, limits)) {
+      case 'gone':
+        throw new LeagueError(404, 'No league with that invite code');
+      case 'full':
         throw new LeagueError(409, 'This league is full');
-      }
+      case 'tooManyLeagues':
+        throw new LeagueError(409, tooManyLeagues);
+      case 'joined':
+      case 'renamed':
+        return { ...(await this.view(league)), you };
     }
-    await this.store.joinLeague(league.id, playerId, you);
-    return { ...(await this.view(league)), you };
   }
 
   async leave(playerId: string, code: string): Promise<void> {
@@ -170,12 +181,6 @@ export class LeagueService {
     return league;
   }
 
-  private async checkRoomFor(playerId: string): Promise<void> {
-    if ((await this.store.playerLeagues(playerId)).length >= MAX_LEAGUES_PER_PLAYER) {
-      throw new LeagueError(409, `You can be in at most ${MAX_LEAGUES_PER_PLAYER} leagues`);
-    }
-  }
-
   private async view(league: LeagueRecord): Promise<LeagueView> {
     return {
       code: league.code,
@@ -201,8 +206,12 @@ export function normalizeCode(code: string): string | undefined {
 
 /** Trims, folds runs of whitespace and drops control characters. */
 export function cleanName(raw: string, max: number, what: string): string {
-  // eslint-disable-next-line no-control-regex
-  const name = raw.replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e]/g, '');
+  // Keeps U+200D, the joiner inside emoji like 👩‍⚕️.
+  const name = raw.replace(
+    // eslint-disable-next-line no-control-regex
+    /[\u0000-\u001f\u007f-\u009f\u200b\u200c\u200e\u200f\u2028-\u202e]/g,
+    '',
+  );
   const folded = name.replace(/\s+/g, ' ').trim();
   if (folded.length === 0) throw new LeagueError(400, `${what} is empty`);
   if (Array.from(new Intl.Segmenter().segment(folded)).length > max) {

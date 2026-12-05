@@ -196,9 +196,20 @@ void main() {
       expect(cubit.state.board?.code, 'H8VW4N');
     });
 
+    test('an invite still shows when the league list fails', () async {
+      final cubit = LeagueCubit(
+        repository: FakeLeagueRepository(failList: true),
+        inviteCode: 'H8VW4N',
+      );
+      addTearDown(cubit.close);
+      await cubit.load();
+      expect(cubit.state.status, LeagueStatus.failure);
+      expect(cubit.state.invite?.name, 'MS3s');
+    });
+
     test('an invite to a league the player is in just shows it', () async {
       final repo = FakeLeagueRepository(leagues: kTestLeagues);
-      final cubit = LeagueCubit(repository: repo, inviteCode: 'p3rt9z');
+      final cubit = LeagueCubit(repository: repo, inviteCode: 'p3r-t9z');
       addTearDown(cubit.close);
       await cubit.load();
       expect(cubit.state.inviteCode, isNull);

@@ -21,7 +21,8 @@ const boardQuery = z.object({
 });
 
 /**
- * League endpoints under /api/leagues. Creating or joining makes a guest
+ * League endpoints, mounted at /api/leagues ahead of the other /api routes
+ * so their smaller body limit applies. Creating or joining makes a guest
  * player if the visitor has none, so an invite link works on a first visit.
  */
 export function leaguesRouter(leagues: LeagueService, store: Store): express.Router {
@@ -31,7 +32,7 @@ export function leaguesRouter(leagues: LeagueService, store: Store): express.Rou
   const knownPlayer = guestPlayer(store, { create: false });
 
   router.get(
-    '/leagues',
+    '/',
     knownPlayer,
     handle(async (req, res) => {
       res.setHeader('Cache-Control', 'no-store');
@@ -40,7 +41,7 @@ export function leaguesRouter(leagues: LeagueService, store: Store): express.Rou
   );
 
   router.post(
-    '/leagues',
+    '/',
     newOrKnownPlayer,
     handle(async (req, res) => {
       const body = createBody.safeParse(req.body);
@@ -55,7 +56,7 @@ export function leaguesRouter(leagues: LeagueService, store: Store): express.Rou
 
   // Joining comes before /:code so "join" is never read as a code.
   router.post(
-    '/leagues/join',
+    '/join',
     newOrKnownPlayer,
     handle(async (req, res) => {
       const body = joinBody.safeParse(req.body);
@@ -69,7 +70,7 @@ export function leaguesRouter(leagues: LeagueService, store: Store): express.Rou
 
   // What an invite link shows before joining: the name and head count only.
   router.get(
-    '/leagues/:code',
+    '/:code',
     handle(async (req, res) => {
       res.setHeader('Cache-Control', 'no-store');
       res.json(await leagues.preview(req.params.code ?? ''));
@@ -77,7 +78,7 @@ export function leaguesRouter(leagues: LeagueService, store: Store): express.Rou
   );
 
   router.get(
-    '/leagues/:code/board',
+    '/:code/board',
     knownPlayer,
     handle(async (req, res) => {
       const query = boardQuery.safeParse(req.query);
@@ -98,7 +99,7 @@ export function leaguesRouter(leagues: LeagueService, store: Store): express.Rou
   );
 
   router.delete(
-    '/leagues/:code/membership',
+    '/:code/membership',
     knownPlayer,
     handle(async (req, res) => {
       if (!req.playerId) {
