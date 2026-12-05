@@ -17,6 +17,11 @@
   `specialty` values map to stamps in `stampOfSpecialty`, and a test fails if a case uses an
   unmapped specialty.
 
+- **First-shift tour.** A new player gets five short, skippable pages after their first opening
+  scene: one patient a day, rank and XP (with their own rank), the shift streak and call-out, the
+  locker, and leagues. It shows once (`tour_seen` on the device) and comes back from How to play
+  ("Ranks, streaks and the locker").
+
 ### Changed
 
 - **The share grid sits right under the result on the debrief,** above the new XP and locker

@@ -8,11 +8,13 @@ import 'package:app/daily_case/view/case_page.dart';
 import 'package:app/league/bloc/league_cubit.dart';
 import 'package:app/league/view/league_sheet.dart';
 import 'package:app/menu/view/how_to_play_sheet.dart';
+import 'package:app/menu/view/tour_sheet.dart';
 import 'package:app/office/bloc/office_cubit.dart';
 import 'package:app/office/office_game.dart';
 import 'package:app/office/view/scene_banner.dart';
 import 'package:app/office/view/today_card.dart';
 import 'package:app/settings/bloc/settings_cubit.dart';
+import 'package:app/settings/data/settings_repository.dart';
 import 'package:app/settings/view/settings_sheet.dart';
 import 'package:app/stats/bloc/stats_cubit.dart';
 import 'package:app/stats/view/stats_sheet.dart';
@@ -59,6 +61,9 @@ class OfficePage extends StatefulWidget {
 class _OfficePageState extends State<OfficePage> {
   bool _entered = false;
 
+  /// The tour opened (or was ruled out) this visit.
+  bool _tourHandled = false;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -79,9 +84,37 @@ class _OfficePageState extends State<OfficePage> {
           ),
         );
       }
+      // The invite comes first; the tour waits for another visit.
+      _tourHandled = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) unawaited(LeagueSheet.show(context));
       });
+    }
+    WidgetsBinding.instance.addPostFrameCallback((_) => _maybeShowTour());
+  }
+
+  /// A new player gets the first-shift tour once, after the opening scene
+  /// (so it never covers it) and once their saved settings say they
+  /// haven't seen it.
+  void _maybeShowTour() {
+    if (_tourHandled || !mounted) return;
+    final settings = context.read<SettingsCubit>().state;
+    if (!settings.loaded) return;
+    if (settings.tourSeen ||
+        context.read<OfficeCubit>().state.phase == OfficePhase.intro) {
+      if (settings.tourSeen) _tourHandled = true;
+      return;
+    }
+    _tourHandled = true;
+    unawaited(_showTour());
+  }
+
+  Future<void> _showTour() async {
+    await TourSheet.show(context);
+    if (mounted) {
+      unawaited(
+        context.read<SettingsCubit>().set(Setting.tourSeen, value: true),
+      );
     }
   }
 
@@ -103,7 +136,7 @@ class _OfficePageState extends State<OfficePage> {
       'league' => LeagueSheet.show(context),
       'stats' => StatsSheet.show(context),
       'locker' => LockerSheet.show(context),
-      'help' => HowToPlaySheet.show(context),
+      'help' => HowToPlaySheet.show(context, onTour: _showTour),
       _ => SettingsSheet.show(context),
     });
   }
@@ -125,12 +158,24 @@ class _OfficePageState extends State<OfficePage> {
         PixelTabBar(tabs: OfficePage.tabs, onSelected: _openTab),
       ],
     );
-    return BlocListener<SettingsCubit, SettingsState>(
-      listenWhen: (before, after) =>
-          before.reducedMotion != after.reducedMotion,
-      listener: (context, _) => context.read<OfficeCubit>().setReducedMotion(
-        reducedMotion: _reducedMotion(context),
-      ),
+    return MultiBlocListener(
+      listeners: [
+        BlocListener<SettingsCubit, SettingsState>(
+          listenWhen: (before, after) =>
+              before.reducedMotion != after.reducedMotion,
+          listener: (context, _) => context
+              .read<OfficeCubit>()
+              .setReducedMotion(reducedMotion: _reducedMotion(context)),
+        ),
+        BlocListener<SettingsCubit, SettingsState>(
+          listenWhen: (before, after) => before.loaded != after.loaded,
+          listener: (_, _) => _maybeShowTour(),
+        ),
+        BlocListener<OfficeCubit, OfficeState>(
+          listenWhen: (before, after) => before.phase != after.phase,
+          listener: (_, _) => _maybeShowTour(),
+        ),
+      ],
       child: Scaffold(
         body: SafeArea(
           child: LayoutBuilder(

@@ -27,7 +27,10 @@ void main() {
         repository: MemorySettingsRepository(reducedMotion: true),
       ),
       act: (cubit) => cubit.load(),
-      expect: () => const [SettingsState(reducedMotion: true)],
+      expect: () => const [
+        SettingsState(reducedMotion: true),
+        SettingsState(reducedMotion: true, loaded: true),
+      ],
     );
 
     test('saves a change', () async {
@@ -50,7 +53,7 @@ void main() {
       addTearDown(cubit.close);
 
       await cubit.load();
-      expect(cubit.state, const SettingsState());
+      expect(cubit.state, const SettingsState(loaded: true));
       await cubit.setReducedMotion(value: true);
       expect(cubit.state.reducedMotion, isTrue);
     });
