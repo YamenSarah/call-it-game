@@ -1,3 +1,4 @@
+import 'package:app/career/view/career_panel.dart';
 import 'package:app/daily_case/bloc/case_bloc.dart';
 import 'package:app/daily_case/models/case_models.dart';
 import 'package:app/daily_case/share/share_grid.dart';
@@ -10,8 +11,9 @@ import 'package:app/ui/widgets/pixel_toast.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The end of the case: result label, diagnosis, score, hearts lost, the
-/// share grid with a copy button, then the teaching pearl.
+/// The end of the case: result label, diagnosis, score, hearts lost, XP
+/// earned and the rank (or a promotion), the share grid with a copy
+/// button, then the teaching pearl.
 class DebriefPanel extends StatelessWidget {
   const new({required this.state, this.today, super.key});
 
@@ -99,6 +101,14 @@ class DebriefPanel extends StatelessWidget {
             ],
           ),
         ),
+        if (debrief.career case final career?) ...[
+          const SizedBox(height: Space.s),
+          CareerPanel(
+            career: career,
+            xpGained: debrief.xpGained,
+            rankUp: debrief.rankUp,
+          ),
+        ],
         const SizedBox(height: Space.s),
         _ShareCard(state: state, debrief: debrief, today: today),
         const SizedBox(height: Space.s),

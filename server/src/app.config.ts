@@ -11,6 +11,7 @@ import { diagnoses } from './diagnoses/diagnosisList.js';
 import { diagnosesRouter } from './http/diagnoses.js';
 import { previewEnabled, previewPage, previewRouter } from './http/preview.js';
 import { PlayService } from './plays/playService.js';
+import { spaRoute } from './http/spaRoute.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, '../..');
@@ -77,8 +78,10 @@ const app: ConfigOptions = {
           },
         }),
       );
-      // Single-page app: unknown paths fall back to the Flutter shell.
-      app.get(/^\/(?!api\/).*/, (_req, res) => {
+      // Single-page app: unknown pages fall back to the Flutter shell. A
+      // missing file (a path with an extension, or anything under /assets/)
+      // is a 404, never the shell: an audio player handed HTML fails silently.
+      app.get(spaRoute, (_req, res) => {
         res.setHeader('Cache-Control', 'no-cache');
         res.sendFile(path.join(webDir, 'index.html'));
       });
