@@ -1,0 +1,78 @@
+{
+  "id": "cat-scratch-disease-kitten",
+  "version": 1,
+  "status": "in_review",
+  "specialty": "infectious disease",
+  "difficulty": "zebra",
+  "patient": {
+    "age": 27,
+    "sex": "female"
+  },
+  "patientLook": "woman_ponytail",
+  "symptoms": [
+    "fever"
+  ],
+  "chiefComplaint": "27-year-old woman with a sore lump in her armpit a month after adopting a very enthusiastic kitten",
+  "vitals": {
+    "HR": "84",
+    "BP": "116/72",
+    "RR": "14",
+    "SpO2": "99%",
+    "T": "37.8"
+  },
+  "tokens": 5,
+  "cards": [
+    {
+      "type": "history",
+      "label": "History",
+      "finding": "The kitten scratches her arms daily. A small bump came up on her right forearm two weeks ago. Low fevers and tired.",
+      "keyClue": "scratches her arms daily"
+    },
+    {
+      "type": "exam",
+      "label": "Exam",
+      "finding": "Healing papule on the right forearm; single tender 3 cm lymph node in the right armpit.",
+      "keyClue": "single tender 3 cm lymph node"
+    },
+    {
+      "type": "labs",
+      "label": "Labs",
+      "finding": "Blood count normal, ESR 34 mm/h.",
+      "keyClue": "Blood count normal"
+    },
+    {
+      "type": "imaging",
+      "label": "Armpit ultrasound",
+      "finding": "Enlarged node, no abscess.",
+      "keyClue": "no abscess"
+    },
+    {
+      "type": "test",
+      "label": "Bartonella serology",
+      "finding": "Bartonella henselae IgG 1:512.",
+      "keyClue": "Bartonella henselae IgG 1:512"
+    }
+  ],
+  "answers": {
+    "accepted": [
+      "cat-scratch disease",
+      "cat scratch disease",
+      "cat scratch fever",
+      "Bartonella henselae infection",
+      "bartonellosis"
+    ],
+    "nearMiss": [
+      "lymphadenitis",
+      "lymphadenopathy",
+      "regional lymphadenitis"
+    ]
+  },
+  "diagnosis": "Cat-scratch disease",
+  "pearl": "One swollen node draining a scratch weeks after kitten contact is cat-scratch disease; kittens carry Bartonella more than adult cats. It usually settles alone; azithromycin can shrink the node faster. The kitten can stay.",
+  "author": "Call It case team",
+  "reviewers": [],
+  "sources": [
+    "CDC. Clinical Overview of Cat-scratch Disease",
+    "Bass JW et al. Azithromycin for cat-scratch disease: a prospective randomized double-blind placebo-controlled study. Pediatr Infect Dis J 1998"
+  ]
+}

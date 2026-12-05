@@ -18,22 +18,36 @@ abstract interface class CaseRepository {
 }
 
 class HttpCaseRepository implements CaseRepository {
-  new({required this._baseUri, http.Client? client, DateTime Function()? now})
-    : _client = client ?? http.Client(),
-      _now = now ?? DateTime.now;
+  new({
+    required this._baseUri,
+    http.Client? client,
+    DateTime Function()? now,
+    this.previewCaseId,
+  }) : _client = client ?? http.Client(),
+       _now = now ?? DateTime.now;
 
   final Uri _baseUri;
   final http.Client _client;
   final DateTime Function() _now;
 
+  /// Staging's case preview (`/?case=<id>`, linked from `/preview`): play
+  /// this case instead of today's, in a fresh play the server doesn't save.
+  /// Only a server with `CASE_PREVIEW=on` answers these calls.
+  final String? previewCaseId;
+
   /// Sends the player's local date, so the case changes at their midnight
   /// and the play is filed under the same day the stats ask for.
   @override
   Future<CaseView> fetchToday() async {
+    final preview = previewCaseId;
     final response = await _client.get(
-      _baseUri
-          .resolve('/api/cases/today')
-          .replace(queryParameters: {'date': localDateParam(_now())}),
+      preview != null
+          ? _baseUri.resolve(
+              '/api/preview/cases/${Uri.encodeComponent(preview)}',
+            )
+          : _baseUri
+                .resolve('/api/cases/today')
+                .replace(queryParameters: {'date': localDateParam(_now())}),
     );
     _check(response);
     return CaseView.fromJson(jsonDecode(response.body) as Map<String, dynamic>);
@@ -46,7 +60,11 @@ class HttpCaseRepository implements CaseRepository {
     required List<CardType> flipped,
   }) async {
     final response = await _client.post(
-      _baseUri.resolve('/api/plays/$playId/call'),
+      _baseUri.resolve(
+        previewCaseId != null
+            ? '/api/preview/plays/$playId/call'
+            : '/api/plays/$playId/call',
+      ),
       headers: {'content-type': 'application/json'},
       body: jsonEncode({
         'answer': answer,

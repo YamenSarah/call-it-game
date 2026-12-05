@@ -1,0 +1,79 @@
+{
+  "id": "bells-palsy-dress-fitting",
+  "version": 1,
+  "status": "in_review",
+  "specialty": "neurology",
+  "difficulty": "horse",
+  "patient": {
+    "age": 29,
+    "sex": "female"
+  },
+  "patientLook": "woman_ponytail",
+  "symptoms": [
+    "brain"
+  ],
+  "chiefComplaint": "29-year-old woman who noticed in her wedding-dress fitting selfie that only half her face is smiling",
+  "vitals": {
+    "HR": "78",
+    "BP": "118/74",
+    "RR": "14",
+    "SpO2": "99%",
+    "T": "36.8"
+  },
+  "tokens": 5,
+  "cards": [
+    {
+      "type": "history",
+      "label": "History",
+      "finding": "Ached behind the left ear yesterday. Coffee dribbles out of the left side of her mouth. No weakness or numbness anywhere else.",
+      "keyClue": "Ached behind the left ear"
+    },
+    {
+      "type": "exam",
+      "label": "Exam",
+      "finding": "Left face droops including the forehead; can't raise the left eyebrow or fully close the left eye.",
+      "keyClue": "including the forehead"
+    },
+    {
+      "type": "labs",
+      "label": "Labs",
+      "finding": "Glucose and blood count normal.",
+      "keyClue": "Glucose and blood count normal"
+    },
+    {
+      "type": "imaging",
+      "label": "CT head",
+      "finding": "Normal.",
+      "keyClue": "Normal"
+    },
+    {
+      "type": "test",
+      "label": "Otoscopy",
+      "finding": "No vesicles in the ear canal; eardrums normal.",
+      "keyClue": "No vesicles"
+    }
+  ],
+  "answers": {
+    "accepted": [
+      "Bell's palsy",
+      "Bell palsy",
+      "Bells palsy",
+      "idiopathic facial palsy",
+      "idiopathic facial nerve palsy"
+    ],
+    "nearMiss": [
+      "facial nerve palsy",
+      "facial palsy",
+      "peripheral facial palsy",
+      "CN VII palsy",
+      "seventh nerve palsy"
+    ]
+  },
+  "diagnosis": "Bell palsy",
+  "pearl": "A weak forehead means the facial nerve itself, not a stroke, because the forehead is wired from both sides of the brain. Steroids within 72 hours and eye protection; most recover fully, often before the wedding.",
+  "author": "Call It case team",
+  "reviewers": [],
+  "sources": [
+    "Baugh RF et al. Clinical Practice Guideline: Bell's Palsy. Otolaryngol Head Neck Surg 2013"
+  ]
+}

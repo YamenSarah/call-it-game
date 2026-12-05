@@ -19,7 +19,12 @@ Future<void> main() async {
     // Without a DSN it behaves like a plain http.Client.
     final client = SentryHttpClient();
     return App(
-      caseRepository: HttpCaseRepository(baseUri: baseUri, client: client),
+      caseRepository: HttpCaseRepository(
+        baseUri: baseUri,
+        client: client,
+        // `/?case=<id>` plays one case from staging's preview (`/preview`).
+        previewCaseId: Uri.base.queryParameters['case'],
+      ),
       diagnosisRepository: HttpDiagnosisRepository(
         baseUri: baseUri,
         client: client,

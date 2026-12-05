@@ -98,7 +98,17 @@ void main() {
         final patient = game.world.descendants().whereType<Patient>().single;
 
         // kTestCase is a "62-year-old man with crushing chest pain".
-        expect(patient.look, PatientLook.olderMan);
+        expect(
+          patient.look,
+          PatientLook.resolve(
+            caseId: kTestCase.id,
+            chiefComplaint: kTestCase.chiefComplaint,
+          ),
+        );
+        expect(
+          patient.look,
+          isIn([PatientLook.olderMan, PatientLook.olderManBald]),
+        );
       },
     );
   });
@@ -183,12 +193,32 @@ void main() {
       PatientLook from(String complaint) =>
           PatientLook.resolve(caseId: 'c', chiefComplaint: complaint);
 
-      expect(from('70-year-old woman with dyspnea'), PatientLook.olderWoman);
-      expect(from('34-year-old man with a cough'), PatientLook.manDarkHair);
-      expect(from('A 58-year-old male smoker'), PatientLook.olderMan);
+      expect(
+        from('70-year-old woman with dyspnea'),
+        isIn([PatientLook.olderWoman, PatientLook.olderWomanGlasses]),
+      );
+      expect(
+        from('34-year-old man with a cough'),
+        isIn([
+          PatientLook.manDarkHair,
+          PatientLook.youngManCurly,
+          PatientLook.manGlasses,
+          PatientLook.manBeard,
+        ]),
+      );
+      expect(
+        from('A 58-year-old male smoker'),
+        isIn([PatientLook.olderMan, PatientLook.olderManBald]),
+      );
       expect(
         from('25-year-old woman with headache'),
-        isIn([PatientLook.youngWoman, PatientLook.womanBob]),
+        isIn([
+          PatientLook.youngWoman,
+          PatientLook.womanBob,
+          PatientLook.womanCurly,
+          PatientLook.womanHijab,
+          PatientLook.womanPonytail,
+        ]),
       );
     });
 
@@ -196,6 +226,10 @@ void main() {
       expect(
         PatientLook.resolve(caseId: 'x', name: 'young_woman'),
         PatientLook.youngWoman,
+      );
+      expect(
+        PatientLook.resolve(caseId: 'x', name: 'woman_hijab'),
+        PatientLook.womanHijab,
       );
       expect(
         PatientLook.resolve(caseId: 'abc', name: 'unknown'),

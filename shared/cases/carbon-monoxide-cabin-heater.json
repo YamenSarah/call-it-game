@@ -1,0 +1,77 @@
+{
+  "id": "carbon-monoxide-cabin-heater",
+  "version": 1,
+  "status": "in_review",
+  "specialty": "emergency medicine",
+  "difficulty": "horse",
+  "patient": {
+    "age": 41,
+    "sex": "male"
+  },
+  "patientLook": "man_glasses",
+  "symptoms": [
+    "headache"
+  ],
+  "chiefComplaint": "41-year-old man whose whole family has had morning headaches since they rented a \"rustic, charming\" cabin with a vintage gas heater",
+  "vitals": {
+    "HR": "98",
+    "BP": "132/80",
+    "RR": "18",
+    "SpO2": "99%",
+    "T": "36.8"
+  },
+  "tokens": 5,
+  "cards": [
+    {
+      "type": "history",
+      "label": "History",
+      "finding": "Headaches ease after he leaves for work and come back at night. His wife and both kids have them too.",
+      "keyClue": "ease after he leaves for work"
+    },
+    {
+      "type": "exam",
+      "label": "Exam",
+      "finding": "Slow on serial sevens. No focal signs, no fever, no neck stiffness.",
+      "keyClue": "no neck stiffness"
+    },
+    {
+      "type": "labs",
+      "label": "Labs",
+      "finding": "Troponin and glucose normal. Lactate 2.6 mmol/L.",
+      "keyClue": "Lactate 2.6 mmol/L"
+    },
+    {
+      "type": "imaging",
+      "label": "CT head",
+      "finding": "Normal.",
+      "keyClue": "Normal"
+    },
+    {
+      "type": "test",
+      "label": "Co-oximetry",
+      "finding": "Carboxyhemoglobin 22% (normal under 3% in a non-smoker).",
+      "keyClue": "Carboxyhemoglobin 22%"
+    }
+  ],
+  "answers": {
+    "accepted": [
+      "carbon monoxide poisoning",
+      "CO poisoning",
+      "carbon monoxide toxicity",
+      "carbon monoxide intoxication",
+      "carboxyhemoglobinemia"
+    ],
+    "nearMiss": [
+      "toxic exposure",
+      "gas poisoning"
+    ]
+  },
+  "diagnosis": "Carbon monoxide poisoning",
+  "pearl": "Pulse oximetry reads normal in CO poisoning because it can't tell carboxyhemoglobin from oxyhemoglobin. A household with headaches that ease away from home is the clue; give 100% oxygen and get the heater checked.",
+  "author": "Call It case team",
+  "reviewers": [],
+  "sources": [
+    "ACEP Clinical Policy: Critical Issues in the Evaluation and Management of Adult Patients Presenting to the ED with Acute Carbon Monoxide Poisoning (2017)",
+    "Rose JJ et al. Carbon Monoxide Poisoning. Am J Respir Crit Care Med 2017"
+  ]
+}
