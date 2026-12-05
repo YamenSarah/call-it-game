@@ -43,6 +43,21 @@ const CaseView kTestCase = CaseView(
   ],
 );
 
+extension CaseViewProgress on CaseView {
+  /// This case as a reload sees it, with saved [progress].
+  CaseView copyWithProgress(CaseProgress progress) => CaseView(
+    id: id,
+    playId: playId,
+    chiefComplaint: chiefComplaint,
+    vitals: vitals,
+    cards: cards,
+    tokens: tokens,
+    patient: patient,
+    symptoms: symptoms,
+    progress: progress,
+  );
+}
+
 const Debrief kTestDebrief = Debrief(
   diagnosis: 'Inferior STEMI',
   pearl: 'Inferior ST elevation with reciprocal changes is a STEMI.',
@@ -87,6 +102,20 @@ class FakeCaseRepository implements CaseRepository {
 
   final CaseView caseView;
   final List<String> calls = [];
+  final List<CardType> flips = [];
+
+  /// How many flips to fail before taking one, like a flaky network.
+  int failFlips = 0;
+
+  @override
+  Future<void> flip({required String playId, required CardType card}) async {
+    if (failFlips > 0) {
+      failFlips -= 1;
+      throw Exception('offline');
+    }
+    flips.add(card);
+  }
+
   int _wrong = 0;
 
   @override

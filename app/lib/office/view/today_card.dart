@@ -24,7 +24,9 @@ class TodayCard extends StatelessWidget {
         CaseStatus.failure => (null, null, null),
         CaseStatus.debrief => ('Done', PixelBoxStyle.sage, 'See debrief'),
         CaseStatus.playing || CaseStatus.calling =>
-          state.flipped.isEmpty
+          state.flipped.isEmpty &&
+                  state.heartsLost == 0 &&
+                  state.nearMisses == 0
               ? ('New', PixelBoxStyle.warning, 'See patient')
               : ('In progress', PixelBoxStyle.warning, 'Back to patient'),
       };

@@ -226,6 +226,49 @@ describe('POST /api/plays/:playId/call', () => {
   });
 });
 
+describe('POST /api/plays/:playId/flip', () => {
+  it('keeps flipped cards across a reload and scores them', async () => {
+    const agent = guest();
+    const playId = await startPlay(agent);
+    await agent
+      .post(`/api/plays/${playId}/flip`)
+      .send({ card: 'labs' })
+      .expect(200, { flipped: ['labs'] });
+    await agent
+      .post(`/api/plays/${playId}/flip`)
+      .send({ card: 'labs' })
+      .expect(200, { flipped: ['labs'] });
+    await agent
+      .post(`/api/plays/${playId}/flip`)
+      .send({ card: 'test' })
+      .expect(200, { flipped: ['labs', 'test'] });
+
+    const reloaded = await agent.get(`/api/cases/today?date=${TODAY}`).expect(200);
+    expect(reloaded.body).toMatchObject({
+      progress: { flipped: ['labs', 'test'], wrong: 0, finished: false },
+    });
+
+    // The reloaded app sends no flips; the server still counts both.
+    const res = await agent
+      .post(`/api/plays/${playId}/call`)
+      .send({ answer: 'stemi', flipped: [] })
+      .expect(200);
+    expect(res.body).toMatchObject({ debrief: { score: 80 } });
+
+    const done = await agent.get(`/api/cases/today?date=${TODAY}`).expect(200);
+    expect(done.body).toMatchObject({
+      progress: { flipped: ['labs', 'test'], finished: true, debrief: { score: 80 } },
+    });
+    await agent.post(`/api/plays/${playId}/flip`).send({ card: 'exam' }).expect(409);
+  });
+
+  it("refuses another player's play and a bad card", async () => {
+    const playId = await startPlay(guest());
+    await guest().post(`/api/plays/${playId}/flip`).send({ card: 'labs' }).expect(404);
+    await guest().post(`/api/plays/${playId}/flip`).send({ card: 'xray' }).expect(400);
+  });
+});
+
 describe('GET /api/me/stats', () => {
   it('starts empty for a new guest', async () => {
     const res = await guest().get('/api/me/stats?date=2026-12-02').expect(200);

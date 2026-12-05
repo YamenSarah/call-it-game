@@ -16,6 +16,7 @@ final class CaseState extends Equatable {
     this.lastVerdict,
     this.calls = const [],
     this.debrief,
+    this.earlierNearMisses = 0,
   });
 
   final CaseStatus status;
@@ -32,6 +33,9 @@ final class CaseState extends Equatable {
   final List<CallAttempt> calls;
   final Debrief? debrief;
 
+  /// Near misses called before a reload, which [calls] no longer lists.
+  final int earlierNearMisses;
+
   bool isFlipped(CardType type) => flipped.contains(type);
 
   /// The most recent call, for the feedback line under the findings.
@@ -40,6 +44,7 @@ final class CaseState extends Equatable {
   int get heartsLost => CaseBloc.startingHearts - hearts;
 
   int get nearMisses =>
+      earlierNearMisses +
       calls.where((call) => call.verdict == CallVerdict.nearMiss).length;
 
   CaseState copyWith({
@@ -62,6 +67,7 @@ final class CaseState extends Equatable {
     lastVerdict: lastVerdict ?? this.lastVerdict,
     calls: calls ?? this.calls,
     debrief: debrief ?? this.debrief,
+    earlierNearMisses: earlierNearMisses,
   );
 
   @override
@@ -75,5 +81,6 @@ final class CaseState extends Equatable {
     lastVerdict,
     calls,
     debrief,
+    earlierNearMisses,
   ];
 }

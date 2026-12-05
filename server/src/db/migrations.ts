@@ -30,4 +30,9 @@ export const migrations: readonly { id: number; name: string; sql: string }[] = 
       );
     `,
   },
+  {
+    id: 2,
+    name: 'flipped cards on plays',
+    sql: `ALTER TABLE plays ADD COLUMN cards text[] NOT NULL DEFAULT '{}';`,
+  },
 ];

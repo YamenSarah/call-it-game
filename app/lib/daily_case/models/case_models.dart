@@ -12,6 +12,14 @@ enum CardType {
 
   static CardType fromJson(String value) =>
       CardType.values.firstWhere((type) => type.name == value);
+
+  /// Null for a name this app doesn't know.
+  static CardType? tryParse(String value) {
+    for (final type in values) {
+      if (type.name == value) return type;
+    }
+    return null;
+  }
 }
 
 /// One face-down workup card. [finding] is shown once the card is played.
@@ -46,9 +54,13 @@ class CaseView extends Equatable {
     this.tokens = 5,
     this.patient,
     this.symptoms = const [],
+    this.progress,
   });
 
   factory fromJson(Map<String, dynamic> json) => CaseView(
+    progress: json['progress'] == null
+        ? null
+        : CaseProgress.fromJson(json['progress'] as Map<String, dynamic>),
     id: json['id'] as String,
     playId: json['playId'] as String,
     chiefComplaint: json['chiefComplaint'] as String,
@@ -81,6 +93,10 @@ class CaseView extends Equatable {
   /// the patient's face or body (art/STYLE.md).
   final List<SymptomIcon> symptoms;
 
+  /// Where this player already is in the case, saved by the server, so a
+  /// reload picks up instead of starting over. Null for a fresh play.
+  final CaseProgress? progress;
+
   @override
   List<Object?> get props => [
     id,
@@ -91,7 +107,41 @@ class CaseView extends Equatable {
     tokens,
     patient,
     symptoms,
+    progress,
   ];
+}
+
+/// The server's record of a play so far.
+class CaseProgress extends Equatable {
+  const new({
+    this.flipped = const [],
+    this.wrong = 0,
+    this.nearMisses = 0,
+    this.debrief,
+  });
+
+  factory fromJson(Map<String, dynamic> json) => CaseProgress(
+    flipped: [
+      for (final name in json['flipped'] as List<dynamic>? ?? const [])
+        ?CardType.tryParse(name as String),
+    ],
+    wrong: json['wrong'] as int? ?? 0,
+    nearMisses: json['nearMisses'] as int? ?? 0,
+    debrief: json['debrief'] == null
+        ? null
+        : Debrief.fromJson(json['debrief'] as Map<String, dynamic>),
+  );
+
+  /// Cards flipped, in order.
+  final List<CardType> flipped;
+  final int wrong;
+  final int nearMisses;
+
+  /// Present once the case is over.
+  final Debrief? debrief;
+
+  @override
+  List<Object?> get props => [flipped, wrong, nearMisses, debrief];
 }
 
 /// Symptom bubbles the bedside can show. The name is the JSON value and the
@@ -168,6 +218,7 @@ class Debrief extends Equatable {
     required this.author,
     required this.score,
     required this.label,
+    this.solved,
     this.xpGained = 0,
     this.career,
     this.rankUp = false,
@@ -180,6 +231,7 @@ class Debrief extends Equatable {
     author: json['author'] as String,
     score: json['score'] as int,
     label: json['label'] as String,
+    solved: json['solved'] as bool?,
     xpGained: json['xpGained'] as int? ?? 0,
     career: json['career'] == null
         ? null
@@ -198,6 +250,9 @@ class Debrief extends Equatable {
   /// The server's result label: "Sharp call", "Solid workup", "Got there"
   /// or "Transferred".
   final String label;
+
+  /// Whether the right diagnosis was called; null from an older server.
+  final bool? solved;
 
   /// XP this case added (its score).
   final int xpGained;
@@ -219,6 +274,7 @@ class Debrief extends Equatable {
     author,
     score,
     label,
+    solved,
     xpGained,
     career,
     rankUp,

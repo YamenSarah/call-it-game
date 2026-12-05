@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { cardTypes, type Case, toCaseView } from '../cases/caseSchema.js';
 import type { CaseStore } from '../cases/caseStore.js';
 import { MemoryStore } from '../db/memoryStore.js';
-import { PlayError, PlayService } from '../plays/playService.js';
+import { PlayError, PlayService, type Progress } from '../plays/playService.js';
 
 /**
  * Case preview, for staging only (CASE_PREVIEW=on, docs/deploy.md). It lets
@@ -94,7 +94,7 @@ export function previewRouter(all: Case[]): express.Router {
       await store.createPlay({ id, playerId, caseId: caseData.id, date: id });
       res.json({
         ...toCaseView(caseData, id),
-        progress: { wrong: 0, nearMisses: 0, finished: false },
+        progress: { flipped: [], wrong: 0, nearMisses: 0, finished: false } satisfies Progress,
         preview: true,
       });
     })().catch(next);

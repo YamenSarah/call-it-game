@@ -20,6 +20,8 @@ export interface Debrief {
   author: string;
   score: number;
   label: string;
+  /** Whether the right diagnosis was called (a 0 score can still be solved). */
+  solved: boolean;
   /** XP this case added: its score. */
   xpGained: number;
   /** The career after this case. */
@@ -38,6 +40,8 @@ export interface CallOutcome {
 
 /** Where the player is in today's case, so a reload resumes instead of restarting. */
 export interface Progress {
+  /** Cards flipped so far, in the order they were flipped. */
+  flipped: CardType[];
   wrong: number;
   nearMisses: number;
   finished: boolean;
@@ -133,35 +137,81 @@ export class PlayService {
     answer: string,
     flipped: CardType[],
   ): Promise<CallOutcome> {
-    const play = playerId ? await this.store.getPlay(playId) : undefined;
-    // Someone else's play looks the same as a missing one.
-    if (!play || play.playerId !== playerId) throw new PlayError(404, 'Unknown play');
-    if (play.finishedAt) throw new PlayError(409, 'This case is already over');
-    const caseData = await this.cases.get(play.caseId);
-    if (!caseData) throw new PlayError(404, 'Unknown case');
+    let play = await this.ownPlay(playerId, playId);
+    for (let attempt = 0; ; attempt++) {
+      if (play.finishedAt) throw new PlayError(409, 'This case is already over');
+      const caseData = await this.cases.get(play.caseId);
+      if (!caseData) throw new PlayError(404, 'Unknown case');
 
-    const verdict = judgeAnswer(caseData, answer, diagnoses);
-    const next: PlayRecord = { ...play };
-    if (verdict === 'wrong') next.wrong += 1;
-    if (verdict === 'nearMiss') next.nearMisses += 1;
+      const verdict = judgeAnswer(caseData, answer, diagnoses);
+      // Only this case's cards, and no more than it has tokens for.
+      const allowed = new Set(caseData.cards.map((card) => card.type));
+      const cards = union(play.cards, flipped)
+        .filter((card) => allowed.has(card))
+        .slice(0, caseData.tokens);
+      const next: PlayRecord = { ...play, cards };
+      if (verdict === 'wrong') next.wrong += 1;
+      if (verdict === 'nearMiss') next.nearMisses += 1;
 
-    const over = verdict === 'correct' || next.wrong >= MAX_WRONG_CALLS;
-    if (over) {
-      const points = score({
-        flipped: new Set(flipped).size,
-        wrong: next.wrong,
-        nearMisses: next.nearMisses,
-      });
-      next.finishedAt = this.now();
-      next.solved = verdict === 'correct';
-      next.flipped = new Set(flipped).size;
-      next.score = points;
-      next.label = resultLabel(points);
+      const over = verdict === 'correct' || next.wrong >= MAX_WRONG_CALLS;
+      if (over) {
+        // Every card the server saw flipped counts, so a reload can't unflip one.
+        const points = score({
+          flipped: next.cards.length,
+          wrong: next.wrong,
+          nearMisses: next.nearMisses,
+        });
+        next.finishedAt = this.now();
+        next.solved = verdict === 'correct';
+        next.flipped = next.cards.length;
+        next.score = points;
+        next.label = resultLabel(points);
+      }
+
+      const saved = await this.store.savePlay(next);
+      if (saved) {
+        return over ? { verdict, debrief: await this.debriefOf(saved, caseData) } : { verdict };
+      }
+      // A flip landing at the same moment only adds a card: try again on top
+      // of it. Another call landing first is refused, so a double tap never
+      // counts twice.
+      const fresh = await this.ownPlay(playerId, playId);
+      const onlyFlipped =
+        fresh.wrong === play.wrong && fresh.nearMisses === play.nearMisses && !fresh.finishedAt;
+      if (!onlyFlipped || attempt >= 2) {
+        throw new PlayError(409, 'Another call on this case landed first; try again');
+      }
+      play = fresh;
     }
+  }
 
-    const saved = await this.store.savePlay(next);
-    if (!saved) throw new PlayError(409, 'Another call on this case landed first; try again');
-    return over ? { verdict, debrief: await this.debriefOf(saved, caseData) } : { verdict };
+  /**
+   * Records a workup card as flipped, so the score counts it even if the
+   * player reloads before calling. Flipping the same card twice is a no-op.
+   */
+  async flip(
+    playerId: string | undefined,
+    playId: string,
+    card: CardType,
+  ): Promise<{ flipped: CardType[] }> {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const play = await this.ownPlay(playerId, playId);
+      if (play.finishedAt) throw new PlayError(409, 'This case is already over');
+      if (play.cards.includes(card)) return { flipped: play.cards };
+      const caseData = await this.cases.get(play.caseId);
+      if (!caseData) throw new PlayError(404, 'Unknown case');
+      if (play.cards.length >= caseData.tokens) throw new PlayError(409, 'No tokens left');
+      const saved = await this.store.savePlay({ ...play, cards: [...play.cards, card] });
+      if (saved) return { flipped: saved.cards };
+    }
+    throw new PlayError(409, 'The case changed while flipping; try again');
+  }
+
+  /** The player's own play; someone else's looks the same as a missing one. */
+  private async ownPlay(playerId: string | undefined, playId: string): Promise<PlayRecord> {
+    const play = playerId ? await this.store.getPlay(playId) : undefined;
+    if (!play || play.playerId !== playerId) throw new PlayError(404, 'Unknown play');
+    return play;
   }
 
   /** Lifetime stats and streaks, with [date] as the player's today. */
@@ -215,6 +265,7 @@ export class PlayService {
       author: caseData.author,
       score: points,
       label: play.label ?? resultLabel(points),
+      solved: play.solved ?? false,
       xpGained: Math.max(0, points),
       career: after,
       rankUp: after.rank.id !== careerFor(before).rank.id,
@@ -248,6 +299,11 @@ function isRealDate(date: string): boolean {
   return !Number.isNaN(day) && new Date(day * 86_400_000).toISOString().slice(0, 10) === date;
 }
 
+/** [a] then whatever of [b] it lacks, in order. */
+function union(a: readonly CardType[], b: readonly CardType[]): CardType[] {
+  return [...new Set([...a, ...b])];
+}
+
 /** The best shift streak over [plays], as of the newest one. */
 function bestStreakOf(plays: readonly PlayRecord[]): number {
   const last = plays.at(-1);
@@ -261,6 +317,7 @@ function bestStreakOf(plays: readonly PlayRecord[]): number {
 
 function progressOf(play: PlayRecord, debrief: Debrief | undefined): Progress {
   return {
+    flipped: play.cards,
     wrong: play.wrong,
     nearMisses: play.nearMisses,
     finished: play.finishedAt !== null,
