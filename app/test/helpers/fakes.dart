@@ -120,8 +120,13 @@ class FakeCaseRepository implements CaseRepository {
 
   int _wrong = 0;
 
+  int fetches = 0;
+
   @override
-  Future<CaseView> fetchToday() async => caseView;
+  Future<CaseView> fetchToday() async {
+    fetches += 1;
+    return caseView;
+  }
 
   @override
   Future<CallResult> call({
