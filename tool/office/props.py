@@ -41,18 +41,11 @@ def shear(im, wall):
     return new
 
 
-floor = {'desk': 'A0', 'chair': 'A1', 'locker': 'A3',
-         'ficus': 'B0', 'trash_bin': 'B1', 'coffee_table': 'B2',
-         'snake_plant': 'B3', 'rug': 'C0', 'paper_stack': 'C1',
-         'water_cooler': 'C3'}
+# Only the chair and the snake plant are still in the room; the rest of the
+# furniture comes from tool/office/workroom_props.py since Dec 5, 2026.
+floor = {'chair': 'A1', 'snake_plant': 'B3'}
 for name, raw in floor.items():
     crop(raw).save(f'{out}/{name}.png')
-# The bookshelf was drawn facing the other way; mirror it to face the room
-# from the left wall.
-ImageOps.mirror(crop('C2')).save(f'{out}/bookshelf.png')
-# The filing cabinet stands against the left wall: the same art mirrored
-# so its open drawer faces the room.
-ImageOps.mirror(crop('A2')).save(f'{out}/filing_cabinet.png')
 
 
 def shrink(im, width):
@@ -75,7 +68,7 @@ door = crop('W0')
 # A door a head taller than the intern: lengthen the two panels.
 door = stretch_rows(door, 86, 16)
 door = stretch_rows(door, 48, 16)
-walls = {'window': ('L', crop('W1')), 'board': ('L', crop('W2')),
+walls = {'window': ('L', crop('W1')),
          'clock': ('R', shrink(crop('W3'), 52)), 'door': ('R', door)}
 for name, (wall, im) in walls.items():
     print(name, im.size)

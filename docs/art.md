@@ -20,10 +20,12 @@ Players should solve the case without feeling bad for the patient.
 
 | File (`app/assets/images/`) | What | PixelLab job |
 | --- | --- | --- |
-| `office/floor_a.png`, `floor_b.png` | 64x32 iso parquet tile and its mirror | iso tile 116dd6f8-85df-4c8c-9a77-4a9ffaf21339, cut and recoloured by `tool/office/floor_tiles.py` |
+| `office/floor_a.png`, `floor_b.png` | 64x32 iso vinyl floor tiles (cream and sand, flecked, a thin seam): the floor of a hospital back room | drawn by `tool/office/workroom_props.py` (no AI) |
 | `office/walls.png` | Both back walls, 544x480 | drawn by `tool/office/walls.py` (no AI) |
-| `office/<furniture>.png` | Desk and PC, chair, filing cabinet, locker, ficus, snake plant, bin, rug, papers, coffee table, bookshelf, water cooler (128 px canvases) | objects 4174eb26-3d37-4624-85e2-7c8a137c10a6, 484f2abb-344c-47dc-89da-004ffd79691a, b9f91d18-fb67-4b4b-bb70-53ce7e66c674, cropped by `tool/office/props.py` |
-| `office/window.png`, `board.png`, `clock.png`, `door.png` | Wall decor drawn flat, then sheared 2:1 onto the wall | object 58e1ed0d-a267-4b6f-9ae8-40011e87edb7, `tool/office/props.py` |
+| `office/<furniture>.png` | The resident workroom (Dec 5, 2026): shared computer counter (`desk`), printer and fax, workstation on wheels (`wow`), locked shred bin, fridge with microwave, coffee counter, couch, row of lockers, team table (128 px canvases) | objects 36d2845a-3de8-4333-988f-de37aa81f18f, 5c202564-4df3-45ba-94a8-94d375e38a3a, 81752d59-94a0-4ec7-b6f6-dcab836044f1 (review packs; kept frames 29d77690, cbfc06b5, c906d278, b9b054a8, fadf103d, f6956e88, ae499c3a, 42e36882, 67079848), cropped and mirrored by `tool/office/workroom_props.py` |
+| `office/chair.png`, `snake_plant.png` | Office chair and snake plant, kept from the first office | objects 4174eb26-3d37-4624-85e2-7c8a137c10a6, b9f91d18-fb67-4b4b-bb70-53ce7e66c674, `tool/office/props.py` |
+| `office/window.png`, `clock.png`, `door.png` | Wall decor drawn flat, then sheared 2:1 onto the wall | object 58e1ed0d-a267-4b6f-9ae8-40011e87edb7, `tool/office/props.py` |
+| `office/whiteboard.png`, `sanitizer.png`, `wall_phone.png` | The whiteboard with the patient list, the hand sanitizer by the door, the wall phone over the counter; sheared onto the wall | object fc33d671-1fa6-4ae1-9a5f-e91f71c66322 (kept frames 26cc70b7, 2ae28116, e7b3f790), `tool/office/workroom_props.py` |
 | `office/characters/intern.png` + `.json` | The player's intern: sprite sheet, 78x110 cells, figure about 103 px tall. Idle and walk in four directions, plus drink, type, read, yawn, pager, facepalm and talk | character c01f230d-3885-42e0-ae92-8a3efc98c03c (112 px), packed by `tool/office/characters.py` |
 | `office/characters/resident.png`, `nurse.png` + `.json` | Visitors in the opening scenes: the senior resident and the night nurse (idle, walk, talk) | characters c857c644-d2ff-48d7-9ee1-73d7da398865 and 8b73dbae-38a0-4e97-bd79-82cc43c5c28d |
 | `../maps/intern_office.tmj` | The room as a Tiled map: floor, furniture, wall decor and named spots | by hand in Tiled |
@@ -40,6 +42,23 @@ its transparent pixels rely on the room underneath.
 
 ### How the office is built
 
+**What the room is.** Since Dec 5, 2026 the office is a real intern and resident workroom, after
+Yamen found the first one (parquet, round rug, bookshelf with a skeleton) more home study than
+hospital. It follows what residents describe and what hospitals show of their team rooms: a
+small room with several shared computers on one long counter, a printer that is also the fax,
+a workstation on wheels parked for rounds, the patient list on a whiteboard, lockers for coats
+and bags, a fridge and microwave, a coffee maker, a worn couch, a locked shred bin and hand
+sanitizer by the door, and vinyl tile on the floor. Sources: Student Doctor Network threads
+on resident rooms (a small room with 6 computers, a mini fridge and a coat rack), a Residency
+Advisor guide (patient lists taped to the wall, empty coffee cups, a broken chair), and
+workroom and call room pages from UTHSC, Vanderbilt, Penn, Jefferson and Pitt. Keep new props
+in that spirit: things a resident would actually find there.
+
+PixelLab draws furniture as if it stands against the right-hand wall; a piece against the
+left-hand wall is mirrored (`tool/office/workroom_props.py`). The `OfficeSpot` names are older
+than the room (`rug` is the open middle, `papers` the printer, `cabinet` the workstation on
+wheels, `board` the whiteboard, `bookshelf` beside the couch), so scripts did not change.
+
 The office is a Tiled map, drawn the way a 2D RPG draws a room (Dec 2, 2026, after Yamen saw the
 intern clip through furniture). `app/assets/maps/intern_office.tmj` is an isometric map of 8x8
 tiles, 64x32 each, and it is the only place the layout lives. Open it in
@@ -50,7 +69,7 @@ tiles, 64x32 each, and it is the only place the layout lives. Open it in
 | `walls` | image layer | `walls.png`, offset so it lines up with the floor |
 | `floor` | tile layer | the two parquet tiles in a checkerboard |
 | `wall_decor` | tile objects | window, board, clock, door; drawn over the walls, under everything else |
-| `furniture` | tile objects | each has `col`, `row`, `cols`, `rows` (the tiles it stands on) and `flat` (true for the rug). The object's position is where the image's bottom centre goes, so nudge it in Tiled until it sits right |
+| `furniture` | tile objects | each has `col`, `row`, `cols`, `rows` (the tiles it stands on) and `flat` (true for a rug; the workroom has none). The object's position is where the image's bottom centre goes, so nudge it in Tiled until it sits right |
 | `spots` | points | named places to stand, with `facing` (`southEast`, `southWest`, `northWest`, `northEast`) |
 
 Map properties `canvasWidth`, `canvasHeight`, `canvasOffsetX` and `canvasOffsetY` place the map

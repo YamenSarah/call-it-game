@@ -69,7 +69,8 @@ class SceneDirector extends Component
     }
   }
 
-  /// Clears the stage: no bubbles, no visitors, the intern on the rug.
+  /// Clears the stage: no bubbles, no visitors, the intern in the middle
+  /// of the room.
   /// An opening scene places its own cast, so it passes [settle] false.
   void _reset({bool settle = true}) {
     _introPlaying = false;

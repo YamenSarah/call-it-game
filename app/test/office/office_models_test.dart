@@ -74,14 +74,13 @@ void main() {
       expect(map.wallsImage, 'office/walls.png');
     });
 
-    test('furniture blocks its tiles and rugs do not', () {
+    test('furniture blocks its tiles and the middle stays free', () {
       final desk = piece('desk').box!;
       for (var col = desk.c0.toInt(); col < desk.c1; col++) {
         for (var row = desk.r0.toInt(); row < desk.r1; row++) {
           expect(map.isWalkable(Tile(col, row)), isFalse);
         }
       }
-      expect(piece('rug').kind, PieceKind.flat);
       expect(map.isWalkable(at(OfficeSpot.rug)), isTrue);
       expect(map.isWalkable(const Tile(-1, 0)), isFalse);
       expect(map.isWalkable(const Tile(0, 8)), isFalse);

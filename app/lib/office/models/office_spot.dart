@@ -4,32 +4,35 @@
 /// touching a script. Every value here must be a point in that layer; a
 /// test checks it.
 enum OfficeSpot {
-  /// The middle of the rug: where the intern rests.
+  /// The open floor in the middle of the room: where the intern rests.
+  /// (The name is from when the office had a rug.)
   rug,
 
-  /// At the desk, facing the old PC.
+  /// At the shared computer counter, facing a workstation.
   desk,
 
-  /// In front of the coffee machine.
+  /// In front of the coffee counter.
   coffee,
 
-  /// At the filing cabinet with the case folders.
+  /// At the workstation on wheels, where the charts are.
   cabinet,
 
+  /// At the row of staff lockers.
   locker,
 
-  /// Looking up at the league board.
+  /// Looking up at the whiteboard with the patient list.
   board,
 
-  /// At the pile of outside records.
+  /// At the printer, which is also the fax.
   papers,
 
+  /// Beside the couch. (The name is from when there was a bookshelf.)
   bookshelf,
 
   /// Looking out of the window.
   window,
 
-  /// Beside the ficus.
+  /// Beside the snake plant.
   plant,
 
   /// Just inside the door: where visitors come in and leave.
