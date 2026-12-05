@@ -1,0 +1,78 @@
+{
+  "id": "methemoglobinemia-throat-spray",
+  "version": 1,
+  "status": "in_review",
+  "specialty": "toxicology",
+  "difficulty": "zebra",
+  "patient": {
+    "age": 35,
+    "sex": "female"
+  },
+  "patientLook": "woman_curly",
+  "symptoms": [
+    "lungs"
+  ],
+  "chiefComplaint": "35-year-old woman whose lips turned grey-blue after she used half a bottle of numbing throat spray for a sore throat",
+  "vitals": {
+    "HR": "108",
+    "BP": "124/78",
+    "RR": "22",
+    "SpO2": "85% on 6 L oxygen",
+    "T": "36.9"
+  },
+  "tokens": 5,
+  "cards": [
+    {
+      "type": "history",
+      "label": "History",
+      "finding": "Used a benzocaine spray many times today. No heart or lung disease.",
+      "keyClue": "benzocaine spray"
+    },
+    {
+      "type": "exam",
+      "label": "Exam",
+      "finding": "Grey-blue lips and fingertips. Lungs clear, only mildly breathless.",
+      "keyClue": "Lungs clear"
+    },
+    {
+      "type": "labs",
+      "label": "Blood gas",
+      "finding": "PaO2 210 mmHg on oxygen; the sample is chocolate-brown.",
+      "keyClue": "PaO2 210 mmHg"
+    },
+    {
+      "type": "imaging",
+      "label": "Chest X-ray",
+      "finding": "Clear.",
+      "keyClue": "Clear"
+    },
+    {
+      "type": "test",
+      "label": "Co-oximetry",
+      "finding": "Methemoglobin 28%.",
+      "keyClue": "Methemoglobin 28%"
+    }
+  ],
+  "answers": {
+    "accepted": [
+      "methemoglobinemia",
+      "methaemoglobinaemia",
+      "acquired methemoglobinemia",
+      "benzocaine-induced methemoglobinemia",
+      "drug-induced methemoglobinemia"
+    ],
+    "nearMiss": [
+      "cyanosis",
+      "hypoxia",
+      "drug reaction"
+    ]
+  },
+  "diagnosis": "Methemoglobinemia",
+  "pearl": "A pulse oximeter stuck near 85% despite oxygen and a high PaO2 points to methemoglobinemia. Give IV methylene blue for symptoms or levels over about 20–30%, but not in G6PD deficiency.",
+  "author": "Call It case team",
+  "reviewers": [],
+  "sources": [
+    "Iolascon A et al. Recommendations for diagnosis and treatment of methemoglobinemia. Am J Hematol 2021",
+    "FDA Drug Safety Communication: benzocaine and methemoglobinemia (2018)"
+  ]
+}

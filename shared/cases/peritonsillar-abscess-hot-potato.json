@@ -1,0 +1,78 @@
+{
+  "id": "peritonsillar-abscess-hot-potato",
+  "version": 1,
+  "status": "in_review",
+  "specialty": "ENT",
+  "difficulty": "horse",
+  "patient": {
+    "age": 22,
+    "sex": "male"
+  },
+  "patientLook": "man_dark_hair",
+  "symptoms": [
+    "throat",
+    "fever"
+  ],
+  "chiefComplaint": "22-year-old man who has sounded like he has a hot potato in his mouth since his tonsillitis got worse instead of better",
+  "vitals": {
+    "HR": "106",
+    "BP": "126/78",
+    "RR": "18",
+    "SpO2": "98%",
+    "T": "38.6"
+  },
+  "tokens": 5,
+  "cards": [
+    {
+      "type": "history",
+      "label": "History",
+      "finding": "Sore throat five days, now much worse on the left, can't swallow his own spit, pain into the left ear.",
+      "keyClue": "much worse on the left"
+    },
+    {
+      "type": "exam",
+      "label": "Exam",
+      "finding": "Left soft palate bulging, uvula pushed to the right; can only open his mouth two fingers wide.",
+      "keyClue": "uvula pushed to the right"
+    },
+    {
+      "type": "labs",
+      "label": "Labs",
+      "finding": "White cells 16.4 x10^9/L, CRP 120 mg/L.",
+      "keyClue": "White cells 16.4 x10^9/L"
+    },
+    {
+      "type": "imaging",
+      "label": "CT neck",
+      "finding": "2.5 cm rim-enhancing collection above the left tonsil.",
+      "keyClue": "2.5 cm rim-enhancing collection"
+    },
+    {
+      "type": "test",
+      "label": "Needle aspiration",
+      "finding": "3 mL of pus from the left peritonsillar space.",
+      "keyClue": "3 mL of pus"
+    }
+  ],
+  "answers": {
+    "accepted": [
+      "peritonsillar abscess",
+      "quinsy",
+      "PTA",
+      "left peritonsillar abscess"
+    ],
+    "nearMiss": [
+      "tonsillitis",
+      "peritonsillar cellulitis",
+      "deep neck infection",
+      "pharyngitis"
+    ]
+  },
+  "diagnosis": "Peritonsillar abscess",
+  "pearl": "A hot-potato voice, trouble opening the mouth and a shifted uvula separate an abscess from plain tonsillitis. Drain it and give antibiotics; any airway trouble needs ENT now.",
+  "author": "Call It case team",
+  "reviewers": [],
+  "sources": [
+    "Galioto NJ. Peritonsillar Abscess. Am Fam Physician 2017"
+  ]
+}

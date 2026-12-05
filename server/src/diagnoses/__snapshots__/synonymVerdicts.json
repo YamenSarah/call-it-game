@@ -3,10 +3,15 @@
     "syndrome of inappropriate antidiuretic hormone": "nearMiss",
     "syndrome of inappropriate ADH secretion": "nearMiss"
   },
+  "angle-closure-glaucoma-cinema": {},
   "aortic-dissection-type-a": {
     "dissection of the aorta": "correct"
   },
   "appendicitis-migrating-pain": {},
+  "bells-palsy-dress-fitting": {},
+  "bppv-rolling-over": {},
+  "carbon-monoxide-cabin-heater": {},
+  "cat-scratch-disease-kitten": {},
   "demo-chest-pain": {},
   "dka-new-onset": {
     "type 1 diabetes mellitus": "nearMiss"
@@ -14,14 +19,33 @@
   "ectopic-pregnancy-rupture": {},
   "gallstone-pancreatitis": {},
   "giant-cell-arteritis": {},
+  "gout-after-wedding-buffet": {},
+  "graves-disease-open-windows": {
+    "Graves's disease": "correct"
+  },
   "guillain-barre-syndrome": {},
+  "kidney-stone-after-half-marathon": {
+    "Kidney stones": "correct"
+  },
+  "lyme-disease-camping": {},
   "meningococcal-meningitis": {},
+  "methemoglobinemia-throat-spray": {},
+  "mono-amoxicillin-rash": {},
   "pe-after-long-flight": {
     "deep venous thrombosis": "nearMiss"
   },
+  "peritonsillar-abscess-hot-potato": {},
   "pheochromocytoma": {},
   "pneumococcal-pneumonia": {},
   "primary-adrenal-insufficiency": {},
+  "rhabdomyolysis-spin-class": {
+    "acute renal failure": "nearMiss"
+  },
+  "scombroid-birthday-tuna": {},
+  "scurvy-thesis-diet": {},
+  "shingles-chest-pain": {
+    "Chickenpox": "nearMiss"
+  },
   "spontaneous-pneumothorax": {},
   "subarachnoid-hemorrhage": {
     "CVA": "nearMiss",

@@ -1,0 +1,78 @@
+{
+  "id": "scurvy-thesis-diet",
+  "version": 1,
+  "status": "in_review",
+  "specialty": "nutrition",
+  "difficulty": "zebra",
+  "patient": {
+    "age": 24,
+    "sex": "male"
+  },
+  "patientLook": "man_dark_hair",
+  "symptoms": [
+    "blood"
+  ],
+  "chiefComplaint": "24-year-old grad student whose diet since starting his thesis has been instant noodles, energy drinks and vibes, now with bleeding gums",
+  "vitals": {
+    "HR": "88",
+    "BP": "116/72",
+    "RR": "14",
+    "SpO2": "99%",
+    "T": "36.7"
+  },
+  "tokens": 5,
+  "cards": [
+    {
+      "type": "history",
+      "label": "History",
+      "finding": "No fruit or vegetables in six months. Bruises easily; an old scar on his knee has reopened.",
+      "keyClue": "No fruit or vegetables in six months"
+    },
+    {
+      "type": "exam",
+      "label": "Exam",
+      "finding": "Swollen, bleeding gums; small bleeds around hair follicles on his legs with corkscrew-shaped hairs.",
+      "keyClue": "corkscrew-shaped hairs"
+    },
+    {
+      "type": "labs",
+      "label": "Labs",
+      "finding": "Platelets 245 x10^9/L, PT and aPTT normal, hemoglobin 11.2 g/dL.",
+      "keyClue": "PT and aPTT normal"
+    },
+    {
+      "type": "imaging",
+      "label": "Knee X-ray",
+      "finding": "No fracture; small effusion.",
+      "keyClue": "No fracture; small effusion"
+    },
+    {
+      "type": "test",
+      "label": "Vitamin C level",
+      "finding": "Plasma ascorbic acid under 0.1 mg/dL (deficient below 0.2).",
+      "keyClue": "under 0.1 mg/dL"
+    }
+  ],
+  "answers": {
+    "accepted": [
+      "scurvy",
+      "vitamin C deficiency",
+      "ascorbic acid deficiency",
+      "hypovitaminosis C"
+    ],
+    "nearMiss": [
+      "vitamin deficiency",
+      "malnutrition",
+      "nutritional deficiency",
+      "bleeding disorder"
+    ]
+  },
+  "diagnosis": "Scurvy",
+  "pearl": "Bleeding gums and follicle bleeds with normal clotting tests point to scurvy, which still turns up with restricted diets. Vitamin C works within days; the thesis is on its own.",
+  "author": "Call It case team",
+  "reviewers": [],
+  "sources": [
+    "Hirschmann JV, Raugi GJ. Adult scurvy. J Am Acad Dermatol 1999",
+    "Maxfield L, Crane JS. Vitamin C Deficiency. StatPearls 2023"
+  ]
+}

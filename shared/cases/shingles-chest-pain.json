@@ -1,0 +1,79 @@
+{
+  "id": "shingles-chest-pain",
+  "version": 1,
+  "status": "in_review",
+  "specialty": "infectious disease",
+  "difficulty": "horse",
+  "patient": {
+    "age": 71,
+    "sex": "male"
+  },
+  "patientLook": "older_man_bald",
+  "symptoms": [
+    "heart"
+  ],
+  "chiefComplaint": "71-year-old man who drove himself in, sure it was his heart: three days of burning pain wrapping around the left side of his chest",
+  "vitals": {
+    "HR": "84",
+    "BP": "142/84",
+    "RR": "16",
+    "SpO2": "97%",
+    "T": "37.2"
+  },
+  "tokens": 5,
+  "cards": [
+    {
+      "type": "history",
+      "label": "History",
+      "finding": "Pain runs from his spine to his breastbone on the left only and hurts when his shirt touches it. Had chickenpox as a boy; never had the shingles vaccine.",
+      "keyClue": "on the left only"
+    },
+    {
+      "type": "exam",
+      "label": "Exam",
+      "finding": "Clusters of small blisters on a red base in a band on the left chest, stopping at the midline.",
+      "keyClue": "stopping at the midline"
+    },
+    {
+      "type": "labs",
+      "label": "Labs",
+      "finding": "Troponin normal twice, three hours apart.",
+      "keyClue": "Troponin normal twice"
+    },
+    {
+      "type": "imaging",
+      "label": "Chest X-ray",
+      "finding": "Normal.",
+      "keyClue": "Normal"
+    },
+    {
+      "type": "test",
+      "label": "Blister swab PCR",
+      "finding": "Varicella zoster virus detected.",
+      "keyClue": "Varicella zoster virus detected"
+    }
+  ],
+  "answers": {
+    "accepted": [
+      "shingles",
+      "herpes zoster",
+      "zoster",
+      "thoracic herpes zoster",
+      "varicella zoster reactivation",
+      "VZV reactivation"
+    ],
+    "nearMiss": [
+      "viral rash",
+      "varicella",
+      "herpes"
+    ]
+  },
+  "diagnosis": "Herpes zoster",
+  "pearl": "Dermatomal pain can arrive days before the rash and is often mistaken for heart or gallbladder trouble. Antivirals work best within 72 hours of the rash; the recombinant zoster vaccine is recommended from age 50.",
+  "author": "Call It case team",
+  "reviewers": [],
+  "sources": [
+    "CDC. Clinical Overview of Shingles (Herpes Zoster)",
+    "Dooling KL et al. Recommendations of the ACIP for Use of Herpes Zoster Vaccines. MMWR 2018"
+  ]
+}

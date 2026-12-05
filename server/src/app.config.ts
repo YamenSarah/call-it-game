@@ -4,11 +4,12 @@ import express from 'express';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { FileCaseStore } from './cases/caseStore.js';
+import { FileCaseStore, readCaseFiles } from './cases/caseStore.js';
 import { createStore } from './db/index.js';
 import { apiRouter } from './http/api.js';
 import { diagnoses } from './diagnoses/diagnosisList.js';
 import { diagnosesRouter } from './http/diagnoses.js';
+import { previewEnabled, previewPage, previewRouter } from './http/preview.js';
 import { PlayService } from './plays/playService.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -32,6 +33,10 @@ const revalidate = new Set([
 /** Postgres when DATABASE_URL is set, else memory (see docs/deploy.md). */
 const store = await createStore();
 const plays = new PlayService(await FileCaseStore.load(casesDir), store);
+/** Staging's case preview (CASE_PREVIEW=on): every case in review, playable on demand. */
+const previewCaseList = previewEnabled()
+  ? (await readCaseFiles(casesDir)).map(({ caseData }) => caseData)
+  : undefined;
 
 /**
  * One process serves the JSON API, the Colyseus websocket (case races later)
@@ -52,6 +57,10 @@ const app: ConfigOptions = {
     app.get('/health', (_req, res) => {
       res.json({ ok: true });
     });
+    if (previewCaseList) {
+      app.use('/api/preview', previewRouter(previewCaseList));
+      app.get('/preview', previewPage(previewCaseList));
+    }
     app.use('/api', apiRouter(plays, store));
 
     if (existsSync(webDir)) {

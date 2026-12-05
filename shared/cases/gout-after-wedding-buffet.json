@@ -1,0 +1,78 @@
+{
+  "id": "gout-after-wedding-buffet",
+  "version": 1,
+  "status": "in_review",
+  "specialty": "rheumatology",
+  "difficulty": "horse",
+  "patient": {
+    "age": 52,
+    "sex": "male"
+  },
+  "patientLook": "man_beard",
+  "symptoms": [
+    "bone"
+  ],
+  "chiefComplaint": "52-year-old man who woke at 3 a.m. after his nephew's wedding buffet because the bedsheet touching his big toe was unbearable",
+  "vitals": {
+    "HR": "92",
+    "BP": "148/92",
+    "RR": "16",
+    "SpO2": "98%",
+    "T": "37.8"
+  },
+  "tokens": 5,
+  "cards": [
+    {
+      "type": "history",
+      "label": "History",
+      "finding": "Three plates of shrimp, two steaks and \"a respectable amount\" of beer. Takes hydrochlorothiazide for blood pressure.",
+      "keyClue": "Takes hydrochlorothiazide"
+    },
+    {
+      "type": "exam",
+      "label": "Exam",
+      "finding": "Right big-toe joint red, hot and swollen; he flinches when the sheet brushes it.",
+      "keyClue": "red, hot and swollen"
+    },
+    {
+      "type": "labs",
+      "label": "Labs",
+      "finding": "Uric acid 9.1 mg/dL, CRP 64 mg/L, white cells 11.2 x10^9/L.",
+      "keyClue": "Uric acid 9.1 mg/dL"
+    },
+    {
+      "type": "imaging",
+      "label": "Foot X-ray",
+      "finding": "Soft-tissue swelling, no fracture.",
+      "keyClue": "no fracture"
+    },
+    {
+      "type": "test",
+      "label": "Joint aspirate",
+      "finding": "Needle-shaped, negatively birefringent crystals. Gram stain negative.",
+      "keyClue": "Needle-shaped, negatively birefringent crystals"
+    }
+  ],
+  "answers": {
+    "accepted": [
+      "gout",
+      "acute gout",
+      "gout flare",
+      "gouty arthritis",
+      "acute gouty arthritis",
+      "podagra"
+    ],
+    "nearMiss": [
+      "crystal arthropathy",
+      "inflammatory arthritis",
+      "monoarthritis"
+    ]
+  },
+  "diagnosis": "Gout",
+  "pearl": "Urate can be normal during a flare; crystals in joint fluid confirm it. Feasts, alcohol and thiazides are classic triggers; treat the flare with an NSAID, colchicine or a steroid.",
+  "author": "Call It case team",
+  "reviewers": [],
+  "sources": [
+    "FitzGerald JD et al. 2020 American College of Rheumatology Guideline for the Management of Gout. Arthritis Care Res 2020"
+  ]
+}

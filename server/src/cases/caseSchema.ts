@@ -36,6 +36,14 @@ export const patientLooks = [
   'young_woman',
   'older_man',
   'woman_bob',
+  'man_beard',
+  'man_glasses',
+  'older_man_bald',
+  'older_woman_glasses',
+  'woman_curly',
+  'woman_hijab',
+  'woman_ponytail',
+  'young_man_curly',
 ] as const;
 
 /** Symptom bubble icons the app ships (docs/art.md, `SymptomIcon`). */

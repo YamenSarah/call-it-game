@@ -6,7 +6,15 @@ enum PatientLook {
   manDarkHair('man_dark_hair'),
   youngWoman('young_woman'),
   olderMan('older_man'),
-  womanBob('woman_bob');
+  womanBob('woman_bob'),
+  manBeard('man_beard'),
+  manGlasses('man_glasses'),
+  olderManBald('older_man_bald'),
+  olderWomanGlasses('older_woman_glasses'),
+  womanCurly('woman_curly'),
+  womanHijab('woman_hijab'),
+  womanPonytail('woman_ponytail'),
+  youngManCurly('young_man_curly');
 
   new(this.fileName);
 
@@ -42,12 +50,24 @@ enum PatientLook {
         'lady',
       }.contains(match.group(2)!.toLowerCase());
       final older = age >= 55;
-      return switch ((female, older)) {
-        (true, true) => olderWoman,
-        (true, false) => hash.isEven ? youngWoman : womanBob,
-        (false, true) => olderMan,
-        (false, false) => manDarkHair,
+      final pool = switch ((female, older)) {
+        (true, true) => const [olderWoman, olderWomanGlasses],
+        (true, false) => const [
+          youngWoman,
+          womanBob,
+          womanCurly,
+          womanHijab,
+          womanPonytail,
+        ],
+        (false, true) => const [olderMan, olderManBald],
+        (false, false) => const [
+          manDarkHair,
+          youngManCurly,
+          manGlasses,
+          manBeard,
+        ],
       };
+      return pool[hash % pool.length];
     }
     return values[hash % values.length];
   }

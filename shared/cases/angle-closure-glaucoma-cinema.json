@@ -1,0 +1,79 @@
+{
+  "id": "angle-closure-glaucoma-cinema",
+  "version": 1,
+  "status": "in_review",
+  "specialty": "ophthalmology",
+  "difficulty": "horse",
+  "patient": {
+    "age": 64,
+    "sex": "female"
+  },
+  "patientLook": "older_woman",
+  "symptoms": [
+    "eye"
+  ],
+  "chiefComplaint": "64-year-old woman who walked out of a three-hour superhero movie with a pounding right eye, rainbow halos around lights and vomiting",
+  "vitals": {
+    "HR": "96",
+    "BP": "162/94",
+    "RR": "18",
+    "SpO2": "98%",
+    "T": "36.8"
+  },
+  "tokens": 5,
+  "cards": [
+    {
+      "type": "history",
+      "label": "History",
+      "finding": "Long-sighted, wears reading glasses. Pain started midway through the film, in the dark.",
+      "keyClue": "Long-sighted"
+    },
+    {
+      "type": "exam",
+      "label": "Exam",
+      "finding": "Red right eye, hazy cornea, mid-dilated pupil that doesn't react to light. The eye feels rock-hard.",
+      "keyClue": "mid-dilated pupil that doesn't react"
+    },
+    {
+      "type": "labs",
+      "label": "Labs",
+      "finding": "Blood count and glucose normal.",
+      "keyClue": "Blood count and glucose normal"
+    },
+    {
+      "type": "imaging",
+      "label": "CT head",
+      "finding": "Normal.",
+      "keyClue": "Normal"
+    },
+    {
+      "type": "test",
+      "label": "Tonometry",
+      "finding": "Eye pressure 58 mmHg on the right, 16 mmHg on the left.",
+      "keyClue": "Eye pressure 58 mmHg on the right"
+    }
+  ],
+  "answers": {
+    "accepted": [
+      "acute angle-closure glaucoma",
+      "acute angle closure glaucoma",
+      "angle-closure glaucoma",
+      "acute angle closure",
+      "acute primary angle closure",
+      "AACG",
+      "narrow-angle glaucoma"
+    ],
+    "nearMiss": [
+      "glaucoma",
+      "acute glaucoma",
+      "raised intraocular pressure"
+    ]
+  },
+  "diagnosis": "Acute angle-closure glaucoma",
+  "pearl": "Darkness dilates the pupil and can shut a narrow drainage angle in a long-sighted older adult. Lower the pressure with drops and get urgent ophthalmology; laser iridotomy protects both eyes. The sequel can wait.",
+  "author": "Call It case team",
+  "reviewers": [],
+  "sources": [
+    "Gedde SJ et al. Primary Angle-Closure Disease Preferred Practice Pattern. Ophthalmology 2021 (American Academy of Ophthalmology)"
+  ]
+}
