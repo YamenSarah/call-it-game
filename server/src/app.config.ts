@@ -1,7 +1,7 @@
 import type { ConfigOptions } from '@colyseus/tools';
 import * as Sentry from '@sentry/node';
 import express from 'express';
-import { existsSync } from 'node:fs';
+import { existsSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { FileCaseStore, readCaseFiles } from './cases/caseStore.js';
@@ -9,7 +9,13 @@ import { createStore } from './db/index.js';
 import { apiRouter } from './http/api.js';
 import { diagnoses } from './diagnoses/diagnosisList.js';
 import { diagnosesRouter } from './http/diagnoses.js';
-import { previewEnabled, previewPage, previewRouter } from './http/preview.js';
+import {
+  patientImagesDir,
+  patientImageUrls,
+  previewEnabled,
+  previewPage,
+  previewRouter,
+} from './http/preview.js';
 import { PlayService } from './plays/playService.js';
 import { spaRoute } from './http/spaRoute.js';
 
@@ -60,7 +66,9 @@ const app: ConfigOptions = {
     });
     if (previewCaseList) {
       app.use('/api/preview', previewRouter(previewCaseList));
-      app.get('/preview', previewPage(previewCaseList));
+      const sprites = path.join(webDir, patientImagesDir);
+      const images = patientImageUrls(existsSync(sprites) ? readdirSync(sprites) : []);
+      app.get('/preview', previewPage(previewCaseList, images));
     }
     app.use('/api', apiRouter(plays, store));
 

@@ -5,7 +5,13 @@ import request from 'supertest';
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { Case } from '../cases/caseSchema.js';
 import { readCaseFiles } from '../cases/caseStore.js';
-import { previewCases, previewEnabled, previewPage, previewRouter } from './preview.js';
+import {
+  patientImageUrls,
+  previewCases,
+  previewEnabled,
+  previewPage,
+  previewRouter,
+} from './preview.js';
 
 const casesDir = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -19,10 +25,19 @@ beforeAll(async () => {
   all = (await readCaseFiles(casesDir)).map(({ caseData }) => caseData);
   app = express();
   app.use('/api/preview', previewRouter(all));
-  app.get('/preview', previewPage(all));
+  app.get('/preview', previewPage(all, patientImageUrls(['woman_hijab.0fc720eb.png'])));
 });
 
 describe('case preview', () => {
+  it('finds patient sprites in a hashed or plain web build', () => {
+    const urls = patientImageUrls(['man_beard.1a2b3c4d.png', 'older_man.png', 'notes.txt']);
+    expect(urls.get('man_beard')).toBe(
+      '/assets/assets/images/bedside/patients/man_beard.1a2b3c4d.png',
+    );
+    expect(urls.get('older_man')).toBe('/assets/assets/images/bedside/patients/older_man.png');
+    expect(urls.size).toBe(2);
+  });
+
   it('is off unless CASE_PREVIEW turns it on', () => {
     expect(previewEnabled({})).toBe(false);
     expect(previewEnabled({ CASE_PREVIEW: 'on' })).toBe(true);
@@ -88,6 +103,8 @@ describe('case preview', () => {
   it('serves an index page linking each case into the app', async () => {
     const res = await request(app).get('/preview').expect(200);
     expect(res.text).toContain('href="/?case=gout-after-wedding-buffet"');
-    expect(res.text).toContain('patients/woman_hijab.png');
+    expect(res.text).toContain(
+      'src="/assets/assets/images/bedside/patients/woman_hijab.0fc720eb.png"',
+    );
   });
 });

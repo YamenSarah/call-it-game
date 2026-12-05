@@ -130,13 +130,36 @@ const escape = (text: string) =>
       ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char] ?? char,
   );
 
-/** The /preview index: every preview case with its patient, linking into the app. */
-export function previewPage(all: Case[]): express.RequestHandler {
+/** Where the web build keeps the patient sprites, relative to its root. */
+export const patientImagesDir = 'assets/assets/images/bedside/patients';
+
+/**
+ * Maps each patient look to its URL in a web build, given the file names in
+ * [patientImagesDir]. `flutter build web --web-content-hash` names them
+ * `<look>.<hash>.png`; a plain build keeps `<look>.png`.
+ */
+export function patientImageUrls(files: string[]): Map<string, string> {
+  const urls = new Map<string, string>();
+  for (const file of files) {
+    const match = /^([a-z_]+)(?:\.[0-9a-f]+)?\.png$/.exec(file);
+    if (match?.[1]) urls.set(match[1], `/${patientImagesDir}/${file}`);
+  }
+  return urls;
+}
+
+/**
+ * The /preview index: every preview case with its patient, linking into the
+ * app. [images] maps a look to its sprite's URL (see [patientImageUrls]).
+ */
+export function previewPage(
+  all: Case[],
+  images: Map<string, string> = new Map(),
+): express.RequestHandler {
   const rows = previewCases(all)
     .map((caseData) => {
-      const look = caseData.patientLook;
-      const picture = look
-        ? `<img src="/assets/assets/images/bedside/patients/${look}.png" alt="" width="66" height="72">`
+      const src = caseData.patientLook && images.get(caseData.patientLook);
+      const picture = src
+        ? `<img src="${escape(src)}" alt="" width="66" height="72">`
         : '<span class="blank"></span>';
       return `<li><a href="/?case=${encodeURIComponent(caseData.id)}">${picture}<span><b>${escape(
         caseData.chiefComplaint,
