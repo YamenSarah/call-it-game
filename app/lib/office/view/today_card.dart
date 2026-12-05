@@ -1,4 +1,5 @@
 import 'package:app/daily_case/bloc/case_bloc.dart';
+import 'package:app/office/view/next_case_countdown.dart';
 import 'package:app/ui/text_styles.dart';
 import 'package:app/ui/tokens.dart';
 import 'package:app/ui/widgets/pixel_box.dart';
@@ -11,10 +12,14 @@ import 'package:material_ui/material_ui.dart';
 
 /// The "Today" card in the thumb zone: today's chief complaint and the
 /// button into the case. This is how the player starts the day's case.
+/// Once it is done, it counts down to the next one.
 class TodayCard extends StatelessWidget {
-  const new({required this.onOpen, super.key});
+  const new({required this.onOpen, this.now, super.key});
 
   final VoidCallback onOpen;
+
+  /// The clock for the next-case countdown; tests pin it.
+  final DateTime Function()? now;
 
   @override
   Widget build(BuildContext context) => BlocBuilder<CaseBloc, CaseState>(
@@ -81,6 +86,10 @@ class TodayCard extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
               ),
             },
+            if (state.status == CaseStatus.debrief) ...[
+              const SizedBox(height: Space.s),
+              NextCaseCountdown(now: now),
+            ],
             const SizedBox(height: Space.m),
             if (state.status == CaseStatus.failure)
               PixelButton(

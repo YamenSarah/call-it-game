@@ -22,6 +22,10 @@
   locker, and leagues. It shows once (`tour_seen` on the device) and comes back from How to play
   ("Ranks, streaks and the locker").
 
+- **"Next patient in 7h 12m" on the Today card.** Once today's case is done, the card counts
+  down to the player's local midnight, and an office left open loads the new case and fresh
+  stats by itself when it arrives.
+
 ### Changed
 
 - **The share grid sits right under the result on the debrief,** above the new XP and locker
