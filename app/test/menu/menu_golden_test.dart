@@ -8,6 +8,7 @@ import 'package:app/league/view/league_sheet.dart';
 import 'package:app/menu/view/how_to_play_sheet.dart';
 import 'package:app/menu/view/splash_page.dart';
 import 'package:app/menu/view/title_page.dart';
+import 'package:app/menu/view/tour_sheet.dart';
 import 'package:app/settings/view/settings_sheet.dart';
 import 'package:app/stats/bloc/stats_cubit.dart';
 import 'package:app/stats/view/stats_sheet.dart';
@@ -28,6 +29,7 @@ void main() {
     'league_start': LeagueSheet.show,
     'stats': StatsSheet.show,
     'locker': LockerSheet.show,
+    'tour': TourSheet.show,
     'settings': SettingsSheet.show,
   };
 

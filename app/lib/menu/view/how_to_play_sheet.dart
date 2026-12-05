@@ -1,5 +1,6 @@
 import 'package:app/ui/text_styles.dart';
 import 'package:app/ui/tokens.dart';
+import 'package:app/ui/widgets/pixel_button.dart';
 import 'package:app/ui/widgets/pixel_icon.dart';
 import 'package:app/ui/widgets/pixel_sheet.dart';
 import 'package:material_ui/material_ui.dart';
@@ -7,14 +8,18 @@ import 'package:material_ui/material_ui.dart';
 /// The rules in four lines (GDD "One case"). Opens from the title menu and
 /// the office's tab bar.
 class HowToPlaySheet extends StatelessWidget {
-  const new({super.key});
+  const new({this.onTour, super.key});
 
-  static Future<void> show(BuildContext context) => PixelSheet.show<void>(
-    context,
-    title: 'How to play',
-    icon: 'book',
-    builder: (_) => const HowToPlaySheet(),
-  );
+  /// Replays the first-shift tour; the button shows only when given.
+  final VoidCallback? onTour;
+
+  static Future<void> show(BuildContext context, {VoidCallback? onTour}) =>
+      PixelSheet.show<void>(
+        context,
+        title: 'How to play',
+        icon: 'book',
+        builder: (_) => HowToPlaySheet(onTour: onTour),
+      );
 
   static const List<(String, String, String)> steps = [
     (
@@ -68,6 +73,18 @@ class HowToPlaySheet extends StatelessWidget {
               ),
             ],
           ),
+        ),
+      if (onTour case final onTour?)
+        PixelButton(
+          key: const Key('replay-tour'),
+          label: 'Ranks, streaks and the locker',
+          icon: 'medal',
+          kind: PixelButtonKind.secondary,
+          expand: true,
+          onPressed: () {
+            Navigator.of(context).pop();
+            onTour();
+          },
         ),
     ],
   );

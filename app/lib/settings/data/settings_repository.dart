@@ -9,7 +9,10 @@ enum Setting {
   sound('sound', fallback: true),
 
   /// The office music.
-  music('music', fallback: true);
+  music('music', fallback: true),
+
+  /// The first-shift tour has been shown, so it doesn't open again.
+  tourSeen('tour_seen', fallback: false);
 
   new(this.key, {required this.fallback});
 

@@ -3,7 +3,13 @@ import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 
 final class SettingsState extends Equatable {
-  const new({this.reducedMotion = false, this.sound = true, this.music = true});
+  const new({
+    this.reducedMotion = false,
+    this.sound = true,
+    this.music = true,
+    this.tourSeen = false,
+    this.loaded = false,
+  });
 
   /// Skip the office scenes and keep the intern still.
   final bool reducedMotion;
@@ -14,20 +20,38 @@ final class SettingsState extends Equatable {
   /// The office music.
   final bool music;
 
+  /// The first-shift tour has been shown.
+  final bool tourSeen;
+
+  /// Stored settings have been read (or failed to), so the values are the
+  /// player's own and not just defaults.
+  final bool loaded;
+
   bool operator [](Setting setting) => switch (setting) {
     Setting.reducedMotion => reducedMotion,
     Setting.sound => sound,
     Setting.music => music,
+    Setting.tourSeen => tourSeen,
   };
 
   SettingsState _with(Setting setting, {required bool value}) => SettingsState(
     reducedMotion: setting == Setting.reducedMotion ? value : reducedMotion,
     sound: setting == Setting.sound ? value : sound,
     music: setting == Setting.music ? value : music,
+    tourSeen: setting == Setting.tourSeen ? value : tourSeen,
+    loaded: loaded,
+  );
+
+  SettingsState _loaded() => SettingsState(
+    reducedMotion: reducedMotion,
+    sound: sound,
+    music: music,
+    tourSeen: tourSeen,
+    loaded: true,
   );
 
   @override
-  List<Object?> get props => [reducedMotion, sound, music];
+  List<Object?> get props => [reducedMotion, sound, music, tourSeen, loaded];
 }
 
 /// The player's settings. Storage problems never get in the way: a setting
@@ -53,6 +77,7 @@ class SettingsCubit extends Cubit<SettingsState> {
         // Private windows can refuse storage; the default is fine.
       }
     }
+    if (!isClosed) emit(state._loaded());
   }
 
   Future<void> set(Setting setting, {required bool value}) async {

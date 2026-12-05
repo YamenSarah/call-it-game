@@ -74,6 +74,77 @@ void main() {
       expect(find.text(office.state.scenario.caption), findsOneWidget);
     });
 
+    testWidgets('a new player gets the tour once, after the opening scene', (
+      tester,
+    ) async {
+      final office = OfficeCubit();
+      final repository = MemorySettingsRepository();
+      final settings = SettingsCubit(repository: repository);
+      addTearDown(office.close);
+      addTearDown(settings.close);
+      await tester.runAsync(settings.load);
+
+      await tester.pumpWithBloc(
+        const OfficePage(showScene: false),
+        bloc: loadedCase(),
+        office: office,
+        settings: settings,
+      );
+      await tester.pumpAndSettle();
+      // Never over the scene.
+      expect(find.byKey(const Key('tour-sheet')), findsNothing);
+
+      await tester.tap(find.byKey(const Key('skip-scene')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('tour-sheet')), findsOneWidget);
+      expect(find.text('One patient a day'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('tour-next')));
+      await tester.pumpAndSettle();
+      expect(find.text('Climb the ladder'), findsOneWidget);
+      expect(find.text('You’re MS3 · 360 XP to Intern'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('tour-skip')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('tour-sheet')), findsNothing);
+      expect(settings.state.tourSeen, isTrue);
+      expect(repository.values[Setting.tourSeen], isTrue);
+
+      // How to play brings it back.
+      await tester.tap(find.byKey(const Key('tab-help')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('replay-tour')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('tour-sheet')), findsOneWidget);
+      for (var i = 0; i < 4; i++) {
+        await tester.tap(find.byKey(const Key('tour-next')));
+        await tester.pumpAndSettle();
+      }
+      expect(find.text('Start your shift'), findsOneWidget);
+      expect(find.byKey(const Key('tour-skip')), findsNothing);
+      await tester.tap(find.byKey(const Key('tour-next')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('tour-sheet')), findsNothing);
+    });
+
+    testWidgets('a player who has seen the tour does not get it again', (
+      tester,
+    ) async {
+      final repository = MemorySettingsRepository(reducedMotion: true);
+      await repository.save(Setting.tourSeen, value: true);
+      final settings = SettingsCubit(repository: repository);
+      addTearDown(settings.close);
+      await tester.runAsync(settings.load);
+
+      await tester.pumpWithBloc(
+        const OfficePage(showScene: false),
+        bloc: loadedCase(),
+        settings: settings,
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('tour-sheet')), findsNothing);
+    });
+
     testWidgets('reduced motion skips the opening scene', (tester) async {
       final office = OfficeCubit();
       final settings = SettingsCubit(
