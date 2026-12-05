@@ -1,3 +1,4 @@
+import 'package:app/career/view/career_panel.dart';
 import 'package:app/stats/bloc/stats_cubit.dart';
 import 'package:app/stats/models/player_stats.dart';
 import 'package:app/ui/text_styles.dart';
@@ -57,6 +58,8 @@ class StatsSheet extends StatelessWidget {
                 style: GameText.bodySmall.onPaperSoft,
               ),
             ),
+          CareerPanel(career: stats.career),
+          const SizedBox(height: Space.m),
           _StreakRow(stats: stats),
           const SizedBox(height: Space.m),
           Row(

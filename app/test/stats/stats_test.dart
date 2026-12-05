@@ -35,6 +35,21 @@ void main() {
                 'Transferred': 2,
               },
               'streak': {'current': 5, 'best': 9, 'callOutAvailable': true},
+              'career': {
+                'xp': 640,
+                'rank': {
+                  'id': 'ms3',
+                  'name': 'MS3',
+                  'xp': 0,
+                  'office': 'Student workroom',
+                },
+                'next': {
+                  'id': 'intern',
+                  'name': 'Intern',
+                  'xp': 1000,
+                  'office': 'Intern workroom',
+                },
+              },
             }),
             200,
           );
