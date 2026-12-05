@@ -1,0 +1,79 @@
+{
+  "id": "rhabdomyolysis-spin-class",
+  "version": 1,
+  "status": "in_review",
+  "specialty": "nephrology",
+  "difficulty": "horse",
+  "patient": {
+    "age": 28,
+    "sex": "male"
+  },
+  "patientLook": "young_man_curly",
+  "symptoms": [
+    "bone",
+    "kidney"
+  ],
+  "chiefComplaint": "28-year-old man two days after his first-ever spin class, which he did \"at the instructor's level.\"",
+  "vitals": {
+    "HR": "96",
+    "BP": "128/80",
+    "RR": "16",
+    "SpO2": "99%",
+    "T": "37.0"
+  },
+  "tokens": 5,
+  "cards": [
+    {
+      "type": "history",
+      "label": "History",
+      "finding": "Thighs so sore he goes down stairs backwards. Urine the colour of cola. Hot room, little water.",
+      "keyClue": "Urine the colour of cola"
+    },
+    {
+      "type": "exam",
+      "label": "Exam",
+      "finding": "Thighs tender and swollen; strength limited by pain.",
+      "keyClue": "tender and swollen"
+    },
+    {
+      "type": "labs",
+      "label": "Labs",
+      "finding": "CK 85,000 U/L, creatinine 1.6 mg/dL (baseline 0.9), potassium 5.1 mmol/L.",
+      "keyClue": "CK 85,000 U/L"
+    },
+    {
+      "type": "imaging",
+      "label": "Renal ultrasound",
+      "finding": "Normal kidneys, no obstruction.",
+      "keyClue": "Normal kidneys"
+    },
+    {
+      "type": "test",
+      "label": "Urine microscopy",
+      "finding": "Dipstick large blood, but no red cells on microscopy.",
+      "keyClue": "no red cells on microscopy"
+    }
+  ],
+  "answers": {
+    "accepted": [
+      "rhabdomyolysis",
+      "exertional rhabdomyolysis",
+      "exercise-induced rhabdomyolysis",
+      "rhabdo"
+    ],
+    "nearMiss": [
+      "acute kidney injury",
+      "AKI",
+      "myoglobinuria",
+      "muscle injury"
+    ]
+  },
+  "diagnosis": "Rhabdomyolysis",
+  "pearl": "Dark urine that is dipstick-positive for blood with no red cells means myoglobin. Generous IV fluids protect the kidneys; first spin classes are a well-known trigger.",
+  "author": "Call It case team",
+  "reviewers": [],
+  "sources": [
+    "Kodadek L et al. Rhabdomyolysis: an AAST Critical Care Committee Clinical Consensus Document. Trauma Surg Acute Care Open 2022",
+    "Bosch X et al. Rhabdomyolysis and acute kidney injury. N Engl J Med 2009"
+  ]
+}

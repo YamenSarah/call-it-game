@@ -1,0 +1,78 @@
+{
+  "id": "lyme-disease-camping",
+  "version": 1,
+  "status": "in_review",
+  "specialty": "infectious disease",
+  "difficulty": "horse",
+  "patient": {
+    "age": 34,
+    "sex": "male"
+  },
+  "patientLook": "man_dark_hair",
+  "symptoms": [
+    "rash",
+    "fever"
+  ],
+  "chiefComplaint": "34-year-old man with aches, fever and a spreading rash ten days after a weekend of \"roughing it\" in the Connecticut woods",
+  "vitals": {
+    "HR": "94",
+    "BP": "122/76",
+    "RR": "16",
+    "SpO2": "99%",
+    "T": "37.9"
+  },
+  "tokens": 5,
+  "cards": [
+    {
+      "type": "history",
+      "label": "History",
+      "finding": "Camped and hiked; pulled \"a speck\" off the back of his knee. Proudly used no bug spray.",
+      "keyClue": "pulled \"a speck\" off the back of his knee"
+    },
+    {
+      "type": "exam",
+      "label": "Exam",
+      "finding": "18 cm red ring with a clearer centre behind the right knee.",
+      "keyClue": "18 cm red ring with a clearer centre"
+    },
+    {
+      "type": "labs",
+      "label": "Labs",
+      "finding": "Lyme antibody test negative. Blood count normal.",
+      "keyClue": "Lyme antibody test negative"
+    },
+    {
+      "type": "imaging",
+      "label": "Chest X-ray",
+      "finding": "Normal.",
+      "keyClue": "Normal"
+    },
+    {
+      "type": "test",
+      "label": "ECG",
+      "finding": "PR interval 180 ms, no heart block.",
+      "keyClue": "no heart block"
+    }
+  ],
+  "answers": {
+    "accepted": [
+      "Lyme disease",
+      "Lyme",
+      "early Lyme disease",
+      "early localized Lyme disease",
+      "erythema migrans",
+      "Borrelia burgdorferi infection"
+    ],
+    "nearMiss": [
+      "tick bite",
+      "tick-borne illness"
+    ]
+  },
+  "diagnosis": "Lyme disease",
+  "pearl": "Erythema migrans after a tick bite in an endemic area is enough to treat; antibody tests are often negative in the first weeks. Ten days of doxycycline treats early localized disease.",
+  "author": "Call It case team",
+  "reviewers": [],
+  "sources": [
+    "Lantos PM et al. 2020 IDSA/AAN/ACR Guidelines for the Prevention, Diagnosis and Treatment of Lyme Disease. Clin Infect Dis 2021"
+  ]
+}

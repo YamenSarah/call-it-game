@@ -164,7 +164,18 @@ describe('POST /api/plays/:playId/call', () => {
       .expect(200);
     expect(res.body).toMatchObject({
       verdict: 'correct',
-      debrief: { diagnosis: 'Inferior STEMI', score: 80, label: 'Solid workup' },
+      debrief: {
+        diagnosis: 'Inferior STEMI',
+        score: 80,
+        label: 'Solid workup',
+        xpGained: 80,
+        career: { xp: 80, rank: { id: 'ms3' } },
+        rankUp: false,
+        locker: {
+          stamp: { id: 'emergency', name: 'Emergency', isNew: true },
+          unlocked: [{ id: 'first_shift', name: 'First shift' }],
+        },
+      },
     });
   });
 
@@ -225,6 +236,26 @@ describe('GET /api/me/stats', () => {
       averageScore: 0,
       labels: {},
       streak: { current: 0, best: 0, callOutAvailable: true },
+      career: {
+        xp: 0,
+        rank: { id: 'ms3', name: 'MS3', xp: 0, office: 'Student workroom' },
+        next: { id: 'intern', name: 'Intern', xp: 1000, office: 'Intern workroom' },
+      },
+      locker: {
+        stamps: expect.arrayContaining([
+          { id: 'cardiology', name: 'Cardiology', earned: false },
+        ]) as unknown,
+        achievements: expect.arrayContaining([
+          {
+            id: 'first_shift',
+            name: 'First shift',
+            goal: 'Finish your first case',
+            target: 1,
+            progress: 0,
+            earned: false,
+          },
+        ]) as unknown,
+      },
       lastPlayed: null,
     });
   });
@@ -249,8 +280,30 @@ describe('GET /api/me/stats', () => {
       averageScore: 48,
       labels: { 'Sharp call': 1, Transferred: 1 },
       streak: { current: 2, best: 2, callOutAvailable: true },
+      career: expect.objectContaining({ xp: 95 }) as unknown,
+      locker: expect.anything() as unknown,
       lastPlayed: '2026-12-01',
     });
+  });
+
+  it('moves the player up a rank once their scores pass 1,000 XP', async () => {
+    const agent = guest();
+    let last: { rankUp: boolean; career: { xp: number; rank: { id: string } } } | undefined;
+    for (let day = 20; day <= 30; day++) {
+      const date = `2026-11-${day}`;
+      now = new Date(`${date}T15:00:00Z`);
+      const playId = await startPlay(agent, date);
+      const res = await agent
+        .post(`/api/plays/${playId}/call`)
+        .send({ answer: 'stemi', flipped: ['history'] })
+        .expect(200);
+      last = (res.body as { debrief: typeof last }).debrief;
+      if (day < 30) expect(last?.rankUp).toBe(false);
+    }
+    expect(last).toMatchObject({ rankUp: true, career: { xp: 1045, rank: { id: 'intern' } } });
+    // Reopening the case shows the same debrief, rank-up included.
+    const again = await agent.get('/api/cases/today?date=2026-11-30').expect(200);
+    expect(again.body).toMatchObject({ progress: { debrief: { rankUp: true } } });
   });
 
   it('rejects a date far from the server date', async () => {

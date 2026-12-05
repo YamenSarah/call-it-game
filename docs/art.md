@@ -31,7 +31,7 @@ Players should solve the case without feeling bad for the patient.
 | `../maps/intern_office.tmj` | The room as a Tiled map: floor, furniture, wall decor and named spots | by hand in Tiled |
 | `ui/title_hospital.png` | Title screen key art: the hospital at night, 300x224, shown at whole multiples | image a993e67a-e867-4ca3-9734-87705a29e95b |
 | `bedside/ward_room.png` | Ward with an empty bed, 192x144 | 510ab29b-4aa5-404d-ac83-fec7273549d7 |
-| `bedside/patients/*.png` | 5 patients, 66x72 patches drawn at (64,24) | aabfd24d (pat_4), 5e5f8559, 52304aa4, 6a668e55, 2c0fa41e |
+| `bedside/patients/*.png` | 13 patients, 66x72 patches drawn at (64,24) | aabfd24d (pat_4), 5e5f8559, 52304aa4, 6a668e55, 2c0fa41e; Dec 5, 2026: f428153e (man_beard), a7d0c70b (man_glasses), 2585507f (older_man_bald), 9e9556b4 (older_woman_glasses), fbda29da (woman_curly), 1cd8cc7c (woman_hijab), b8eb8ac0 (woman_ponytail), 223cff12 (young_man_curly) |
 | `icons/*.png` | 16x16 bubble icons (symptoms, cards, moods) | object a5b2ce3e-0a48-49c9-affb-6518442e6482 |
 | `icons/*.png` (UI set: `coffee`, `pager`, `trophy`, `flame`, `gear`, `token`, `heart_full`, ...) | 16x16 icons for the UI kit and the office scene bubbles; the kit gallery shows them all | object 90c0835a-54dd-4297-bbe7-8e4f13cd6f34 |
 
@@ -117,10 +117,12 @@ A scene is a list of `SceneStep`s (`Enter`, `WalkTo`, `Face`, `Say`, `Sign`, `Em
 `Pause`, `Leave`) that the `SceneDirector` plays in order. Scripts are plain data and name
 `OfficeSpot`s, which the map resolves, so moving furniture in Tiled never means editing a script:
 
-- `IntroScenario` holds the ten opening scenes. One plays per app launch, picked by the calendar
-  day; Settings has "Play the next scene". They joke about the job, never about patients, and
-  nurses only ever help. New scenes are written as text first and reviewed for humour and for
-  sense before they go in (the six added on Dec 2, 2026 were; two drafts were cut).
+- `IntroScenario` holds the eleven opening scenes. One plays per app launch, picked by the
+  calendar day; Settings has "Play the next scene". Each retells a situation residents report
+  again and again or that studies measure; never invent one. They joke about the job, never about
+  patients, and nurses only ever help. New scenes are written as text with sources first and
+  reviewed for humour and for sense before they go in (the Dec 5, 2026 rewrite, sources in the
+  project files at `office/scenarios-real.md`).
 - `IdleActivity` holds what the intern does afterwards, picked at random forever.
 
 Rules for writing a script (the tests in `test/office/office_models_test.dart` check them):
@@ -169,8 +171,9 @@ have a toggle in Settings, on by default; browsers stay silent until the first t
 
 ### Which patient a case shows
 
-`CaseView.patient` names a look (`older_woman`, `man_dark_hair`, `young_woman`, `older_man`,
-`woman_bob`). Without it the app picks one that fits the age and sex in the chief complaint
+`CaseView.patient` names a look (`older_woman`, `older_woman_glasses`, `young_woman`, `woman_bob`,
+`woman_curly`, `woman_hijab`, `woman_ponytail`, `older_man`, `older_man_bald`, `man_dark_hair`,
+`man_beard`, `man_glasses`, `young_man_curly`). Without it the app picks one that fits the age and sex in the chief complaint
 ("62-year-old man ..."), else a stable pick from the case id. `CaseView.symptoms` is an optional
 list of bubble icons (`heart`, `lungs`, `stomach`, `fever`, `brain`, `headache`, `blood`, `bone`,
 `eye`, `kidney`, `dizzy`, `rash`, `throat`, `pill`); unknown names are ignored. Cases and the

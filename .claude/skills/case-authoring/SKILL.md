@@ -12,9 +12,11 @@ Cases are JSON files in `shared/cases/<slug>.json`, validated by `caseSchema` in
 
 - `id` (the slug, matches the file name), `version` (bump on every clinical edit).
 - `specialty`, `difficulty` (`horse` for common, `zebra` for rare), `patient` (`age`, `sex`).
-- `patientLook` (optional): the bedside sprite, one of `older_woman`, `young_woman`,
-  `woman_bob`, `older_man`, `man_dark_hair` (see `docs/art.md`); it must match `patient.sex`.
-  Sent to the app as `patient`.
+- `patientLook` (optional): the bedside sprite (see `docs/art.md`); it must match `patient.sex`.
+  Women: `older_woman`, `older_woman_glasses`, `young_woman`, `woman_bob`, `woman_curly`,
+  `woman_hijab`, `woman_ponytail`. Men: `older_man`, `older_man_bald`, `man_dark_hair`,
+  `man_beard`, `man_glasses`, `young_man_curly`. Spread them across the bank so the same face
+  doesn't show up day after day. Sent to the app as `patient`.
 - `symptoms` (optional, up to 3): bubble icons over the patient, from `symptomIcons` in the
   schema. Show the presenting complaint only, never the answer or a finding from a card.
 - `chiefComplaint`: one line with age, sex, symptom and timing. `vitals`: label to value.
@@ -71,6 +73,12 @@ cd server && npm run cases:schedule -- 2026-12-10 --write  # sets status and sch
 ```
 
 Only schedule cases a physician approved; the command skips everything else.
+
+## Previewing a case
+
+Staging runs with `CASE_PREVIEW=on`: https://call-it-staging.up.railway.app/preview lists every
+case in review or served, and each links to `/?case=<id>`, which plays that case in a fresh,
+unsaved play. Use it to check a new case end to end and send the reviewer a link.
 
 ## Clinical content
 

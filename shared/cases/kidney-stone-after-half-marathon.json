@@ -1,0 +1,81 @@
+{
+  "id": "kidney-stone-after-half-marathon",
+  "version": 1,
+  "status": "in_review",
+  "specialty": "emergency medicine",
+  "difficulty": "horse",
+  "patient": {
+    "age": 38,
+    "sex": "male"
+  },
+  "patientLook": "young_man_curly",
+  "symptoms": [
+    "kidney"
+  ],
+  "chiefComplaint": "38-year-old man who has paced the waiting room 40 times with right-sided pain that comes in waves",
+  "vitals": {
+    "HR": "104",
+    "BP": "150/88",
+    "RR": "20",
+    "SpO2": "99%",
+    "T": "36.9"
+  },
+  "tokens": 5,
+  "cards": [
+    {
+      "type": "history",
+      "label": "History",
+      "finding": "Pain runs from his right flank to his groin. Ran a half-marathon in the heat yesterday; \"hydrates\" with espresso. One stone before.",
+      "keyClue": "to his groin"
+    },
+    {
+      "type": "exam",
+      "label": "Exam",
+      "finding": "Can't find a comfortable position. Right costovertebral angle tenderness. Abdomen soft.",
+      "keyClue": "Can't find a comfortable position"
+    },
+    {
+      "type": "labs",
+      "label": "Labs",
+      "finding": "Creatinine normal, white cells 9.1 x10^9/L.",
+      "keyClue": "Creatinine normal"
+    },
+    {
+      "type": "imaging",
+      "label": "CT abdomen",
+      "finding": "6 mm stone at the right ureterovesical junction with mild hydronephrosis.",
+      "keyClue": "6 mm stone at the right ureterovesical junction"
+    },
+    {
+      "type": "test",
+      "label": "Urinalysis",
+      "finding": "Microscopic blood, no nitrites, no leukocytes.",
+      "keyClue": "Microscopic blood"
+    }
+  ],
+  "answers": {
+    "accepted": [
+      "kidney stone",
+      "renal colic",
+      "ureteric colic",
+      "ureteral colic",
+      "ureterolithiasis",
+      "ureteral stone",
+      "ureteric stone",
+      "nephrolithiasis",
+      "urolithiasis"
+    ],
+    "nearMiss": [
+      "hydronephrosis",
+      "obstructive uropathy"
+    ]
+  },
+  "diagnosis": "Renal colic",
+  "pearl": "A patient who can't keep still has colic; one who lies very still has peritonitis. Most stones under 10 mm pass; fever with an obstructed kidney needs urgent drainage.",
+  "author": "Call It case team",
+  "reviewers": [],
+  "sources": [
+    "EAU Guidelines on Urolithiasis (2025)",
+    "Assimos D et al. Surgical Management of Stones: AUA/Endourological Society Guideline. J Urol 2016"
+  ]
+}

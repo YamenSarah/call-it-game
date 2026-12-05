@@ -203,8 +203,8 @@ void main() {
   });
 
   group('office scripts', () {
-    test('there are ten opening scenes, each with a banner', () {
-      expect(IntroScenario.values, hasLength(10));
+    test('there are eleven opening scenes, each with a banner', () {
+      expect(IntroScenario.values, hasLength(11));
       for (final scenario in IntroScenario.values) {
         expect(scenario.time, isNotEmpty);
         expect(scenario.title, isNotEmpty);

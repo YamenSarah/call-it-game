@@ -196,7 +196,7 @@ void main() {
         expect(game.intern!.isWalking, isTrue);
 
         // The pager scene: walk to the desk, pages pile up.
-        await run(game, 8);
+        await run(game, 6);
         await game.ready();
         expect(game.intern!.tile, game.map.spot(OfficeSpot.desk).tile);
         expect(game.world.children.whereType<Bubble>(), isNotEmpty);
@@ -241,7 +241,7 @@ void main() {
 
     testWithGame<OfficeGame>(
       'a visitor comes in by the door and leaves by it',
-      () => create(scenario: IntroScenario.preRounds),
+      () => create(scenario: IntroScenario.signOut),
       (game) async {
         await game.ready();
         office.entered(reducedMotion: false);

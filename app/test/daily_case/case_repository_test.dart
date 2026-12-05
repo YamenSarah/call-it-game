@@ -37,6 +37,38 @@ void main() {
       );
     });
 
+    test('plays a preview case through the preview API', () async {
+      final requested = <Uri>[];
+      final repository = HttpCaseRepository(
+        baseUri: Uri.parse('http://localhost:8080/'),
+        previewCaseId: 'gout-after-wedding-buffet',
+        client: MockClient((request) async {
+          requested.add(request.url);
+          return http.Response(
+            jsonEncode(
+              request.method == 'GET'
+                  ? {
+                      'id': 'gout-after-wedding-buffet',
+                      'playId': 'p2',
+                      'chiefComplaint': 'Toe pain',
+                      'vitals': <String, String>{},
+                      'cards': <Object>[],
+                    }
+                  : {'verdict': 'wrong'},
+            ),
+            200,
+          );
+        }),
+      );
+
+      final view = await repository.fetchToday();
+      await repository.call(playId: view.playId, answer: 'x', flipped: []);
+      expect(requested.map((url) => url.toString()), [
+        'http://localhost:8080/api/preview/cases/gout-after-wedding-buffet',
+        'http://localhost:8080/api/preview/plays/p2/call',
+      ]);
+    });
+
     test('throws on an error status', () async {
       final repository = HttpCaseRepository(
         baseUri: Uri.parse('http://localhost:8080/'),

@@ -2,6 +2,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { FileCaseStore, readCaseFiles } from './caseStore.js';
+import { stampOfSpecialty } from '../plays/locker.js';
 import { normalizeAnswer } from './scoring.js';
 
 const casesDir = path.resolve(
@@ -26,6 +27,13 @@ describe('shared/cases', () => {
     }
   });
 
+  it('every specialty has a stamp on the stamp card', async () => {
+    // Add a new specialty to stampOfSpecialty in plays/locker.ts.
+    for (const { file, caseData } of await readCaseFiles(casesDir)) {
+      expect(Object.keys(stampOfSpecialty), file).toContain(caseData.specialty.toLowerCase());
+    }
+  });
+
   it('the canonical diagnosis is an accepted answer', async () => {
     for (const { file, caseData } of await readCaseFiles(casesDir)) {
       const accepted = caseData.answers.accepted.map(normalizeAnswer);
@@ -35,8 +43,23 @@ describe('shared/cases', () => {
 
   it('the patient sprite matches the patient sex', async () => {
     const looksBySex = {
-      female: ['older_woman', 'young_woman', 'woman_bob'],
-      male: ['older_man', 'man_dark_hair'],
+      female: [
+        'older_woman',
+        'young_woman',
+        'woman_bob',
+        'older_woman_glasses',
+        'woman_curly',
+        'woman_hijab',
+        'woman_ponytail',
+      ],
+      male: [
+        'older_man',
+        'man_dark_hair',
+        'man_beard',
+        'man_glasses',
+        'older_man_bald',
+        'young_man_curly',
+      ],
     };
     for (const { file, caseData } of await readCaseFiles(casesDir)) {
       if (!caseData.patientLook) continue;

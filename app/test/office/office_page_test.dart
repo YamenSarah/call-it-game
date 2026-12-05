@@ -95,7 +95,9 @@ void main() {
       expect(office.state.reducedMotion, isTrue);
     });
 
-    testWidgets('shows the streak and opens each tab’s sheet', (tester) async {
+    testWidgets('shows the rank and streak and opens each tab’s sheet', (
+      tester,
+    ) async {
       final stats = StatsCubit(repository: FakeStatsRepository());
       addTearDown(stats.close);
       await tester.pumpWithBloc(
@@ -112,10 +114,18 @@ void main() {
         ),
         findsOneWidget,
       );
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('rank-chip')),
+          matching: find.text('MS3'),
+        ),
+        findsOneWidget,
+      );
 
       for (final (tab, sheet) in const [
         ('league', 'league-sheet'),
         ('stats', 'stats-sheet'),
+        ('locker', 'locker-sheet'),
         ('help', 'how-to-play'),
         ('settings', 'settings-sheet'),
       ]) {
