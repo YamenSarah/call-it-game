@@ -21,3 +21,13 @@
 
 - **The share grid sits right under the result on the debrief,** above the new XP and locker
   cards, so sharing stays in view on small phones.
+
+### Fixed
+
+- **A reload no longer restarts today's case.** The app now reads the progress the server saves:
+  flipped cards stay flipped, lost hearts and near misses stay counted, and a finished case opens
+  on its debrief (with the share grid) instead of showing as New and refusing every call.
+- **A reload can't take back a flipped card.** Each flip is recorded as it happens
+  (`POST /api/plays/:playId/flip`, new `cards` column on `plays`, migration 3) and the score
+  counts every card the server saw flipped, so flipping all five, reloading and calling it with
+  none no longer scores 110. `progress` in `GET /api/cases/today` now includes `flipped`.

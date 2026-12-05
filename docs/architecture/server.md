@@ -21,9 +21,10 @@ src/
 | Route | Does |
 | --- | --- |
 | `GET /health` | `{ ok: true }` for Railway's health check |
-| `GET /api/cases/today?date=YYYY-MM-DD` | The player's play of their local-date case, started on first ask and resumed after. Returns the case without answers, `playId`, and `progress` (`wrong`, `nearMisses`, `finished`, plus `debrief` once finished) |
-| `POST /api/plays/:playId/call` | Body `{ answer, flipped }`. Returns `{ verdict }`, plus `debrief` (diagnosis, pearl, author, score, label) when the case ends. Another player's play is a 404 |
-| `GET /api/me/stats?date=YYYY-MM-DD` | `played`, `solved`, `solveRate` (%), `averageScore`, `labels` (count per result label), `streak` (`current`, `best`, `callOutAvailable`), `lastPlayed` |
+| `GET /api/cases/today?date=YYYY-MM-DD` | The player's play of their local-date case, started on first ask and resumed after. Returns the case without answers, `playId`, and `progress` (`flipped` cards in order, `wrong`, `nearMisses`, `finished`, plus `debrief` once finished) so a reload resumes |
+| `POST /api/plays/:playId/flip` | Body `{ card }`. Records a flipped card (at most the case's tokens; a repeat is a no-op). Returns `{ flipped }`. 409 once the case is over |
+| `POST /api/plays/:playId/call` | Body `{ answer, flipped }`. Returns `{ verdict }`, plus `debrief` (diagnosis, pearl, author, score, label, solved, `xpGained`, `career`, `rankUp`, `locker`) when the case ends. The score counts every card in `flipped` or recorded by `/flip`. Another player's play is a 404 |
+| `GET /api/me/stats?date=YYYY-MM-DD` | `played`, `solved`, `solveRate` (%), `averageScore`, `labels` (count per result label), `streak` (`current`, `best`, `callOutAvailable`), `career` (`xp`, `rank`, `next`), `locker` (`stamps`, `achievements`), `lastPlayed` |
 
 `date` is the player's local date and must be a real day within one day of the server's UTC date
 (time zones span UTC-12 to UTC+14). Without it the server's UTC date is used. Dates only move
@@ -39,8 +40,9 @@ do not fill the players table. Accounts will attach to this player id so a guest
 stats. The cookie is same-origin: a client on another origin (for example `flutter run` against
 the API on another port) would need CORS with credentials, which we do not enable.
 
-Known gap: `flipped` in a call comes from the client, so the score it feeds into stats can be
-inflated. Recording card flips on the server is a later change.
+Card flips are recorded as they happen (`/flip`, the `cards` column), so a reload can't take
+one back. Known gap: findings still reach the client up front, so a custom client that never
+calls `/flip` and sends `flipped: []` can still score as if it saw nothing.
 
 A player has at most one play per local date (unique index in Postgres). Calls save with a
 version check, so two tabs calling at once cannot double count; the loser gets a 409.

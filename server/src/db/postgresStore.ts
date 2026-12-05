@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import pg from 'pg';
+import type { CardType } from '../cases/caseSchema.js';
 import { migrations } from './migrations.js';
 import type {
   CreateResult,
@@ -35,7 +36,7 @@ const MIGRATION_LOCK = 4_242_001;
 
 const playColumns = `
   id, player_id, case_id, to_char(play_date, 'YYYY-MM-DD') AS play_date, started_at,
-  wrong, near_misses, finished_at, solved, flipped, score, label, version`;
+  wrong, near_misses, finished_at, solved, flipped, score, label, cards, version`;
 
 interface PlayRow {
   id: string;
@@ -50,6 +51,7 @@ interface PlayRow {
   flipped: number | null;
   score: number | null;
   label: string | null;
+  cards: string[];
   version: number;
 }
 
@@ -67,6 +69,7 @@ function toPlay(row: PlayRow): PlayRecord {
     flipped: row.flipped,
     score: row.score,
     label: row.label,
+    cards: row.cards as CardType[],
     version: row.version,
   };
 }
@@ -178,7 +181,7 @@ export class PostgresStore implements Store {
   async savePlay(play: PlayRecord): Promise<PlayRecord | undefined> {
     const result = await this.pool.query<PlayRow>(
       `UPDATE plays SET wrong = $3, near_misses = $4, finished_at = $5, solved = $6,
-         flipped = $7, score = $8, label = $9, version = version + 1
+         flipped = $7, score = $8, label = $9, cards = $10, version = version + 1
        WHERE id = $1 AND version = $2
        RETURNING ${playColumns}`,
       [
@@ -191,6 +194,7 @@ export class PostgresStore implements Store {
         play.flipped,
         play.score,
         play.label,
+        play.cards,
       ],
     );
     const row = result.rows[0];

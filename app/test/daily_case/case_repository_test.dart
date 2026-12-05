@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:app/daily_case/data/case_repository.dart';
+import 'package:app/daily_case/models/case_models.dart';
 import 'package:app/data/local_date.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -62,11 +63,50 @@ void main() {
       );
 
       final view = await repository.fetchToday();
+      await repository.flip(playId: view.playId, card: CardType.labs);
       await repository.call(playId: view.playId, answer: 'x', flipped: []);
+      // A preview play isn't saved, so flips aren't sent.
       expect(requested.map((url) => url.toString()), [
         'http://localhost:8080/api/preview/cases/gout-after-wedding-buffet',
         'http://localhost:8080/api/preview/plays/p2/call',
       ]);
+    });
+
+    test('reads saved progress and records flips', () async {
+      final posted = <String>[];
+      final repository = HttpCaseRepository(
+        baseUri: Uri.parse('http://localhost:8080/'),
+        client: MockClient((request) async {
+          if (request.method == 'POST') {
+            posted.add('${request.url.path} ${request.body}');
+            return http.Response('{"flipped":["labs"]}', 200);
+          }
+          return http.Response(
+            jsonEncode({
+              'id': 'c1',
+              'playId': 'p1',
+              'chiefComplaint': 'Chest pain',
+              'vitals': <String, String>{},
+              'cards': <Object>[],
+              'progress': {
+                'flipped': ['labs', 'mystery'],
+                'wrong': 1,
+                'nearMisses': 1,
+                'finished': false,
+              },
+            }),
+            200,
+          );
+        }),
+      );
+
+      final view = await repository.fetchToday();
+      expect(
+        view.progress,
+        const CaseProgress(flipped: [CardType.labs], wrong: 1, nearMisses: 1),
+      );
+      await repository.flip(playId: 'p1', card: CardType.exam);
+      expect(posted, ['/api/plays/p1/flip {"card":"exam"}']);
     });
 
     test('throws on an error status', () async {

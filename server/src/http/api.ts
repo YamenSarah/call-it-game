@@ -11,6 +11,8 @@ const callBody = z.object({
   flipped: z.array(z.enum(cardTypes)).max(cardTypes.length),
 });
 
+const flipBody = z.object({ card: z.enum(cardTypes) });
+
 const dateQuery = z.object({
   date: z
     .string()
@@ -74,6 +76,20 @@ export function apiRouter(plays: PlayService, store: Store): express.Router {
       const playId = req.params.playId ?? '';
       const outcome = await plays.call(req.playerId, playId, body.data.answer, body.data.flipped);
       res.json(outcome);
+    }),
+  );
+
+  // Records a flipped card as it happens, so a reload can't take it back.
+  router.post(
+    '/plays/:playId/flip',
+    knownPlayer,
+    handle(async (req, res) => {
+      const body = flipBody.safeParse(req.body);
+      if (!body.success) {
+        res.status(400).json({ error: body.error.issues[0]?.message ?? 'Bad request' });
+        return;
+      }
+      res.json(await plays.flip(req.playerId, req.params.playId ?? '', body.data.card));
     }),
   );
 

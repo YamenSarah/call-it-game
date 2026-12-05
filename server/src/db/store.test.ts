@@ -78,8 +78,9 @@ for (const [name, factory] of factories) {
     it('saves a change once and refuses a stale save', async () => {
       const playerId = await store.createPlayer();
       const play = await newPlay(playerId);
-      const saved = await store.savePlay({ ...play, wrong: 1 });
-      expect(saved).toMatchObject({ wrong: 1, version: 2 });
+      expect(play.cards).toEqual([]);
+      const saved = await store.savePlay({ ...play, wrong: 1, cards: ['labs', 'history'] });
+      expect(saved).toMatchObject({ wrong: 1, cards: ['labs', 'history'], version: 2 });
       expect(await store.savePlay({ ...play, nearMisses: 1 })).toBeUndefined();
       expect(await store.getPlay(play.id)).toMatchObject({ wrong: 1, nearMisses: 0 });
     });

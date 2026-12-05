@@ -1,3 +1,6 @@
+import 'dart:async';
+import 'dart:math' as math;
+
 import 'package:app/daily_case/data/case_repository.dart';
 import 'package:app/daily_case/models/case_models.dart';
 import 'package:equatable/equatable.dart';
@@ -18,6 +21,9 @@ class CaseBloc extends Bloc<CaseEvent, CaseState> {
 
   static const int startingHearts = 3;
 
+  /// Wait before retrying a flip the server didn't take; grows each try.
+  static Duration flipRetryDelay = const Duration(milliseconds: 500);
+
   final CaseRepository _repository;
 
   Future<void> _onRequested(
@@ -27,11 +33,27 @@ class CaseBloc extends Bloc<CaseEvent, CaseState> {
     emit(state.copyWith(status: CaseStatus.loading));
     try {
       final caseView = await _repository.fetchToday();
+      // Pick up where the server says this player is: cards already
+      // flipped stay flipped, lost hearts stay lost, a finished case opens
+      // on its debrief.
+      final progress = caseView.progress ?? const CaseProgress();
+      final debrief = progress.debrief;
       emit(
         CaseState(
-          status: CaseStatus.playing,
+          status: debrief != null ? CaseStatus.debrief : CaseStatus.playing,
           caseView: caseView,
-          tokens: caseView.tokens,
+          tokens: math.max(0, caseView.tokens - progress.flipped.length),
+          flipped: progress.flipped,
+          hearts: math.max(0, startingHearts - progress.wrong),
+          earlierNearMisses: progress.nearMisses,
+          debrief: debrief,
+          mood: switch (debrief) {
+            null => PatientMood.calm,
+            Debrief(solved: true) => PatientMood.relieved,
+            Debrief(solved: false) => PatientMood.worried,
+            Debrief(label: 'Transferred') => PatientMood.worried,
+            _ => PatientMood.relieved,
+          },
         ),
       );
     } on Exception {
@@ -49,6 +71,22 @@ class CaseBloc extends Bloc<CaseEvent, CaseState> {
         mood: PatientMood.talking,
       ),
     );
+    final playId = state.caseView?.playId;
+    if (playId == null) return;
+    // Recorded in the background, with a couple of retries. If it still
+    // fails, the call sends every flipped card, so the score is right.
+    unawaited(_recordFlip(playId, event.type));
+  }
+
+  Future<void> _recordFlip(String playId, CardType card) async {
+    for (var attempt = 0; attempt < 3; attempt++) {
+      try {
+        await _repository.flip(playId: playId, card: card);
+        return;
+      } on Object {
+        await Future<void>.delayed(flipRetryDelay * (attempt + 1));
+      }
+    }
   }
 
   Future<void> _onDiagnosisCalled(

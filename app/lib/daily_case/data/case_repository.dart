@@ -15,6 +15,9 @@ abstract interface class CaseRepository {
     required String answer,
     required List<CardType> flipped,
   });
+
+  /// Tells the server a card was flipped, so a reload keeps it.
+  Future<void> flip({required String playId, required CardType card});
 }
 
 class HttpCaseRepository implements CaseRepository {
@@ -75,6 +78,18 @@ class HttpCaseRepository implements CaseRepository {
     return CallResult.fromJson(
       jsonDecode(response.body) as Map<String, dynamic>,
     );
+  }
+
+  @override
+  Future<void> flip({required String playId, required CardType card}) async {
+    // A preview play isn't saved, so there is nothing to record.
+    if (previewCaseId != null) return;
+    final response = await _client.post(
+      _baseUri.resolve('/api/plays/$playId/flip'),
+      headers: {'content-type': 'application/json'},
+      body: jsonEncode({'card': card.name}),
+    );
+    _check(response);
   }
 
   void _check(http.Response response) {

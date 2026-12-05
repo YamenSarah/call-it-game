@@ -53,4 +53,9 @@ export const migrations: readonly { id: number; name: string; sql: string }[] = 
       CREATE INDEX league_members_player ON league_members (player_id);
     `,
   },
+  {
+    id: 3,
+    name: 'flipped cards on plays',
+    sql: `ALTER TABLE plays ADD COLUMN cards text[] NOT NULL DEFAULT '{}';`,
+  },
 ];
