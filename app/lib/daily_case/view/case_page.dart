@@ -167,7 +167,12 @@ class _Controls extends StatelessWidget {
               const SizedBox(width: Space.xs),
               Expanded(
                 child: Text(
-                  over ? 'DEBRIEF' : 'AT THE BEDSIDE',
+                  over
+                      ? 'DEBRIEF'
+                      : state.caseView?.isZebraFriday ?? false
+                      ? 'ZEBRA FRIDAY · SCORE ×1.5'
+                      : 'AT THE BEDSIDE',
+                  key: const Key('case-heading'),
                   style: GameText.label.onNightSoft,
                 ),
               ),

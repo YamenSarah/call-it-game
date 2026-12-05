@@ -48,4 +48,22 @@ void main() {
     await tester.pump(const Duration(seconds: 2));
     expect(repository.fetches, 2);
   });
+
+  testWidgets('a Zebra Friday says so on the Today card', (tester) async {
+    final bloc = CaseBloc(
+      repository: FakeCaseRepository(
+        caseView: kTestCase.copyWithProgress(
+          const CaseProgress(),
+          variant: CaseVariant.zebraFriday,
+        ),
+      ),
+    )..add(const CaseRequested());
+    addTearDown(bloc.close);
+    await tester.pumpWithBloc(
+      Scaffold(body: TodayCard(onOpen: () {})),
+      bloc: bloc,
+    );
+    await tester.pump();
+    expect(find.text('ZEBRA FRIDAY · RARE CASE'), findsOneWidget);
+  });
 }

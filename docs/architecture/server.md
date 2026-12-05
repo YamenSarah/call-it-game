@@ -26,6 +26,10 @@ src/
 | `POST /api/plays/:playId/call` | Body `{ answer, flipped }`. Returns `{ verdict }`, plus `debrief` (diagnosis, pearl, author, score, label, solved, `xpGained`, `career`, `rankUp`, `locker`) when the case ends. The score counts every card in `flipped` or recorded by `/flip`. Another player's play is a 404 |
 | `GET /api/me/stats?date=YYYY-MM-DD` | `played`, `solved`, `solveRate` (%), `averageScore`, `labels` (count per result label), `streak` (`current`, `best`, `callOutAvailable`), `career` (`xp`, `rank`, `next`), `locker` (`stamps`, `achievements`), `lastPlayed` |
 
+Zebra Friday (`server/src/cases/variant.ts`): undated zebra cases only rotate in on Fridays, and a
+zebra played on a Friday has 3 tokens and pays 1.5x its score (the result label reads the raw
+score). The case view says `variant: "zebraFriday"` or `"daily"`.
+
 `date` is the player's local date and must be a real day within one day of the server's UTC date
 (time zones span UTC-12 to UTC+14). Without it the server's UTC date is used. Dates only move
 forward for a player: after playing a day, an earlier day is refused (409). So at most one extra

@@ -69,6 +69,24 @@ describe('FileCaseStore.forDate', () => {
     await expect(store.get('hidden')).resolves.toBeUndefined();
   });
 
+  it('saves zebras for Fridays, a different one each week', async () => {
+    const zebraStore = FileCaseStore.fromCases([
+      loose,
+      other,
+      makeCase({ id: 'zebra-a', difficulty: 'zebra' }),
+      makeCase({ id: 'zebra-b', difficulty: 'zebra' }),
+    ]);
+    // Fridays Dec 4 and Dec 11, 2026.
+    const fridays = [
+      (await zebraStore.forDate('2026-12-04')).id,
+      (await zebraStore.forDate('2026-12-11')).id,
+    ];
+    expect(fridays.sort()).toEqual(['zebra-a', 'zebra-b']);
+    for (const date of ['2026-12-05', '2026-12-06', '2026-12-07', '2026-12-08']) {
+      expect((await zebraStore.forDate(date)).difficulty, date).toBe('horse');
+    }
+  });
+
   it('falls back to every served case when all of them have dates', async () => {
     const only = FileCaseStore.fromCases([pinned]);
     await expect(only.forDate('2027-01-01')).resolves.toMatchObject({ id: 'pinned' });

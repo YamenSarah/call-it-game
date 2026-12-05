@@ -43,7 +43,7 @@ export function apiRouter(plays: PlayService, store: Store): express.Router {
       const date = query.data.date ?? plays.today();
       const { caseData, play, progress } = await plays.start(playerOf(req), date);
       res.setHeader('Cache-Control', 'no-store');
-      res.json({ ...toCaseView(caseData, play.id), progress });
+      res.json({ ...toCaseView(caseData, play.id, play.date), progress });
     }),
   );
 

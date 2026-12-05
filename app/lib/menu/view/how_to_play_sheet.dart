@@ -45,6 +45,12 @@ class HowToPlaySheet extends StatelessWidget {
       'Fewer cards and fewer misses score higher. Then read the pearl and '
           'share your grid.',
     ),
+    (
+      'search',
+      'Zebra Friday',
+      'Fridays bring a rare diagnosis with only 3 tokens, and the score '
+          'counts one and a half times.',
+    ),
   ];
 
   @override

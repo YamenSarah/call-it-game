@@ -22,6 +22,17 @@ enum CardType {
   }
 }
 
+/// Which rules today's case plays by (GDD "Case variants").
+enum CaseVariant {
+  daily,
+
+  /// A rare diagnosis on a Friday: 3 tokens, score x1.5.
+  zebraFriday;
+
+  static CaseVariant fromJson(String? value) =>
+      value == 'zebraFriday' ? zebraFriday : daily;
+}
+
 /// One face-down workup card. [finding] is shown once the card is played.
 class WorkupCard extends Equatable {
   const new({required this.type, required this.label, required this.finding});
@@ -55,9 +66,11 @@ class CaseView extends Equatable {
     this.patient,
     this.symptoms = const [],
     this.progress,
+    this.variant = CaseVariant.daily,
   });
 
   factory fromJson(Map<String, dynamic> json) => CaseView(
+    variant: CaseVariant.fromJson(json['variant'] as String?),
     progress: json['progress'] == null
         ? null
         : CaseProgress.fromJson(json['progress'] as Map<String, dynamic>),
@@ -97,6 +110,12 @@ class CaseView extends Equatable {
   /// reload picks up instead of starting over. Null for a fresh play.
   final CaseProgress? progress;
 
+  /// Zebra Friday or a plain daily case. The server applies its rules; the
+  /// app only says so.
+  final CaseVariant variant;
+
+  bool get isZebraFriday => variant == CaseVariant.zebraFriday;
+
   @override
   List<Object?> get props => [
     id,
@@ -108,6 +127,7 @@ class CaseView extends Equatable {
     patient,
     symptoms,
     progress,
+    variant,
   ];
 }
 

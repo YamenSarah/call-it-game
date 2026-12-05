@@ -11,7 +11,7 @@ Cases are JSON files in `shared/cases/<slug>.json`, validated by `caseSchema` in
 ## Fields
 
 - `id` (the slug, matches the file name), `version` (bump on every clinical edit).
-- `specialty`, `difficulty` (`horse` for common, `zebra` for rare), `patient` (`age`, `sex`).
+- `specialty`, `difficulty` (`horse` for common, `zebra` for rare; undated zebras are served only on Fridays as Zebra Friday, with 3 tokens), `patient` (`age`, `sex`).
 - `patientLook` (optional): the bedside sprite (see `docs/art.md`); it must match `patient.sex`.
   Women: `older_woman`, `older_woman_glasses`, `young_woman`, `woman_bob`, `woman_curly`,
   `woman_hijab`, `woman_ponytail`. Men: `older_man`, `older_man_bald`, `man_dark_hair`,

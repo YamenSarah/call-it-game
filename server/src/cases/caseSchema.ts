@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { variantOf, type VariantId } from './variant.js';
 
 /**
  * One case, as authored and signed. The JSON files in shared/cases/ follow this
@@ -126,10 +127,14 @@ export interface CaseView {
   symptoms: (typeof symptomIcons)[number][];
   vitals: Record<string, string>;
   tokens: number;
+  /** "zebraFriday" on a Friday zebra; "daily" otherwise. */
+  variant: VariantId;
   cards: { type: CardType; label: string; finding: string }[];
 }
 
-export function toCaseView(caseData: Case, playId: string): CaseView {
+/** [date] is the play's date, which decides the variant (Zebra Friday). */
+export function toCaseView(caseData: Case, playId: string, date: string): CaseView {
+  const variant = variantOf(caseData, date);
   return {
     id: caseData.id,
     playId,
@@ -137,7 +142,8 @@ export function toCaseView(caseData: Case, playId: string): CaseView {
     ...(caseData.patientLook ? { patient: caseData.patientLook } : {}),
     symptoms: caseData.symptoms,
     vitals: caseData.vitals,
-    tokens: caseData.tokens,
+    tokens: variant.tokens,
+    variant: variant.id,
     cards: caseData.cards.map(({ type, label, finding }) => ({ type, label, finding })),
   };
 }

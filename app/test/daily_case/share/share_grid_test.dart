@@ -34,6 +34,21 @@ void main() {
       );
     });
 
+    test('says Zebra Friday in the header', () {
+      final state = CaseState(
+        status: CaseStatus.debrief,
+        caseView: kTestCase.copyWithProgress(
+          const CaseProgress(),
+          variant: CaseVariant.zebraFriday,
+        ),
+        debrief: kTestDebrief,
+      );
+      expect(
+        ShareGrid.text(state, kTestDebrief, DateTime(2026, 12, 4)),
+        startsWith('Call It · Dec 4, 2026 · 🦓 Zebra Friday\n'),
+      );
+    });
+
     test('never names the diagnosis', () {
       const state = CaseState(
         status: CaseStatus.debrief,

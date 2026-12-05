@@ -46,7 +46,10 @@ class TodayCard extends StatelessWidget {
                 const SizedBox(width: Space.s),
                 Expanded(
                   child: Text(
-                    'TODAY’S CASE',
+                    state.caseView?.isZebraFriday ?? false
+                        ? 'ZEBRA FRIDAY · RARE CASE'
+                        : 'TODAY’S CASE',
+                    key: const Key('today-label'),
                     style: GameText.label.onPaperSoft,
                   ),
                 ),
