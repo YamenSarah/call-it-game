@@ -1,4 +1,5 @@
 import 'package:app/audio/sound_player.dart';
+import 'package:app/career/models/career.dart';
 import 'package:app/daily_case/data/case_repository.dart';
 import 'package:app/daily_case/models/case_models.dart';
 import 'package:app/diagnosis/data/diagnosis_repository.dart';
@@ -47,6 +48,21 @@ const Debrief kTestDebrief = Debrief(
   author: 'Dr. Test',
   score: 85,
   label: 'Sharp call',
+  xpGained: 85,
+  career: kTestCareer,
+);
+
+/// An MS3 most of the way to Intern.
+const Career kTestCareer = Career(
+  xp: 640,
+  next: Rank(id: 'intern', name: 'Intern', xp: 1000, office: 'Intern workroom'),
+);
+
+/// The case that tipped the player over 1,000 XP.
+const Career kPromotedCareer = Career(
+  xp: 1045,
+  rank: Rank(id: 'intern', name: 'Intern', xp: 1000, office: 'Intern workroom'),
+  next: Rank(id: 'resident', name: 'Resident', xp: 3000, office: 'Call room'),
 );
 
 /// What the server sends after the third wrong call.
@@ -135,6 +151,7 @@ const PlayerStats kTestStats = PlayerStats(
   currentStreak: 5,
   bestStreak: 9,
   callOutAvailable: true,
+  career: kTestCareer,
 );
 
 class FakeStatsRepository implements StatsRepository {

@@ -200,19 +200,24 @@ class _OfficePageState extends State<OfficePage> {
   }
 }
 
-/// Rank on the left, shift streak on the right.
+/// Rank on the left, shift streak on the right, both from the server's
+/// stats.
 class _Hud extends StatelessWidget {
   const new();
 
   @override
   Widget build(BuildContext context) => Row(
     children: [
-      const PixelChip(
-        key: Key('rank-chip'),
-        label: 'Intern',
-        icon: 'medical_cross',
-        style: PixelBoxStyle.night,
-        onNight: true,
+      BlocBuilder<StatsCubit, StatsState>(
+        buildWhen: (before, after) =>
+            before.stats.career.rank != after.stats.career.rank,
+        builder: (context, state) => PixelChip(
+          key: const Key('rank-chip'),
+          label: state.stats.career.rank.name,
+          icon: 'medical_cross',
+          style: PixelBoxStyle.night,
+          onNight: true,
+        ),
       ),
       const Spacer(),
       BlocBuilder<StatsCubit, StatsState>(

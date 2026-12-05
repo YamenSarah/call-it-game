@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:app/audio/sound_source.dart';
 import 'package:audioplayers/audioplayers.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -119,7 +120,7 @@ class AudioSoundPlayer implements SoundPlayer {
       final player = _effects[sound] ??= AudioPlayer()
         ..setReleaseMode(ReleaseMode.stop).ignore();
       await player.stop();
-      await player.play(AssetSource(sound.asset), volume: sound.volume);
+      await player.play(soundSource(sound.asset), volume: sound.volume);
     });
   }
 
@@ -159,7 +160,7 @@ class AudioSoundPlayer implements SoundPlayer {
         final player = AudioPlayer();
         try {
           await player.setReleaseMode(ReleaseMode.loop);
-          await player.play(AssetSource(musicAsset), volume: musicVolume);
+          await player.play(soundSource(musicAsset), volume: musicVolume);
         } on Object {
           player.dispose().ignore();
           rethrow;
