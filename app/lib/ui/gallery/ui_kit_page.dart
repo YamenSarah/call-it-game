@@ -6,6 +6,7 @@ import 'package:app/ui/widgets/pixel_box.dart';
 import 'package:app/ui/widgets/pixel_button.dart';
 import 'package:app/ui/widgets/pixel_chip.dart';
 import 'package:app/ui/widgets/pixel_icon.dart';
+import 'package:app/ui/widgets/pixel_segmented.dart';
 import 'package:app/ui/widgets/pixel_tab_bar.dart';
 import 'package:app/ui/widgets/pixel_toggle.dart';
 import 'package:app/ui/widgets/pulse_line.dart';
@@ -159,6 +160,16 @@ class UiKitPage extends StatelessWidget {
                     ),
                   ],
                 ),
+              ),
+              const _Heading('Segmented'),
+              PixelSegmented<String>(
+                segments: const [
+                  PixelSegment(value: 'day', label: 'Today'),
+                  PixelSegment(value: 'week', label: 'This week'),
+                  PixelSegment(value: 'all', label: 'All time'),
+                ],
+                selected: 'week',
+                onSelected: (_) {},
               ),
               const _Heading('Tab bar'),
               PixelTabBar(

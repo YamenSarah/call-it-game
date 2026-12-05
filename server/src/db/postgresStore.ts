@@ -1,7 +1,26 @@
 import { randomUUID } from 'node:crypto';
 import pg from 'pg';
 import { migrations } from './migrations.js';
+import type { LeagueRecord, LeagueTotal, NewLeague, PlayerLeague } from './leagueStore.js';
 import type { NewPlay, PlayRecord, Store } from './store.js';
+
+interface LeagueRow {
+  id: string;
+  code: string;
+  name: string;
+  owner_id: string;
+  created_at: Date;
+}
+
+function toLeague(row: LeagueRow): LeagueRecord {
+  return {
+    id: row.id,
+    code: row.code,
+    name: row.name,
+    ownerId: row.owner_id,
+    createdAt: row.created_at,
+  };
+}
 
 /** Any number; only needs to be the same for every server process. */
 const MIGRATION_LOCK = 4_242_001;
@@ -188,9 +207,128 @@ export class PostgresStore implements Store {
     return result.rows.map(toPlay);
   }
 
+  async createLeague(league: NewLeague, ownerName: string): Promise<LeagueRecord | undefined> {
+    const client = await this.pool.connect();
+    try {
+      await client.query('BEGIN');
+      const inserted = await client.query<LeagueRow>(
+        `INSERT INTO leagues (id, code, name, owner_id) VALUES ($1, $2, $3, $4)
+         ON CONFLICT (code) DO NOTHING
+         RETURNING id, code, name, owner_id, created_at`,
+        [league.id, league.code, league.name, league.ownerId],
+      );
+      const row = inserted.rows[0];
+      if (row) {
+        await client.query(
+          'INSERT INTO league_members (league_id, player_id, display_name) VALUES ($1, $2, $3)',
+          [league.id, league.ownerId, ownerName],
+        );
+      }
+      await client.query('COMMIT');
+      return row && toLeague(row);
+    } catch (error) {
+      await client.query('ROLLBACK');
+      throw error;
+    } finally {
+      client.release();
+    }
+  }
+
+  async findLeague(code: string): Promise<LeagueRecord | undefined> {
+    const result = await this.pool.query<LeagueRow>(
+      'SELECT id, code, name, owner_id, created_at FROM leagues WHERE code = $1',
+      [code],
+    );
+    const row = result.rows[0];
+    return row && toLeague(row);
+  }
+
+  async memberCount(leagueId: string): Promise<number> {
+    const result = await this.pool.query<{ count: number }>(
+      'SELECT count(*)::int AS count FROM league_members WHERE league_id = $1',
+      [leagueId],
+    );
+    return result.rows[0]?.count ?? 0;
+  }
+
+  async isMember(leagueId: string, playerId: string): Promise<boolean> {
+    const result = await this.pool.query(
+      'SELECT 1 FROM league_members WHERE league_id = $1 AND player_id = $2',
+      [leagueId, playerId],
+    );
+    return result.rowCount === 1;
+  }
+
+  async joinLeague(leagueId: string, playerId: string, displayName: string): Promise<void> {
+    await this.pool.query(
+      `INSERT INTO league_members (league_id, player_id, display_name) VALUES ($1, $2, $3)
+       ON CONFLICT (league_id, player_id) DO UPDATE SET display_name = EXCLUDED.display_name`,
+      [leagueId, playerId, displayName],
+    );
+  }
+
+  async leaveLeague(leagueId: string, playerId: string): Promise<void> {
+    await this.pool.query('DELETE FROM league_members WHERE league_id = $1 AND player_id = $2', [
+      leagueId,
+      playerId,
+    ]);
+    await this.pool.query(
+      `DELETE FROM leagues WHERE id = $1
+       AND NOT EXISTS (SELECT 1 FROM league_members WHERE league_id = $1)`,
+      [leagueId],
+    );
+  }
+
+  async playerLeagues(playerId: string): Promise<PlayerLeague[]> {
+    const result = await this.pool.query<LeagueRow & { members: number; display_name: string }>(
+      `SELECT l.id, l.code, l.name, l.owner_id, l.created_at, m.display_name,
+         (SELECT count(*)::int FROM league_members c WHERE c.league_id = l.id) AS members
+       FROM league_members m JOIN leagues l ON l.id = m.league_id
+       WHERE m.player_id = $1
+       ORDER BY m.joined_at DESC`,
+      [playerId],
+    );
+    return result.rows.map((row) => ({
+      ...toLeague(row),
+      members: row.members,
+      displayName: row.display_name,
+    }));
+  }
+
+  async leagueTotals(leagueId: string, from: string | null, to: string): Promise<LeagueTotal[]> {
+    const result = await this.pool.query<{
+      player_id: string;
+      display_name: string;
+      played: number;
+      solved: number;
+      score: number;
+    }>(
+      `SELECT m.player_id, m.display_name,
+         count(p.id)::int AS played,
+         count(p.id) FILTER (WHERE p.solved)::int AS solved,
+         coalesce(sum(p.score), 0)::int AS score
+       FROM league_members m
+       LEFT JOIN plays p ON p.player_id = m.player_id
+         AND p.finished_at IS NOT NULL
+         AND ($2::date IS NULL OR p.play_date >= $2::date)
+         AND p.play_date <= $3::date
+       WHERE m.league_id = $1
+       GROUP BY m.player_id, m.display_name, m.joined_at
+       ORDER BY m.joined_at`,
+      [leagueId, from, to],
+    );
+    return result.rows.map((row) => ({
+      playerId: row.player_id,
+      displayName: row.display_name,
+      played: row.played,
+      solved: row.solved,
+      score: row.score,
+    }));
+  }
+
   /** Test helper: empties every table. */
   async truncate(): Promise<void> {
-    await this.pool.query('TRUNCATE plays, players');
+    await this.pool.query('TRUNCATE league_members, leagues, plays, players');
   }
 
   async close(): Promise<void> {

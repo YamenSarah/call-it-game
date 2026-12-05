@@ -2,6 +2,7 @@ import 'package:app/app/app.dart';
 import 'package:app/audio/sound_player.dart';
 import 'package:app/daily_case/data/case_repository.dart';
 import 'package:app/diagnosis/data/diagnosis_repository.dart';
+import 'package:app/league/data/league_repository.dart';
 import 'package:app/observability/sentry_setup.dart';
 import 'package:app/settings/data/settings_repository.dart';
 import 'package:app/stats/data/stats_repository.dart';
@@ -14,6 +15,8 @@ const String _apiBaseUrl = String.fromEnvironment('API_BASE_URL');
 
 Future<void> main() async {
   final baseUri = _apiBaseUrl.isEmpty ? Uri.base : Uri.parse(_apiBaseUrl);
+  // An invite link is the game's address with ?league=CODE.
+  final inviteCode = Uri.base.queryParameters['league'];
   await runWithSentry(() {
     // Records API calls as spans and reports failed requests to Sentry.
     // Without a DSN it behaves like a plain http.Client.
@@ -26,6 +29,8 @@ Future<void> main() async {
       ),
       statsRepository: HttpStatsRepository(baseUri: baseUri, client: client),
       settingsRepository: PrefsSettingsRepository(),
+      leagueRepository: HttpLeagueRepository(baseUri: baseUri, client: client),
+      inviteCode: inviteCode,
       soundPlayer: AudioSoundPlayer(),
     );
   });

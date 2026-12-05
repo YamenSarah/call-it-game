@@ -2,8 +2,9 @@
 library;
 
 import 'package:app/daily_case/bloc/case_bloc.dart';
+import 'package:app/league/bloc/league_cubit.dart';
+import 'package:app/league/view/league_sheet.dart';
 import 'package:app/menu/view/how_to_play_sheet.dart';
-import 'package:app/menu/view/league_sheet.dart';
 import 'package:app/menu/view/splash_page.dart';
 import 'package:app/menu/view/title_page.dart';
 import 'package:app/settings/view/settings_sheet.dart';
@@ -22,6 +23,8 @@ void main() {
   final sheets = <String, Future<void> Function(BuildContext)>{
     'how_to_play': HowToPlaySheet.show,
     'league': LeagueSheet.show,
+    // A player in no league yet: the form to start one.
+    'league_start': LeagueSheet.show,
     'stats': StatsSheet.show,
     'settings': SettingsSheet.show,
   };
@@ -75,6 +78,12 @@ void main() {
         final stats = StatsCubit(repository: FakeStatsRepository());
         addTearDown(stats.close);
         await stats.refresh();
+        final leagues = LeagueCubit(
+          repository: FakeLeagueRepository(
+            leagues: name == 'league' ? kTestLeagues : const [],
+          ),
+        );
+        addTearDown(leagues.close);
         await tester.pumpWithBloc(
           Scaffold(
             body: Builder(
@@ -88,6 +97,7 @@ void main() {
           ),
           bloc: caseBloc(),
           stats: stats,
+          leagues: leagues,
           images: true,
         );
         await tester.tap(find.text('open'));

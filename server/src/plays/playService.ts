@@ -87,7 +87,7 @@ export class PlayService {
    * for another day's case.
    */
   private checkDate(date: string): void {
-    if (!isRealDate(date) || Math.abs(dayNumber(date) - dayNumber(this.today())) > 1) {
+    if (!isLocalDate(date, this.today())) {
       throw new PlayError(400, 'date must be your local date');
     }
   }
@@ -177,6 +177,14 @@ export class PlayService {
       lastPlayed: plays.at(-1)?.date ?? null,
     };
   }
+}
+
+/**
+ * Whether [date] can be a player's local date when the server's UTC date is
+ * [serverToday]: a real day no more than one day either side of it.
+ */
+export function isLocalDate(date: string, serverToday: string): boolean {
+  return isRealDate(date) && Math.abs(dayNumber(date) - dayNumber(serverToday)) <= 1;
 }
 
 /** YYYY-MM-DD naming a real day: 2026-02-30 is refused, not rolled into March. */

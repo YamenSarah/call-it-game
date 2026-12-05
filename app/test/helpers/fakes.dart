@@ -3,6 +3,8 @@ import 'package:app/daily_case/data/case_repository.dart';
 import 'package:app/daily_case/models/case_models.dart';
 import 'package:app/diagnosis/data/diagnosis_repository.dart';
 import 'package:app/diagnosis/models/diagnosis.dart';
+import 'package:app/league/data/league_repository.dart';
+import 'package:app/league/models/league.dart';
 import 'package:app/stats/data/stats_repository.dart';
 import 'package:app/stats/models/player_stats.dart';
 
@@ -177,4 +179,100 @@ class RecordingSoundPlayer implements SoundPlayer {
 
   @override
   Future<void> dispose() async {}
+}
+
+/// Two leagues, the first with a board of four.
+const List<League> kTestLeagues = [
+  League(code: 'K7QM2X', name: 'Night float', members: 4, you: 'Sam'),
+  League(code: 'P3RT9Z', name: '4 West', members: 2, you: 'Sam'),
+];
+
+const List<BoardRow> kTestBoardRows = [
+  BoardRow(rank: 1, name: 'Dr. Lee', score: 92, played: 1, solved: 1),
+  BoardRow(rank: 2, name: 'Sam', score: 85, played: 1, solved: 1, you: true),
+  BoardRow(rank: 3, name: 'Priya', score: 0, played: 1, solved: 0),
+  BoardRow(rank: 4, name: 'Night owl', score: 0, played: 0, solved: 0),
+];
+
+/// Leagues kept in memory, like the server would for one player.
+class FakeLeagueRepository implements LeagueRepository {
+  new({List<League> leagues = const [], this.fail = false})
+    : leagues = [...leagues];
+
+  final List<League> leagues;
+  bool fail;
+  final List<String> requests = [];
+
+  /// Invites the fake knows about, by code.
+  final Map<String, LeagueInvite> invites = {
+    'H8VW4N': const LeagueInvite(code: 'H8VW4N', name: 'MS3s', members: 7),
+  };
+
+  void _check() {
+    if (fail) throw LeagueRepositoryException(503);
+  }
+
+  @override
+  Future<List<League>> mine() async {
+    requests.add('mine');
+    _check();
+    return [...leagues];
+  }
+
+  @override
+  Future<League> create({required String name, required String you}) async {
+    requests.add('create $name as $you');
+    _check();
+    final league = League(code: 'N3WL3G', name: name, members: 1, you: you);
+    leagues.insert(0, league);
+    return league;
+  }
+
+  @override
+  Future<LeagueInvite> preview(String code) async {
+    requests.add('preview $code');
+    _check();
+    final invite = invites[code.toUpperCase()];
+    if (invite == null) {
+      throw LeagueRepositoryException(404, 'No league with that invite code');
+    }
+    return invite;
+  }
+
+  @override
+  Future<League> join({required String code, required String you}) async {
+    requests.add('join $code as $you');
+    final invite = await preview(code);
+    final league = League(
+      code: invite.code,
+      name: invite.name,
+      members: invite.members + 1,
+      you: you,
+    );
+    leagues.insert(0, league);
+    return league;
+  }
+
+  @override
+  Future<void> leave(String code) async {
+    requests.add('leave $code');
+    _check();
+    leagues.removeWhere((league) => league.code == code);
+  }
+
+  @override
+  Future<LeagueBoard> board(
+    String code,
+    LeaguePeriod period,
+    DateTime today,
+  ) async {
+    requests.add('board $code ${period.name}');
+    _check();
+    return LeagueBoard(code: code, period: period, rows: kTestBoardRows);
+  }
+
+  @override
+  Uri inviteLink(String code) =>
+      Uri.parse('https://call-it.test/')
+          .replace(queryParameters: {'league': code});
 }

@@ -1,10 +1,22 @@
 import { randomUUID } from 'node:crypto';
+import type { LeagueRecord, LeagueTotal, NewLeague, PlayerLeague } from './leagueStore.js';
 import { newPlayRecord, type NewPlay, type PlayRecord, type Store } from './store.js';
+
+interface Membership {
+  leagueId: string;
+  playerId: string;
+  displayName: string;
+  joinedAt: Date;
+}
 
 /** Keeps everything in process memory. Used by tests and when DATABASE_URL is unset. */
 export class MemoryStore implements Store {
   private readonly players = new Set<string>();
   private readonly plays = new Map<string, PlayRecord>();
+  private readonly leagues = new Map<string, LeagueRecord>();
+  private memberships: Membership[] = [];
+  /** Keeps join order stable when two joins land in the same millisecond. */
+  private joinCount = 0;
 
   createPlayer(): Promise<string> {
     const id = randomUUID();
@@ -65,6 +77,105 @@ export class MemoryStore implements Store {
       .sort((a, b) => a.date.localeCompare(b.date))
       .map((play) => ({ ...play }));
     return Promise.resolve(plays);
+  }
+
+  createLeague(league: NewLeague, ownerName: string): Promise<LeagueRecord | undefined> {
+    for (const existing of this.leagues.values()) {
+      if (existing.code === league.code) return Promise.resolve(undefined);
+    }
+    const record: LeagueRecord = { ...league, createdAt: new Date() };
+    this.leagues.set(record.id, record);
+    this.addMember(record.id, league.ownerId, ownerName);
+    return Promise.resolve({ ...record });
+  }
+
+  findLeague(code: string): Promise<LeagueRecord | undefined> {
+    for (const league of this.leagues.values()) {
+      if (league.code === code) return Promise.resolve({ ...league });
+    }
+    return Promise.resolve(undefined);
+  }
+
+  memberCount(leagueId: string): Promise<number> {
+    return Promise.resolve(this.membersOf(leagueId).length);
+  }
+
+  isMember(leagueId: string, playerId: string): Promise<boolean> {
+    return Promise.resolve(this.membership(leagueId, playerId) !== undefined);
+  }
+
+  joinLeague(leagueId: string, playerId: string, displayName: string): Promise<void> {
+    if (!this.leagues.has(leagueId)) return Promise.reject(new Error('Unknown league'));
+    const existing = this.membership(leagueId, playerId);
+    if (existing) existing.displayName = displayName;
+    else this.addMember(leagueId, playerId, displayName);
+    return Promise.resolve();
+  }
+
+  leaveLeague(leagueId: string, playerId: string): Promise<void> {
+    this.memberships = this.memberships.filter(
+      (each) => !(each.leagueId === leagueId && each.playerId === playerId),
+    );
+    if (this.membersOf(leagueId).length === 0) this.leagues.delete(leagueId);
+    return Promise.resolve();
+  }
+
+  playerLeagues(playerId: string): Promise<PlayerLeague[]> {
+    const mine = this.memberships
+      .filter((each) => each.playerId === playerId)
+      .sort((a, b) => b.joinedAt.getTime() - a.joinedAt.getTime());
+    const leagues: PlayerLeague[] = [];
+    for (const membership of mine) {
+      const league = this.leagues.get(membership.leagueId);
+      if (!league) continue;
+      leagues.push({
+        ...league,
+        members: this.membersOf(league.id).length,
+        displayName: membership.displayName,
+      });
+    }
+    return Promise.resolve(leagues);
+  }
+
+  leagueTotals(leagueId: string, from: string | null, to: string): Promise<LeagueTotal[]> {
+    const totals = this.membersOf(leagueId).map((member) => {
+      const total: LeagueTotal = {
+        playerId: member.playerId,
+        displayName: member.displayName,
+        played: 0,
+        solved: 0,
+        score: 0,
+      };
+      for (const play of this.plays.values()) {
+        if (play.playerId !== member.playerId || play.finishedAt === null) continue;
+        if ((from !== null && play.date < from) || play.date > to) continue;
+        total.played += 1;
+        if (play.solved) total.solved += 1;
+        total.score += play.score ?? 0;
+      }
+      return total;
+    });
+    return Promise.resolve(totals);
+  }
+
+  private membersOf(leagueId: string): Membership[] {
+    return this.memberships.filter((each) => each.leagueId === leagueId);
+  }
+
+  private membership(leagueId: string, playerId: string): Membership | undefined {
+    return this.memberships.find(
+      (each) => each.leagueId === leagueId && each.playerId === playerId,
+    );
+  }
+
+  private addMember(leagueId: string, playerId: string, displayName: string): void {
+    this.joinCount += 1;
+    this.memberships.push({
+      leagueId,
+      playerId,
+      displayName,
+      joinedAt: new Date(Date.now() + this.joinCount),
+    });
   }
 
   close(): Promise<void> {

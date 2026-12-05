@@ -9,6 +9,8 @@ import { createStore } from './db/index.js';
 import { apiRouter } from './http/api.js';
 import { diagnoses } from './diagnoses/diagnosisList.js';
 import { diagnosesRouter } from './http/diagnoses.js';
+import { leaguesRouter } from './http/leagues.js';
+import { LeagueService } from './leagues/leagueService.js';
 import { PlayService } from './plays/playService.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -32,6 +34,7 @@ const revalidate = new Set([
 /** Postgres when DATABASE_URL is set, else memory (see docs/deploy.md). */
 const store = await createStore();
 const plays = new PlayService(await FileCaseStore.load(casesDir), store);
+const leagues = new LeagueService(store);
 
 /**
  * One process serves the JSON API, the Colyseus websocket (case races later)
@@ -53,6 +56,7 @@ const app: ConfigOptions = {
       res.json({ ok: true });
     });
     app.use('/api', apiRouter(plays, store));
+    app.use('/api', leaguesRouter(leagues, store));
 
     if (existsSync(webDir)) {
       app.use(

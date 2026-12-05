@@ -117,5 +117,106 @@ for (const [name, factory] of factories) {
         finishedAt,
       });
     });
+
+    async function finish(playerId: string, date: string, score: number, solved = true) {
+      const play = await newPlay(playerId, date);
+      await store.savePlay({
+        ...play,
+        finishedAt: new Date(`${date}T10:00:00Z`),
+        solved,
+        flipped: 2,
+        score,
+        label: 'Solid workup',
+      });
+    }
+
+    async function newLeague(code: string, ownerId: string, ownerName = 'Sam') {
+      const created = await store.createLeague(
+        { id: randomUUID(), code, name: code, ownerId },
+        ownerName,
+      );
+      if (!created) throw new Error(`code ${code} taken`);
+      return created;
+    }
+
+    describe('leagues', () => {
+      it('creates a league with its owner in it and refuses a taken code', async () => {
+        const owner = await store.createPlayer();
+        const league = await store.createLeague(
+          { id: randomUUID(), code: 'ABC234', name: 'Night float', ownerId: owner },
+          'Sam',
+        );
+        expect(league).toMatchObject({ code: 'ABC234', name: 'Night float', ownerId: owner });
+        expect(await store.findLeague('ABC234')).toEqual(league);
+        expect(await store.findLeague('ZZZ999')).toBeUndefined();
+        expect(await store.isMember(league?.id ?? '', owner)).toBe(true);
+        expect(await store.memberCount(league?.id ?? '')).toBe(1);
+
+        const other = await store.createPlayer();
+        const clash = await store.createLeague(
+          { id: randomUUID(), code: 'ABC234', name: 'Other', ownerId: other },
+          'Lee',
+        );
+        expect(clash).toBeUndefined();
+        expect(await store.playerLeagues(other)).toEqual([]);
+      });
+
+      it('joins, renames on a second join, lists and leaves', async () => {
+        const owner = await store.createPlayer();
+        const league = await newLeague('JOIN22', owner);
+        const guest = await store.createPlayer();
+        await store.joinLeague(league.id, guest, 'Lee');
+        await store.joinLeague(league.id, guest, 'Lee K');
+        expect(await store.memberCount(league.id)).toBe(2);
+        expect(await store.playerLeagues(guest)).toEqual([
+          { ...league, members: 2, displayName: 'Lee K' },
+        ]);
+
+        await store.leaveLeague(league.id, guest);
+        expect(await store.isMember(league.id, guest)).toBe(false);
+        expect(await store.findLeague('JOIN22')).toBeDefined();
+        await store.leaveLeague(league.id, owner);
+        expect(await store.findLeague('JOIN22')).toBeUndefined();
+      });
+
+      it("lists the player's leagues newest joined first", async () => {
+        const me = await store.createPlayer();
+        await store.createLeague(
+          { id: randomUUID(), code: 'FIRST2', name: 'A', ownerId: me },
+          'Me',
+        );
+        await new Promise((resolve) => setTimeout(resolve, 5));
+        await store.createLeague(
+          { id: randomUUID(), code: 'SECND2', name: 'B', ownerId: me },
+          'Me',
+        );
+        expect((await store.playerLeagues(me)).map((each) => each.code)).toEqual([
+          'SECND2',
+          'FIRST2',
+        ]);
+      });
+
+      it('sums finished plays per member between two dates', async () => {
+        const owner = await store.createPlayer();
+        const league = await newLeague('SUMS22', owner);
+        const guest = await store.createPlayer();
+        await store.joinLeague(league.id, guest, 'Lee');
+        const outsider = await store.createPlayer();
+
+        await finish(owner, '2026-11-30', 50);
+        await finish(owner, '2026-12-01', 70, false);
+        await finish(owner, '2026-12-02', 90);
+        await newPlay(guest, '2026-12-02'); // started, not finished
+        await finish(outsider, '2026-12-02', 100);
+
+        const totals = await store.leagueTotals(league.id, '2026-12-01', '2026-12-02');
+        expect(totals).toEqual([
+          { playerId: owner, displayName: 'Sam', played: 2, solved: 1, score: 160 },
+          { playerId: guest, displayName: 'Lee', played: 0, solved: 0, score: 0 },
+        ]);
+        const allTime = await store.leagueTotals(league.id, null, '2026-12-02');
+        expect(allTime[0]).toMatchObject({ played: 3, score: 210 });
+      });
+    });
   });
 }
