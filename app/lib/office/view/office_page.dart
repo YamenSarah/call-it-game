@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:app/audio/sound_player.dart';
+import 'package:app/career/view/locker_sheet.dart';
 import 'package:app/daily_case/bloc/case_bloc.dart';
 import 'package:app/daily_case/view/case_page.dart';
 import 'package:app/menu/view/how_to_play_sheet.dart';
@@ -25,8 +26,8 @@ import 'package:material_ui/material_ui.dart';
 
 /// Home screen: the Intern office on top as a living backdrop, and the
 /// controls under it in the thumb zone: the Today card into the case and a
-/// tab bar for league, stats, help and settings. The player plays through
-/// these controls; the room is never tapped.
+/// tab bar for league, stats, locker, help and settings. The player plays
+/// through these controls; the room is never tapped.
 ///
 /// Expects a [CaseBloc], [OfficeCubit], [SettingsCubit] and [StatsCubit]
 /// above it in the tree.
@@ -43,6 +44,7 @@ class OfficePage extends StatefulWidget {
   static const List<PixelTab> tabs = [
     PixelTab(id: 'league', label: 'League', icon: 'trophy'),
     PixelTab(id: 'stats', label: 'Stats', icon: 'stats'),
+    PixelTab(id: 'locker', label: 'Locker', icon: 'locker'),
     PixelTab(id: 'help', label: 'How to', icon: 'book'),
     PixelTab(id: 'settings', label: 'Settings', icon: 'gear'),
   ];
@@ -82,6 +84,7 @@ class _OfficePageState extends State<OfficePage> {
     unawaited(switch (tab.id) {
       'league' => LeagueSheet.show(context),
       'stats' => StatsSheet.show(context),
+      'locker' => LockerSheet.show(context),
       'help' => HowToPlaySheet.show(context),
       _ => SettingsSheet.show(context),
     });

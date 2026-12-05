@@ -1,4 +1,5 @@
 import 'package:app/career/models/career.dart';
+import 'package:app/career/models/locker.dart';
 import 'package:equatable/equatable.dart';
 
 /// The player's lifetime numbers and shift streak, as the server counts
@@ -14,6 +15,7 @@ class PlayerStats extends Equatable {
     this.bestStreak = 0,
     this.callOutAvailable = false,
     this.career = const Career(),
+    this.locker = const Locker(),
   });
 
   factory fromJson(Map<String, dynamic> json) {
@@ -30,6 +32,9 @@ class PlayerStats extends Equatable {
       career: json['career'] == null
           ? const Career()
           : Career.fromJson(json['career'] as Map<String, dynamic>),
+      locker: json['locker'] == null
+          ? const Locker()
+          : Locker.fromJson(json['locker'] as Map<String, dynamic>),
     );
   }
 
@@ -53,6 +58,9 @@ class PlayerStats extends Equatable {
   /// XP and rank.
   final Career career;
 
+  /// Specialty stamps and achievements.
+  final Locker locker;
+
   @override
   List<Object?> get props => [
     played,
@@ -64,5 +72,6 @@ class PlayerStats extends Equatable {
     bestStreak,
     callOutAvailable,
     career,
+    locker,
   ];
 }

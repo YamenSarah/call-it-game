@@ -50,6 +50,27 @@ void main() {
                   'office': 'Intern workroom',
                 },
               },
+              'locker': {
+                'stamps': [
+                  for (final stamp in kTestLocker.stamps)
+                    {
+                      'id': stamp.id,
+                      'name': stamp.name,
+                      'earned': stamp.earned,
+                    },
+                ],
+                'achievements': [
+                  for (final a in kTestLocker.achievements)
+                    {
+                      'id': a.id,
+                      'name': a.name,
+                      'goal': a.goal,
+                      'target': a.target,
+                      'progress': a.progress,
+                      'earned': a.earned,
+                    },
+                ],
+              },
             }),
             200,
           );

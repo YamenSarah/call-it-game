@@ -1,5 +1,6 @@
 import 'package:app/audio/sound_player.dart';
 import 'package:app/career/models/career.dart';
+import 'package:app/career/models/locker.dart';
 import 'package:app/daily_case/data/case_repository.dart';
 import 'package:app/daily_case/models/case_models.dart';
 import 'package:app/diagnosis/data/diagnosis_repository.dart';
@@ -50,6 +51,11 @@ const Debrief kTestDebrief = Debrief(
   label: 'Sharp call',
   xpGained: 85,
   career: kTestCareer,
+  locker: LockerGain(
+    stamp: Stamp(id: 'cardiology', name: 'Cardiology'),
+    newStamp: true,
+    unlocked: ['Clean call'],
+  ),
 );
 
 /// An MS3 most of the way to Intern.
@@ -152,6 +158,48 @@ const PlayerStats kTestStats = PlayerStats(
   bestStreak: 9,
   callOutAvailable: true,
   career: kTestCareer,
+  locker: kTestLocker,
+);
+
+/// A few stamps and achievements in, one on the way.
+const Locker kTestLocker = Locker(
+  stamps: [
+    Stamp(id: 'emergency', name: 'Emergency', earned: true),
+    Stamp(id: 'internal', name: 'Internal'),
+    Stamp(id: 'cardiology', name: 'Cardiology', earned: true),
+    Stamp(id: 'pulmonology', name: 'Pulmonary'),
+    Stamp(id: 'gastro', name: 'GI', earned: true),
+    Stamp(id: 'endocrine', name: 'Endocrine'),
+    Stamp(id: 'neurology', name: 'Neurology'),
+    Stamp(id: 'infectious', name: 'Infectious', earned: true),
+    Stamp(id: 'surgery', name: 'Surgery'),
+    Stamp(id: 'obgyn', name: 'OB/GYN'),
+    Stamp(id: 'pediatrics', name: 'Pediatrics'),
+    Stamp(id: 'psychiatry', name: 'Psychiatry'),
+  ],
+  achievements: [
+    Achievement(
+      id: 'first_shift',
+      name: 'First shift',
+      goal: 'Finish your first case',
+      target: 1,
+      progress: 1,
+      earned: true,
+    ),
+    Achievement(
+      id: 'clean_call',
+      name: 'Clean call',
+      goal: 'Call it right without flipping a card',
+      target: 1,
+    ),
+    Achievement(
+      id: 'full_week',
+      name: 'Full week',
+      goal: 'Reach a 7-shift streak',
+      target: 7,
+      progress: 5,
+    ),
+  ],
 );
 
 class FakeStatsRepository implements StatsRepository {
