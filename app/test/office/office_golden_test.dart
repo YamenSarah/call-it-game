@@ -40,14 +40,14 @@ void main() {
   );
 
   // Mid-scene: the senior resident has walked in and is talking.
-  final preRounds = OfficeCubit(scenario: IntroScenario.preRounds)
+  final signOut = OfficeCubit(scenario: IntroScenario.signOut)
     ..entered(reducedMotion: false);
   testGolden(
     'an opening scene with a visitor and a speech bubble',
     (game, tester) async {
       await game.loaded;
       await game.ready();
-      for (var i = 0; i < 110; i++) {
+      for (var i = 0; i < 50; i++) {
         game.update(0.05);
         if (i % 4 == 0) {
           await Future<void>.delayed(Duration.zero);
@@ -55,7 +55,7 @@ void main() {
         }
       }
     },
-    game: OfficeGame(officeCubit: preRounds, random: math.Random(1)),
+    game: OfficeGame(officeCubit: signOut, random: math.Random(1)),
     size: Vector2(OfficeGame.logicalWidth, OfficeGame.logicalHeight),
     goldenFile: 'goldens/office_scene_intro.png',
   );
