@@ -1,3 +1,6 @@
+import 'package:app/career/models/locker.dart';
+import 'package:app/career/view/career_panel.dart';
+import 'package:app/career/view/locker_sheet.dart';
 import 'package:app/daily_case/bloc/case_bloc.dart';
 import 'package:app/daily_case/models/case_models.dart';
 import 'package:app/daily_case/share/share_grid.dart';
@@ -10,8 +13,10 @@ import 'package:app/ui/widgets/pixel_toast.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The end of the case: result label, diagnosis, score, hearts lost, the
-/// share grid with a copy button, then the teaching pearl.
+/// The end of the case: result label, diagnosis, score and hearts lost,
+/// the share grid with a copy button (kept high, it is the growth loop),
+/// XP earned and the rank (or a promotion), new stamps and achievements,
+/// then the teaching pearl.
 class DebriefPanel extends StatelessWidget {
   const new({required this.state, this.today, super.key});
 
@@ -101,6 +106,18 @@ class DebriefPanel extends StatelessWidget {
         ),
         const SizedBox(height: Space.s),
         _ShareCard(state: state, debrief: debrief, today: today),
+        if (debrief.career case final career?) ...[
+          const SizedBox(height: Space.s),
+          CareerPanel(
+            career: career,
+            xpGained: debrief.xpGained,
+            rankUp: debrief.rankUp,
+          ),
+        ],
+        if (debrief.locker case final gain? when !gain.isEmpty) ...[
+          const SizedBox(height: Space.s),
+          _LockerGainCard(gain: gain),
+        ],
         const SizedBox(height: Space.s),
         PixelPanel(
           child: Column(
@@ -126,6 +143,53 @@ class DebriefPanel extends StatelessWidget {
       ],
     );
   }
+}
+
+/// A new specialty stamp and any achievements this case earned.
+class _LockerGainCard extends StatelessWidget {
+  const new({required this.gain});
+
+  final LockerGain gain;
+
+  @override
+  Widget build(BuildContext context) => PixelPanel(
+    key: const Key('locker-gain'),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (gain.newStamp)
+          _GainLine(
+            icon: LockerSheet.stampIcons[gain.stamp.id] ?? 'medal',
+            label: 'NEW STAMP',
+            text: gain.stamp.name,
+          ),
+        for (final name in gain.unlocked)
+          _GainLine(icon: 'medal', label: 'ACHIEVEMENT', text: name),
+      ],
+    ),
+  );
+}
+
+class _GainLine extends StatelessWidget {
+  const new({required this.icon, required this.label, required this.text});
+
+  final String icon;
+  final String label;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 2),
+    child: Row(
+      children: [
+        PixelIcon(icon, scale: 1),
+        const SizedBox(width: Space.s),
+        Text(label, style: GameText.label.onPaperSoft),
+        const SizedBox(width: Space.s),
+        Expanded(child: Text(text, style: GameText.body.onPaper)),
+      ],
+    ),
+  );
 }
 
 class _ShareCard extends StatelessWidget {

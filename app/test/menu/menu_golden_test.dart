@@ -1,6 +1,7 @@
 @Tags(['golden'])
 library;
 
+import 'package:app/career/view/locker_sheet.dart';
 import 'package:app/daily_case/bloc/case_bloc.dart';
 import 'package:app/league/bloc/league_cubit.dart';
 import 'package:app/league/view/league_sheet.dart';
@@ -26,6 +27,7 @@ void main() {
     // A player in no league yet: the form to start one.
     'league_start': LeagueSheet.show,
     'stats': StatsSheet.show,
+    'locker': LockerSheet.show,
     'settings': SettingsSheet.show,
   };
 

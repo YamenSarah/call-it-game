@@ -35,6 +35,42 @@ void main() {
                 'Transferred': 2,
               },
               'streak': {'current': 5, 'best': 9, 'callOutAvailable': true},
+              'career': {
+                'xp': 640,
+                'rank': {
+                  'id': 'ms3',
+                  'name': 'MS3',
+                  'xp': 0,
+                  'office': 'Student workroom',
+                },
+                'next': {
+                  'id': 'intern',
+                  'name': 'Intern',
+                  'xp': 1000,
+                  'office': 'Intern workroom',
+                },
+              },
+              'locker': {
+                'stamps': [
+                  for (final stamp in kTestLocker.stamps)
+                    {
+                      'id': stamp.id,
+                      'name': stamp.name,
+                      'earned': stamp.earned,
+                    },
+                ],
+                'achievements': [
+                  for (final a in kTestLocker.achievements)
+                    {
+                      'id': a.id,
+                      'name': a.name,
+                      'goal': a.goal,
+                      'target': a.target,
+                      'progress': a.progress,
+                      'earned': a.earned,
+                    },
+                ],
+              },
             }),
             200,
           );

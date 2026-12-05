@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:app/audio/sound_player.dart';
+import 'package:app/audio/sound_source.dart';
 import 'package:app/daily_case/bloc/case_bloc.dart';
 import 'package:app/daily_case/view/case_page.dart';
 import 'package:app/menu/view/title_page.dart';
@@ -9,6 +10,7 @@ import 'package:app/office/models/intro_scenario.dart';
 import 'package:app/office/office_game.dart';
 import 'package:app/settings/bloc/settings_cubit.dart';
 import 'package:app/settings/data/settings_repository.dart';
+import 'package:audioplayers/audioplayers.dart';
 import 'package:flame_test/flame_test.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -30,6 +32,14 @@ void main() {
       'assets/${AudioSoundPlayer.musicAsset}',
     );
     expect(music.lengthInBytes, greaterThan(100000));
+  });
+
+  test('off the web a sound comes from the asset bundle', () {
+    // The web version asks the engine for the content-hashed URL instead;
+    // see sound_source_web.dart.
+    final source = soundSource(Sfx.tap.asset);
+    expect(source, isA<AssetSource>());
+    expect((source as AssetSource).path, 'audio/tap.mp3');
   });
 
   group('the case', () {

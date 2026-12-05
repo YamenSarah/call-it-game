@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:app/audio/sound_player.dart';
+import 'package:app/career/view/locker_sheet.dart';
 import 'package:app/daily_case/bloc/case_bloc.dart';
 import 'package:app/daily_case/view/case_page.dart';
 import 'package:app/league/bloc/league_cubit.dart';
@@ -28,8 +29,8 @@ import 'package:material_ui/material_ui.dart';
 
 /// Home screen: the Intern office on top as a living backdrop, and the
 /// controls under it in the thumb zone: the Today card into the case and a
-/// tab bar for league, stats, help and settings. The player plays through
-/// these controls; the room is never tapped.
+/// tab bar for league, stats, locker, help and settings. The player plays
+/// through these controls; the room is never tapped.
 ///
 /// Expects a [CaseBloc], [OfficeCubit], [SettingsCubit], [StatsCubit] and
 /// [LeagueCubit] above it in the tree.
@@ -46,6 +47,7 @@ class OfficePage extends StatefulWidget {
   static const List<PixelTab> tabs = [
     PixelTab(id: 'league', label: 'League', icon: 'trophy'),
     PixelTab(id: 'stats', label: 'Stats', icon: 'stats'),
+    PixelTab(id: 'locker', label: 'Locker', icon: 'locker'),
     PixelTab(id: 'help', label: 'How to', icon: 'book'),
     PixelTab(id: 'settings', label: 'Settings', icon: 'gear'),
   ];
@@ -100,6 +102,7 @@ class _OfficePageState extends State<OfficePage> {
     unawaited(switch (tab.id) {
       'league' => LeagueSheet.show(context),
       'stats' => StatsSheet.show(context),
+      'locker' => LockerSheet.show(context),
       'help' => HowToPlaySheet.show(context),
       _ => SettingsSheet.show(context),
     });
@@ -218,19 +221,24 @@ class _OfficePageState extends State<OfficePage> {
   }
 }
 
-/// Rank on the left, shift streak on the right.
+/// Rank on the left, shift streak on the right, both from the server's
+/// stats.
 class _Hud extends StatelessWidget {
   const new();
 
   @override
   Widget build(BuildContext context) => Row(
     children: [
-      const PixelChip(
-        key: Key('rank-chip'),
-        label: 'Intern',
-        icon: 'medical_cross',
-        style: PixelBoxStyle.night,
-        onNight: true,
+      BlocBuilder<StatsCubit, StatsState>(
+        buildWhen: (before, after) =>
+            before.stats.career.rank != after.stats.career.rank,
+        builder: (context, state) => PixelChip(
+          key: const Key('rank-chip'),
+          label: state.stats.career.rank.name,
+          icon: 'medical_cross',
+          style: PixelBoxStyle.night,
+          onNight: true,
+        ),
       ),
       const Spacer(),
       BlocBuilder<StatsCubit, StatsState>(

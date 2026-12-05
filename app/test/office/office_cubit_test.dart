@@ -23,19 +23,19 @@ void main() {
 
     blocTest<OfficeCubit, OfficeState>(
       'the first visit plays the opening scene; later visits do not',
-      build: () => OfficeCubit(scenario: IntroScenario.coffee),
+      build: () => OfficeCubit(scenario: IntroScenario.firstWeek),
       act: (cubit) => cubit
         ..entered(reducedMotion: false)
         ..introFinished()
         ..entered(reducedMotion: false),
       expect: () => const [
         OfficeState(
-          scenario: IntroScenario.coffee,
+          scenario: IntroScenario.firstWeek,
           phase: OfficePhase.intro,
           run: 1,
         ),
         OfficeState(
-          scenario: IntroScenario.coffee,
+          scenario: IntroScenario.firstWeek,
           phase: OfficePhase.idle,
           run: 1,
         ),

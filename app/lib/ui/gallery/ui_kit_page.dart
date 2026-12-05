@@ -142,6 +142,8 @@ class UiKitPage extends StatelessWidget {
                   PulseLine(width: 72, animate: false),
                 ],
               ),
+              const SizedBox(height: Space.s),
+              const XpMeter(progress: 0.64, caption: '360 XP to Intern'),
               const _Heading('Toggle'),
               PixelPanel(
                 child: Column(

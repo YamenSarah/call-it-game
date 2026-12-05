@@ -40,6 +40,7 @@ and update that golden.
 | `PixelChip` | A small labelled tag with an optional value: rank, vitals, streak |
 | `PixelIcon` | A 16x16 icon from `assets/images/icons/` by name, drawn at a whole-number scale |
 | `HeartMeter`, `TokenMeter` | Hearts and tokens in the case header |
+| `XpMeter` | Progress through the current rank, with an optional caption; `onNight` for dark panels |
 | `PixelSegmented` | Equal tabs where one is chosen: the league board's Today / This week / All time |
 | `PixelTabBar` | The office's bottom bar |
 | `PixelSheet` | A bottom sheet with a title bar and close button: `PixelSheet.show(context, title:, icon:, builder:)` |
