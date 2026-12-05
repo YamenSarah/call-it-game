@@ -36,6 +36,8 @@ dependencies:
   flutter:
     sdk: flutter
   flutter_bloc: ^9.1.2
+  flutter_web_plugins:
+    sdk: flutter
   http: ^1.6.0
   material_ui: ^1.1.0
   sentry_flutter: ^10.7.0

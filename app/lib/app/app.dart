@@ -6,6 +6,8 @@ import 'package:app/daily_case/bloc/case_bloc.dart';
 import 'package:app/daily_case/data/case_repository.dart';
 import 'package:app/diagnosis/bloc/diagnosis_list_cubit.dart';
 import 'package:app/diagnosis/data/diagnosis_repository.dart';
+import 'package:app/league/bloc/league_cubit.dart';
+import 'package:app/league/data/league_repository.dart';
 import 'package:app/menu/view/splash_page.dart';
 import 'package:app/office/bloc/office_cubit.dart';
 import 'package:app/office/models/intro_scenario.dart';
@@ -31,6 +33,8 @@ class App extends StatelessWidget {
     required this.diagnosisRepository,
     required this.statsRepository,
     required this.settingsRepository,
+    required this.leagueRepository,
+    this.inviteCode,
     this.soundPlayer = const SilentSoundPlayer(),
     this.showScene = true,
     super.key,
@@ -43,6 +47,11 @@ class App extends StatelessWidget {
   final DiagnosisRepository diagnosisRepository;
   final StatsRepository statsRepository;
   final SettingsRepository settingsRepository;
+  final LeagueRepository leagueRepository;
+
+  /// The league code from an invite link the game was opened with. The
+  /// office opens the league sheet on it.
+  final String? inviteCode;
 
   /// Widget tests turn the Flame scenes off.
   final bool showScene;
@@ -78,6 +87,12 @@ class App extends StatelessWidget {
             },
           ),
           BlocProvider(create: (_) => StatsCubit(repository: statsRepository)),
+          BlocProvider(
+            create: (_) => LeagueCubit(
+              repository: leagueRepository,
+              inviteCode: inviteCode,
+            ),
+          ),
           BlocProvider(
             create: (_) =>
                 OfficeCubit(scenario: IntroScenario.forDay(DateTime.now())),

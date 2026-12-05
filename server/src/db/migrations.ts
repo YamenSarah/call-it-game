@@ -30,4 +30,27 @@ export const migrations: readonly { id: number; name: string; sql: string }[] = 
       );
     `,
   },
+  {
+    id: 2,
+    name: 'leagues',
+    sql: `
+      CREATE TABLE leagues (
+        id uuid PRIMARY KEY,
+        code text NOT NULL UNIQUE,
+        name text NOT NULL,
+        owner_id uuid NOT NULL REFERENCES players (id) ON DELETE CASCADE,
+        created_at timestamptz NOT NULL DEFAULT now()
+      );
+
+      CREATE TABLE league_members (
+        league_id uuid NOT NULL REFERENCES leagues (id) ON DELETE CASCADE,
+        player_id uuid NOT NULL REFERENCES players (id) ON DELETE CASCADE,
+        display_name text NOT NULL,
+        joined_at timestamptz NOT NULL DEFAULT now(),
+        PRIMARY KEY (league_id, player_id)
+      );
+
+      CREATE INDEX league_members_player ON league_members (player_id);
+    `,
+  },
 ];

@@ -3,6 +3,7 @@ import { PostgresStore } from './postgresStore.js';
 import type { Store } from './store.js';
 
 export type { NewPlay, PlayRecord, Store } from './store.js';
+export type { LeagueRecord, LeagueTotal, NewLeague, PlayerLeague } from './leagueStore.js';
 
 /**
  * Postgres when DATABASE_URL is set, otherwise memory. Memory loses every play

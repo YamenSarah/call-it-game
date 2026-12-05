@@ -5,8 +5,9 @@ import 'package:app/audio/sound_player.dart';
 import 'package:app/career/view/locker_sheet.dart';
 import 'package:app/daily_case/bloc/case_bloc.dart';
 import 'package:app/daily_case/view/case_page.dart';
+import 'package:app/league/bloc/league_cubit.dart';
+import 'package:app/league/view/league_sheet.dart';
 import 'package:app/menu/view/how_to_play_sheet.dart';
-import 'package:app/menu/view/league_sheet.dart';
 import 'package:app/office/bloc/office_cubit.dart';
 import 'package:app/office/office_game.dart';
 import 'package:app/office/view/scene_banner.dart';
@@ -21,6 +22,8 @@ import 'package:app/ui/widgets/pixel_box.dart';
 import 'package:app/ui/widgets/pixel_chip.dart';
 import 'package:app/ui/widgets/pixel_tab_bar.dart';
 import 'package:flame/game.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -29,8 +32,8 @@ import 'package:material_ui/material_ui.dart';
 /// tab bar for league, stats, locker, help and settings. The player plays
 /// through these controls; the room is never tapped.
 ///
-/// Expects a [CaseBloc], [OfficeCubit], [SettingsCubit] and [StatsCubit]
-/// above it in the tree.
+/// Expects a [CaseBloc], [OfficeCubit], [SettingsCubit], [StatsCubit] and
+/// [LeagueCubit] above it in the tree.
 class OfficePage extends StatefulWidget {
   const new({this.showScene = true, super.key});
 
@@ -65,6 +68,21 @@ class _OfficePageState extends State<OfficePage> {
     unawaited(context.read<StatsCubit>().refresh());
     // The player tapped Start shift to get here, so browsers allow sound.
     SoundScope.of(context).startMusic();
+    // Opened from an invite link: show the invite once the office is up.
+    if (context.read<LeagueCubit>().state.inviteCode != null) {
+      // Drop ?league= from the address bar so a reload is a normal visit.
+      if (kIsWeb) {
+        unawaited(
+          SystemNavigator.routeInformationUpdated(
+            uri: Uri(path: '/'),
+            replace: true,
+          ),
+        );
+      }
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) unawaited(LeagueSheet.show(context));
+      });
+    }
   }
 
   /// The player's own setting, or the device's.

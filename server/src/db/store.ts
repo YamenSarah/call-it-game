@@ -1,3 +1,5 @@
+import type { LeagueStore } from './leagueStore.js';
+
 /**
  * What the server keeps between requests: guest players and their plays.
  * Two implementations share this contract (see store.test.ts): Postgres when
@@ -26,7 +28,7 @@ export interface PlayRecord {
 
 export type NewPlay = Pick<PlayRecord, 'id' | 'playerId' | 'caseId' | 'date'>;
 
-export interface Store {
+export interface Store extends LeagueStore {
   /** Creates a guest player and returns its id. */
   createPlayer(): Promise<string>;
   playerExists(id: string): Promise<boolean>;

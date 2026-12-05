@@ -1,14 +1,10 @@
-import express, {
-  type NextFunction,
-  type Request,
-  type RequestHandler,
-  type Response,
-} from 'express';
+import express, { type NextFunction, type Request, type Response } from 'express';
 import { z } from 'zod';
 import { guestPlayer, playerOf } from '../auth/guest.js';
 import { cardTypes, toCaseView } from '../cases/caseSchema.js';
 import type { Store } from '../db/store.js';
 import { PlayError, type PlayService } from '../plays/playService.js';
+import { handle } from './handle.js';
 
 const callBody = z.object({
   answer: z.string().trim().min(1).max(200),
@@ -21,13 +17,6 @@ const dateQuery = z.object({
     .regex(/^\d{4}-\d{2}-\d{2}$/)
     .optional(),
 });
-
-/** Express 4 does not catch rejected promises; this forwards them to `next`. */
-function handle(fn: (req: Request, res: Response) => Promise<void>): RequestHandler {
-  return (req, res, next) => {
-    fn(req, res).catch(next);
-  };
-}
 
 /** The JSON API under /api. Kept separate from the server so tests can mount it alone. */
 export function apiRouter(plays: PlayService, store: Store): express.Router {
