@@ -10,6 +10,7 @@ import {
 } from '../cases/scoring.js';
 import type { PlayRecord, Store } from '../db/store.js';
 import { diagnoses } from '../diagnoses/diagnosisList.js';
+import { careerFor, xpOf, type Career } from './career.js';
 import { computeStreaks, dayNumber, type Streaks } from './streaks.js';
 
 export interface Debrief {
@@ -18,6 +19,12 @@ export interface Debrief {
   author: string;
   score: number;
   label: string;
+  /** XP this case added: its score. */
+  xpGained: number;
+  /** The career after this case. */
+  career: Career;
+  /** Whether this case moved the player up a rank. */
+  rankUp: boolean;
 }
 
 export interface CallOutcome {
@@ -44,6 +51,7 @@ export interface PlayerStats {
   /** Finished cases by result label ("Sharp call", "Transferred", ...). */
   labels: Record<string, number>;
   streak: Streaks;
+  career: Career;
   lastPlayed: string | null;
 }
 
@@ -111,7 +119,8 @@ export class PlayService {
     }
     const caseData = await this.cases.get(play.caseId);
     if (!caseData) throw new PlayError(404, 'Unknown case');
-    return { caseData, play, progress: progressOf(play, caseData) };
+    const debrief = await this.debriefOf(play, caseData);
+    return { caseData, play, progress: progressOf(play, debrief) };
   }
 
   async call(
@@ -148,7 +157,7 @@ export class PlayService {
 
     const saved = await this.store.savePlay(next);
     if (!saved) throw new PlayError(409, 'Another call on this case landed first; try again');
-    return over ? { verdict, debrief: debriefOf(saved, caseData) } : { verdict };
+    return over ? { verdict, debrief: await this.debriefOf(saved, caseData) } : { verdict };
   }
 
   /** Lifetime stats and streaks, with [date] as the player's today. */
@@ -174,7 +183,31 @@ export class PlayService {
         plays.map((play) => play.date),
         date,
       ),
+      career: careerFor(xpOf(plays.map((play) => play.score))),
       lastPlayed: plays.at(-1)?.date ?? null,
+    };
+  }
+
+  /**
+   * The debrief of a finished play, with the XP it added and the career
+   * right after it. Dates only move forward for a player, so the plays up
+   * to this one's date are everything they had finished by then.
+   */
+  private async debriefOf(play: PlayRecord, caseData: Case): Promise<Debrief | undefined> {
+    if (!play.finishedAt) return undefined;
+    const points = play.score ?? 0;
+    const finished = await this.store.finishedPlays(play.playerId);
+    const before = xpOf(finished.filter((other) => other.date < play.date).map((p) => p.score));
+    const after = careerFor(before + Math.max(0, points));
+    return {
+      diagnosis: caseData.diagnosis,
+      pearl: caseData.pearl,
+      author: caseData.author,
+      score: points,
+      label: play.label ?? resultLabel(points),
+      xpGained: Math.max(0, points),
+      career: after,
+      rankUp: after.rank.id !== careerFor(before).rank.id,
     };
   }
 }
@@ -185,19 +218,7 @@ function isRealDate(date: string): boolean {
   return !Number.isNaN(day) && new Date(day * 86_400_000).toISOString().slice(0, 10) === date;
 }
 
-function debriefOf(play: PlayRecord, caseData: Case): Debrief | undefined {
-  if (!play.finishedAt) return undefined;
-  return {
-    diagnosis: caseData.diagnosis,
-    pearl: caseData.pearl,
-    author: caseData.author,
-    score: play.score ?? 0,
-    label: play.label ?? resultLabel(play.score ?? 0),
-  };
-}
-
-function progressOf(play: PlayRecord, caseData: Case): Progress {
-  const debrief = debriefOf(play, caseData);
+function progressOf(play: PlayRecord, debrief: Debrief | undefined): Progress {
   return {
     wrong: play.wrong,
     nearMisses: play.nearMisses,
