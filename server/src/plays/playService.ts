@@ -11,6 +11,7 @@ import {
 import type { PlayRecord, Store } from '../db/store.js';
 import { diagnoses } from '../diagnoses/diagnosisList.js';
 import { careerFor, xpOf, type Career } from './career.js';
+import { lockerGain, lockerOf, type Locker, type LockerGain, type LockerPlay } from './locker.js';
 import { computeStreaks, dayNumber, type Streaks } from './streaks.js';
 
 export interface Debrief {
@@ -25,6 +26,8 @@ export interface Debrief {
   career: Career;
   /** Whether this case moved the player up a rank. */
   rankUp: boolean;
+  /** The stamp this case counts for and achievements it earned. */
+  locker: LockerGain;
 }
 
 export interface CallOutcome {
@@ -52,6 +55,7 @@ export interface PlayerStats {
   labels: Record<string, number>;
   streak: Streaks;
   career: Career;
+  locker: Locker;
   lastPlayed: string | null;
 }
 
@@ -173,17 +177,19 @@ export class PlayService {
       if (play.label) labels[play.label] = (labels[play.label] ?? 0) + 1;
     }
     const played = plays.length;
+    const streak = computeStreaks(
+      plays.map((play) => play.date),
+      date,
+    );
     return {
       played,
       solved,
       solveRate: played === 0 ? 0 : Math.round((100 * solved) / played),
       averageScore: played === 0 ? 0 : Math.round(total / played),
       labels,
-      streak: computeStreaks(
-        plays.map((play) => play.date),
-        date,
-      ),
+      streak,
       career: careerFor(xpOf(plays.map((play) => play.score))),
+      locker: lockerOf(await this.lockerPlays(plays), streak.best),
       lastPlayed: plays.at(-1)?.date ?? null,
     };
   }
@@ -197,8 +203,12 @@ export class PlayService {
     if (!play.finishedAt) return undefined;
     const points = play.score ?? 0;
     const finished = await this.store.finishedPlays(play.playerId);
-    const before = xpOf(finished.filter((other) => other.date < play.date).map((p) => p.score));
+    const earlier = finished.filter((other) => other.date < play.date);
+    const before = xpOf(earlier.map((p) => p.score));
     const after = careerFor(before + Math.max(0, points));
+    const lockerAt = async (plays: PlayRecord[]) =>
+      lockerOf(await this.lockerPlays(plays), bestStreakOf(plays));
+    const upTo = [...earlier, play];
     return {
       diagnosis: caseData.diagnosis,
       pearl: caseData.pearl,
@@ -208,7 +218,27 @@ export class PlayService {
       xpGained: Math.max(0, points),
       career: after,
       rankUp: after.rank.id !== careerFor(before).rank.id,
+      locker: lockerGain(await lockerAt(earlier), await lockerAt(upTo), caseData.specialty),
     };
+  }
+
+  /** Finished plays with their cases' specialty and difficulty. */
+  private async lockerPlays(plays: readonly PlayRecord[]): Promise<LockerPlay[]> {
+    const result: LockerPlay[] = [];
+    for (const play of plays) {
+      const caseData = await this.cases.get(play.caseId);
+      result.push({
+        date: play.date,
+        solved: play.solved ?? false,
+        flipped: play.flipped ?? 0,
+        wrong: play.wrong,
+        label: play.label ?? '',
+        // A case retired from the repo still counts, as internal medicine.
+        specialty: caseData?.specialty ?? 'internal medicine',
+        difficulty: caseData?.difficulty ?? 'horse',
+      });
+    }
+    return result;
   }
 }
 
@@ -216,6 +246,17 @@ export class PlayService {
 function isRealDate(date: string): boolean {
   const day = dayNumber(date);
   return !Number.isNaN(day) && new Date(day * 86_400_000).toISOString().slice(0, 10) === date;
+}
+
+/** The best shift streak over [plays], as of the newest one. */
+function bestStreakOf(plays: readonly PlayRecord[]): number {
+  const last = plays.at(-1);
+  return last
+    ? computeStreaks(
+        plays.map((play) => play.date),
+        last.date,
+      ).best
+    : 0;
 }
 
 function progressOf(play: PlayRecord, debrief: Debrief | undefined): Progress {

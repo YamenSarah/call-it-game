@@ -48,12 +48,14 @@ class TokenMeter extends StatelessWidget {
   );
 }
 
-/// Progress through the current rank: a pixel bar filled with amber, and
-/// optionally a caption under it ("640 XP to Intern").
+/// Progress through the current rank (or toward any goal): a pixel bar
+/// filled with amber, and optionally a caption under it ("640 XP to
+/// Intern").
 class XpMeter extends StatelessWidget {
   const new({
     required this.progress,
     this.caption,
+    this.semanticLabel,
     this.onNight = false,
     this.height = 14,
     super.key,
@@ -62,6 +64,10 @@ class XpMeter extends StatelessWidget {
   /// 0 to 1.
   final double progress;
   final String? caption;
+
+  /// What a screen reader says without a [caption]; defaults to progress
+  /// toward the next rank.
+  final String? semanticLabel;
 
   /// A dark inset for night panels.
   final bool onNight;
@@ -87,7 +93,10 @@ class XpMeter extends StatelessWidget {
       ),
     );
     return Semantics(
-      label: caption ?? '${(fraction * 100).round()}% to the next rank',
+      label:
+          caption ??
+          semanticLabel ??
+          '${(fraction * 100).round()}% to the next rank',
       excludeSemantics: true,
       child: Column(
         mainAxisSize: MainAxisSize.min,
