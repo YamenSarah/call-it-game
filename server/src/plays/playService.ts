@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { Case, CardType } from '../cases/caseSchema.js';
 import type { CaseStore } from '../cases/caseStore.js';
+import { variantOf } from '../cases/variant.js';
 import {
   MAX_WRONG_CALLS,
   judgeAnswer,
@@ -146,9 +147,10 @@ export class PlayService {
       const verdict = judgeAnswer(caseData, answer, diagnoses);
       // Only this case's cards, and no more than it has tokens for.
       const allowed = new Set(caseData.cards.map((card) => card.type));
+      const variant = variantOf(caseData, play.date);
       const cards = union(play.cards, flipped)
         .filter((card) => allowed.has(card))
-        .slice(0, caseData.tokens);
+        .slice(0, variant.tokens);
       const next: PlayRecord = { ...play, cards };
       if (verdict === 'wrong') next.wrong += 1;
       if (verdict === 'nearMiss') next.nearMisses += 1;
@@ -156,7 +158,7 @@ export class PlayService {
       const over = verdict === 'correct' || next.wrong >= MAX_WRONG_CALLS;
       if (over) {
         // Every card the server saw flipped counts, so a reload can't unflip one.
-        const points = score({
+        const raw = score({
           flipped: next.cards.length,
           wrong: next.wrong,
           nearMisses: next.nearMisses,
@@ -164,8 +166,9 @@ export class PlayService {
         next.finishedAt = this.now();
         next.solved = verdict === 'correct';
         next.flipped = next.cards.length;
-        next.score = points;
-        next.label = resultLabel(points);
+        // Zebra Friday pays 1.5x; the label still reads the raw score.
+        next.score = Math.round(raw * variant.multiplier);
+        next.label = resultLabel(raw);
       }
 
       const saved = await this.store.savePlay(next);
@@ -200,7 +203,9 @@ export class PlayService {
       if (play.cards.includes(card)) return { flipped: play.cards };
       const caseData = await this.cases.get(play.caseId);
       if (!caseData) throw new PlayError(404, 'Unknown case');
-      if (play.cards.length >= caseData.tokens) throw new PlayError(409, 'No tokens left');
+      if (play.cards.length >= variantOf(caseData, play.date).tokens) {
+        throw new PlayError(409, 'No tokens left');
+      }
       const saved = await this.store.savePlay({ ...play, cards: [...play.cards, card] });
       if (saved) return { flipped: saved.cards };
     }

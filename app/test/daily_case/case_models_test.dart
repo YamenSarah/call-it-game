@@ -22,6 +22,18 @@ void main() {
       expect(view.symptoms, [SymptomIcon.lungs, SymptomIcon.fever]);
     });
 
+    test('reads Zebra Friday, and anything else as a daily case', () {
+      expect(
+        CaseView.fromJson({...json(), 'variant': 'zebraFriday'}).isZebraFriday,
+        isTrue,
+      );
+      expect(CaseView.fromJson(json()).variant, CaseVariant.daily);
+      expect(
+        CaseView.fromJson({...json(), 'variant': 'party'}).variant,
+        CaseVariant.daily,
+      );
+    });
+
     test('works without them and drops unknown symptoms', () {
       expect(CaseView.fromJson(json()).symptoms, isEmpty);
       expect(CaseView.fromJson(json(symptoms: ['heart', 'spleen'])).symptoms, [

@@ -26,6 +26,12 @@
   down to the player's local midnight, and an office left open loads the new case and fresh
   stats by itself when it arrives.
 
+- **Zebra Friday.** Undated rare (zebra) cases now rotate in only on Fridays, a different one each
+  week, and the other days serve common cases. A zebra played on a Friday has 3 tokens instead of
+  5 and its score (and XP) counts 1.5x; the result label still reads the raw score. The case view
+  carries `variant: "zebraFriday"`, the Today card and bedside header say so, the share text adds
+  "🦓 Zebra Friday", and How to play explains it.
+
 ### Changed
 
 - **The share grid sits right under the result on the debrief,** above the new XP and locker

@@ -11,6 +11,7 @@ abstract final class ShareGrid {
   static const String skippedSquare = '⬛';
   static const String heartLeft = '❤️';
   static const String heartLost = '🤍';
+  static const String zebra = '🦓';
 
   static const List<String> _months = [
     'Jan',
@@ -44,8 +45,11 @@ abstract final class ShareGrid {
       '${hearts(state.hearts)} ${debrief.score} · ${debrief.label}';
 
   /// The full text copied to the clipboard. [date] is the player's local
-  /// date of the case.
-  static String text(CaseState state, Debrief debrief, DateTime date) =>
-      '$kGameName · ${_months[date.month - 1]} ${date.day}, ${date.year}\n'
-      '${grid(state, debrief)}';
+  /// date of the case. A Zebra Friday says so in the header.
+  static String text(CaseState state, Debrief debrief, DateTime date) {
+    final zebraFriday = state.caseView?.isZebraFriday ?? false;
+    return '$kGameName · ${_months[date.month - 1]} ${date.day}, '
+        '${date.year}${zebraFriday ? ' · $zebra Zebra Friday' : ''}\n'
+        '${grid(state, debrief)}';
+  }
 }

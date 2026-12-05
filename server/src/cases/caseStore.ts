@@ -1,6 +1,7 @@
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { type Case, caseSchema, servedStatuses } from './caseSchema.js';
+import { isFriday } from './variant.js';
 
 /**
  * Where cases come from. The file store reads shared/cases/*.json and is enough
@@ -57,6 +58,7 @@ export class FileCaseStore implements CaseStore {
   private readonly byDate: Map<string, Case>;
   /** Served cases without a date, rotated through on days nothing is scheduled. */
   private readonly rotation: Case[];
+  private readonly zebras: Case[];
 
   private constructor(private readonly cases: Case[]) {
     this.byDate = new Map(
@@ -65,7 +67,12 @@ export class FileCaseStore implements CaseStore {
       ),
     );
     const unscheduled = cases.filter((caseData) => !caseData.scheduledFor);
-    this.rotation = unscheduled.length > 0 ? unscheduled : cases;
+    const pool = unscheduled.length > 0 ? unscheduled : cases;
+    // Six horses for every zebra: zebras wait for Friday, unless there is
+    // nothing else to serve.
+    const horses = pool.filter((caseData) => caseData.difficulty !== 'zebra');
+    this.rotation = horses.length > 0 ? horses : pool;
+    this.zebras = pool.filter((caseData) => caseData.difficulty === 'zebra');
   }
 
   /** Loads every served case in [dir]. Throws on a bad file or an empty bank. */
@@ -91,13 +98,18 @@ export class FileCaseStore implements CaseStore {
   /**
    * The case scheduled for [date], or else one from the rotation of served
    * cases without a date, picked by day number so every player gets the same one.
+   * Undated zebras only come up on Fridays (Zebra Friday).
    */
   forDate(date: string): Promise<Case> {
     const scheduled = this.byDate.get(date);
     if (scheduled) return Promise.resolve(scheduled);
     const day = Math.floor(Date.parse(`${date}T00:00:00Z`) / 86_400_000);
-    const count = this.rotation.length;
-    const picked = this.rotation[((day % count) + count) % count];
+    // Zebra Friday: a zebra each Friday, a different one each week.
+    const friday = isFriday(date) && this.zebras.length > 0;
+    const rotation = friday ? this.zebras : this.rotation;
+    const index = friday ? Math.floor(day / 7) : day;
+    const count = rotation.length;
+    const picked = rotation[((index % count) + count) % count];
     if (!picked) throw new Error('empty case store');
     return Promise.resolve(picked);
   }

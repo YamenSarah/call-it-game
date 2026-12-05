@@ -47,7 +47,10 @@ const CaseView kTestCase = CaseView(
 
 extension CaseViewProgress on CaseView {
   /// This case as a reload sees it, with saved [progress].
-  CaseView copyWithProgress(CaseProgress progress) => CaseView(
+  CaseView copyWithProgress(
+    CaseProgress progress, {
+    CaseVariant variant = CaseVariant.daily,
+  }) => CaseView(
     id: id,
     playId: playId,
     chiefComplaint: chiefComplaint,
@@ -57,6 +60,7 @@ extension CaseViewProgress on CaseView {
     patient: patient,
     symptoms: symptoms,
     progress: progress,
+    variant: variant,
   );
 }
 

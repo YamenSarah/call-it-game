@@ -93,7 +93,8 @@ export function previewRouter(all: Case[]): express.Router {
       const id = randomUUID();
       await store.createPlay({ id, playerId, caseId: caseData.id, date: id });
       res.json({
-        ...toCaseView(caseData, id),
+        // The play's "date" is its id, so a preview always plays the daily rules.
+        ...toCaseView(caseData, id, id),
         progress: { flipped: [], wrong: 0, nearMisses: 0, finished: false } satisfies Progress,
         preview: true,
       });
