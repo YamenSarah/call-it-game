@@ -41,9 +41,11 @@ class HowToPlaySheet extends StatelessWidget {
     ),
     (
       'star',
-      'Call it early',
-      'Fewer cards and fewer misses score higher. Then read the pearl and '
-          'share your grid.',
+      'Call it once it is settled',
+      'Fewer cards and fewer misses score higher, but a right call made '
+          'before the check that settles it is a lucky guess and scores a '
+          'quarter. '
+          'Then read the pearl and share your grid.',
     ),
     (
       'search',

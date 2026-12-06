@@ -239,6 +239,8 @@ class Debrief extends Equatable {
     required this.score,
     required this.label,
     this.solved,
+    this.luckyGuess = false,
+    this.decidingChecks = const [],
     this.xpGained = 0,
     this.career,
     this.rankUp = false,
@@ -252,6 +254,11 @@ class Debrief extends Equatable {
     score: json['score'] as int,
     label: json['label'] as String,
     solved: json['solved'] as bool?,
+    luckyGuess: json['luckyGuess'] as bool? ?? false,
+    decidingChecks: [
+      for (final check in json['decidingChecks'] as List? ?? const [])
+        (check as Map<String, dynamic>)['label'] as String,
+    ],
     xpGained: json['xpGained'] as int? ?? 0,
     career: json['career'] == null
         ? null
@@ -267,12 +274,19 @@ class Debrief extends Equatable {
   final String author;
   final int score;
 
-  /// The server's result label: "Sharp call", "Solid workup", "Got there"
-  /// or "Transferred".
+  /// The server's result label: "Sharp call", "Solid workup", "Got there",
+  /// "Lucky guess" or "Transferred".
   final String label;
 
   /// Whether the right diagnosis was called; null from an older server.
   final bool? solved;
+
+  /// Called right before any deciding check was flipped: half points.
+  final bool luckyGuess;
+
+  /// Labels of the cards that settle the case ("ECG"), any one of which
+  /// confirms it. Empty from an older server.
+  final List<String> decidingChecks;
 
   /// XP this case added (its score).
   final int xpGained;
@@ -295,6 +309,8 @@ class Debrief extends Equatable {
     score,
     label,
     solved,
+    luckyGuess,
+    decidingChecks,
     xpGained,
     career,
     rankUp,

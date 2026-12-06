@@ -3,7 +3,7 @@ import { lockerGain, lockerOf, stampFor, stamps, type LockerPlay } from './locke
 
 function play(overrides: Partial<LockerPlay> = {}): LockerPlay {
   return {
-    date: '2026-12-01',
+    date: '2026-12-07',
     solved: true,
     flipped: 2,
     wrong: 0,
@@ -44,7 +44,20 @@ describe('achievements', () => {
   });
 
   it('earns First shift and Clean call', () => {
-    expect(earned([play({ flipped: 0 })])).toEqual(['first_shift', 'clean_call']);
+    expect(earned([play({ flipped: 1, label: 'Sharp call' })])).toEqual([
+      'first_shift',
+      'clean_call',
+    ]);
+  });
+
+  it('still counts a no-card solve from before deciding checks for Clean call', () => {
+    const old = { date: '2026-12-05', label: 'Sharp call' };
+    expect(earned([play({ ...old, flipped: 0 })])).toContain('clean_call');
+    expect(earned([play({ ...old, flipped: 1 })])).not.toContain('clean_call');
+  });
+
+  it('never gives Clean call for a lucky guess', () => {
+    expect(earned([play({ flipped: 0, label: 'Lucky guess' })])).not.toContain('clean_call');
   });
 
   it('caps progress at the target', () => {
@@ -92,7 +105,7 @@ describe('achievements', () => {
 describe('lockerGain', () => {
   it('names a new stamp and what was unlocked', () => {
     const before = lockerOf([], 0);
-    const after = lockerOf([play({ flipped: 0 })], 1);
+    const after = lockerOf([play({ flipped: 1, label: 'Sharp call' })], 1);
     expect(lockerGain(before, after, 'cardiology')).toEqual({
       stamp: { id: 'cardiology', name: 'Cardiology', isNew: true },
       unlocked: [

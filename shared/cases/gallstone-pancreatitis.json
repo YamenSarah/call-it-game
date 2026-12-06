@@ -1,6 +1,6 @@
 {
   "id": "gallstone-pancreatitis",
-  "version": 1,
+  "version": 2,
   "status": "in_review",
   "specialty": "gastroenterology",
   "difficulty": "horse",
@@ -53,6 +53,7 @@
       "keyClue": "No ST changes"
     }
   ],
+  "decidingChecks": ["labs"],
   "answers": {
     "accepted": [
       "gallstone pancreatitis",

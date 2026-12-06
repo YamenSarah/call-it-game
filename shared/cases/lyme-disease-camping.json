@@ -1,6 +1,6 @@
 {
   "id": "lyme-disease-camping",
-  "version": 1,
+  "version": 2,
   "status": "in_review",
   "specialty": "infectious disease",
   "difficulty": "horse",
@@ -54,6 +54,7 @@
       "keyClue": "no heart block"
     }
   ],
+  "decidingChecks": ["exam"],
   "answers": {
     "accepted": [
       "Lyme disease",

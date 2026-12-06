@@ -1,6 +1,6 @@
 {
   "id": "thrombotic-thrombocytopenic-purpura",
-  "version": 1,
+  "version": 2,
   "status": "in_review",
   "specialty": "hematology",
   "difficulty": "zebra",
@@ -54,6 +54,7 @@
       "keyClue": "Many schistocytes"
     }
   ],
+  "decidingChecks": ["test"],
   "answers": {
     "accepted": [
       "thrombotic thrombocytopenic purpura",

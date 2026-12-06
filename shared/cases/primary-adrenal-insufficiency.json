@@ -1,6 +1,6 @@
 {
   "id": "primary-adrenal-insufficiency",
-  "version": 1,
+  "version": 2,
   "status": "in_review",
   "specialty": "endocrinology",
   "difficulty": "zebra",
@@ -54,6 +54,7 @@
       "keyClue": "cortisol 2.1 µg/dL"
     }
   ],
+  "decidingChecks": ["test"],
   "answers": {
     "accepted": [
       "adrenal crisis",

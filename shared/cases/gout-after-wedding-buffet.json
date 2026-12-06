@@ -1,6 +1,6 @@
 {
   "id": "gout-after-wedding-buffet",
-  "version": 1,
+  "version": 2,
   "status": "in_review",
   "specialty": "rheumatology",
   "difficulty": "horse",
@@ -53,6 +53,7 @@
       "keyClue": "Needle-shaped, negatively birefringent crystals"
     }
   ],
+  "decidingChecks": ["test"],
   "answers": {
     "accepted": [
       "gout",

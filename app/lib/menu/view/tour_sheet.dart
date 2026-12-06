@@ -31,7 +31,8 @@ class TourSheet extends StatefulWidget {
       title: 'One patient a day',
       body:
           'Everyone gets the same case. Flip workup cards to learn more, '
-          'then make the call. Fewer cards and no wrong calls score higher.',
+          'then make the call. Fewer cards and no wrong calls score higher, '
+          'but guessing before the deciding check scores a quarter.',
     ),
     (
       icon: 'medal',
@@ -54,8 +55,8 @@ class TourSheet extends StatefulWidget {
       title: 'Fill your locker',
       body:
           'Solve a case in a specialty to stamp it on your card, and earn '
-          'achievements like Clean call: the right answer with no cards '
-          'flipped.',
+          'achievements like Clean call: the right answer after flipping '
+          'only the card that settles it.',
     ),
     (
       icon: 'trophy',

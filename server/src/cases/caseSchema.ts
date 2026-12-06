@@ -81,6 +81,13 @@ export const caseSchema = z
     vitals: z.record(z.string(), z.string()),
     tokens: z.number().int().positive().default(5),
     cards: z.array(workupCardSchema).length(5),
+    /**
+     * The cards that settle the diagnosis: each one, on its own, rules out
+     * the differentials the earlier cards still leave open. A correct call
+     * made before any of them is flipped is a lucky guess and scores half
+     * (scoring.ts). Never sent to the device before the case is over.
+     */
+    decidingChecks: z.array(z.enum(cardTypes)).min(1),
     answers: z.object({
       accepted: z.array(z.string().min(1)).min(1),
       nearMiss: z.array(z.string().min(1)).default([]),
@@ -105,6 +112,13 @@ export const caseSchema = z
     if (types.size !== cardTypes.length) {
       ctx.addIssue({ code: 'custom', message: 'cards must cover each card type once' });
     }
+    if (new Set(value.decidingChecks).size !== value.decidingChecks.length) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['decidingChecks'],
+        message: 'decidingChecks lists a card twice',
+      });
+    }
     value.cards.forEach((card, index) => {
       if (!card.finding.includes(card.keyClue)) {
         ctx.addIssue({
@@ -118,7 +132,7 @@ export const caseSchema = z
 
 export type Case = z.infer<typeof caseSchema>;
 
-/** What the device receives: no answers, diagnosis, pearl or key clues. */
+/** What the device receives: no answers, diagnosis, pearl, key clues or deciding checks. */
 export interface CaseView {
   id: string;
   playId: string;

@@ -27,6 +27,7 @@ class StatsSheet extends StatelessWidget {
     'Sharp call',
     'Solid workup',
     'Got there',
+    'Lucky guess',
     'Transferred',
   ];
 

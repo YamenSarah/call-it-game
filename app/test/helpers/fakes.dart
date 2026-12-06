@@ -70,6 +70,7 @@ const Debrief kTestDebrief = Debrief(
   author: 'Dr. Test',
   score: 85,
   label: 'Sharp call',
+  decidingChecks: ['ECG'],
   xpGained: 85,
   career: kTestCareer,
   locker: LockerGain(
@@ -229,7 +230,7 @@ const Locker kTestLocker = Locker(
     Achievement(
       id: 'clean_call',
       name: 'Clean call',
-      goal: 'Call it right without flipping a card',
+      goal: 'Call it right after flipping only the card that settles it',
       target: 1,
     ),
     Achievement(

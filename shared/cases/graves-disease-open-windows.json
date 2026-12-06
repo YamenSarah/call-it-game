@@ -1,6 +1,6 @@
 {
   "id": "graves-disease-open-windows",
-  "version": 1,
+  "version": 2,
   "status": "in_review",
   "specialty": "endocrinology",
   "difficulty": "horse",
@@ -53,6 +53,7 @@
       "keyClue": "Positive"
     }
   ],
+  "decidingChecks": ["exam", "imaging", "test"],
   "answers": {
     "accepted": [
       "Graves' disease",

@@ -105,9 +105,9 @@ export const achievementRules: readonly AchievementRule[] = [
   {
     id: 'clean_call',
     name: 'Clean call',
-    goal: 'Call it right without flipping a card',
+    goal: 'Call it right after flipping only the card that settles it',
     target: 1,
-    count: (plays) => plays.filter((play) => play.solved && play.flipped === 0).length,
+    count: (plays) => plays.filter(isCleanCall).length,
   },
   {
     id: 'full_week',
@@ -159,6 +159,21 @@ export const achievementRules: readonly AchievementRule[] = [
     count: (plays) => plays.length,
   },
 ];
+
+/** The day plays started recording lucky guesses (deciding checks). */
+export const DECIDING_CHECKS_SINCE = '2026-12-06';
+
+/**
+ * A right call with one card that settled it. Before deciding checks a
+ * right call with no cards earned it, and those plays still count; a
+ * one-card solve from then may not have flipped the deciding check, so it
+ * doesn't.
+ */
+function isCleanCall(play: LockerPlay): boolean {
+  if (!play.solved) return false;
+  if (play.date < DECIDING_CHECKS_SINCE) return play.flipped === 0;
+  return play.flipped === 1 && play.label !== 'Lucky guess';
+}
 
 /** The longest run of consecutive plays (by date) that pass [test]. */
 function bestRun(plays: readonly LockerPlay[], test: (play: LockerPlay) => boolean): number {

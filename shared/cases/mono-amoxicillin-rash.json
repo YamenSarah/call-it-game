@@ -1,6 +1,6 @@
 {
   "id": "mono-amoxicillin-rash",
-  "version": 1,
+  "version": 2,
   "status": "in_review",
   "specialty": "infectious disease",
   "difficulty": "horse",
@@ -54,6 +54,7 @@
       "keyClue": "Monospot positive"
     }
   ],
+  "decidingChecks": ["test"],
   "answers": {
     "accepted": [
       "infectious mononucleosis",

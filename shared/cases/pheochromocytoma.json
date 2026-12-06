@@ -1,6 +1,6 @@
 {
   "id": "pheochromocytoma",
-  "version": 1,
+  "version": 2,
   "status": "in_review",
   "specialty": "endocrinology",
   "difficulty": "zebra",
@@ -54,6 +54,7 @@
       "keyClue": "left ventricular hypertrophy"
     }
   ],
+  "decidingChecks": ["labs"],
   "answers": {
     "accepted": [
       "pheochromocytoma",

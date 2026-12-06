@@ -1,6 +1,6 @@
 {
   "id": "demo-chest-pain",
-  "version": 1,
+  "version": 2,
   "status": "approved",
   "specialty": "emergency",
   "difficulty": "horse",
@@ -17,6 +17,7 @@
     { "type": "imaging", "label": "Chest X-ray", "finding": "No widened mediastinum, no pneumothorax.", "keyClue": "No widened mediastinum" },
     { "type": "test", "label": "ECG", "finding": "ST elevation in II, III and aVF with reciprocal depression in I and aVL.", "keyClue": "ST elevation in II, III and aVF" }
   ],
+  "decidingChecks": ["test"],
   "answers": {
     "accepted": ["inferior STEMI", "inferior ST-elevation myocardial infarction", "STEMI", "ST elevation myocardial infarction", "inferior MI", "inferior myocardial infarction"],
     "nearMiss": ["acute coronary syndrome", "ACS", "myocardial infarction", "MI", "heart attack"]

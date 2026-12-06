@@ -1,6 +1,6 @@
 {
   "id": "spontaneous-pneumothorax",
-  "version": 1,
+  "version": 2,
   "status": "in_review",
   "specialty": "pulmonology",
   "difficulty": "horse",
@@ -53,6 +53,7 @@
       "keyClue": "no ST changes"
     }
   ],
+  "decidingChecks": ["imaging"],
   "answers": {
     "accepted": [
       "primary spontaneous pneumothorax",

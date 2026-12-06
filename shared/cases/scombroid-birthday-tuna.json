@@ -1,6 +1,6 @@
 {
   "id": "scombroid-birthday-tuna",
-  "version": 1,
+  "version": 2,
   "status": "in_review",
   "specialty": "emergency medicine",
   "difficulty": "zebra",
@@ -53,6 +53,7 @@
       "keyClue": "Histamine level very high"
     }
   ],
+  "decidingChecks": ["history"],
   "answers": {
     "accepted": [
       "scombroid poisoning",

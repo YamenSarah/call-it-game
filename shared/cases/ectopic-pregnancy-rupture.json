@@ -1,6 +1,6 @@
 {
   "id": "ectopic-pregnancy-rupture",
-  "version": 1,
+  "version": 2,
   "status": "in_review",
   "specialty": "obstetrics and gynecology",
   "difficulty": "horse",
@@ -54,6 +54,7 @@
       "keyClue": "Positive"
     }
   ],
+  "decidingChecks": ["imaging"],
   "answers": {
     "accepted": [
       "ruptured ectopic pregnancy",

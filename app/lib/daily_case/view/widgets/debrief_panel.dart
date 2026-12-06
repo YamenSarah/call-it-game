@@ -37,6 +37,16 @@ class DebriefPanel extends StatelessWidget {
     return '$hearts · $near near ${near == 1 ? 'miss' : 'misses'}';
   }
 
+  /// Which card settled the case, or that the call came before it. Null
+  /// when the server sent no deciding checks.
+  static String? decidingLine(Debrief debrief) {
+    if (debrief.decidingChecks.isEmpty) return null;
+    final checks = debrief.decidingChecks.join(' or ');
+    return debrief.luckyGuess
+        ? 'Called before the deciding check ($checks): a quarter of the points'
+        : 'Deciding check: $checks';
+  }
+
   @override
   Widget build(BuildContext context) {
     final debrief = state.debrief;
@@ -49,6 +59,7 @@ class DebriefPanel extends StatelessWidget {
       );
     }
     final transferred = debrief.label == 'Transferred';
+    final deciding = decidingLine(debrief);
     return ListView(
       key: const Key('debrief'),
       padding: const EdgeInsets.fromLTRB(Space.m, Space.s, Space.m, Space.m),
@@ -86,6 +97,14 @@ class DebriefPanel extends StatelessWidget {
                       key: const Key('hearts-lost'),
                       style: GameText.bodySmall.onPaperSoft,
                     ),
+                    if (deciding != null) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        deciding,
+                        key: const Key('deciding-check'),
+                        style: GameText.bodySmall.onPaperSoft,
+                      ),
+                    ],
                   ],
                 ),
               ),

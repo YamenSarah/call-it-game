@@ -1,6 +1,6 @@
 {
   "id": "cat-scratch-disease-kitten",
-  "version": 1,
+  "version": 2,
   "status": "in_review",
   "specialty": "infectious disease",
   "difficulty": "zebra",
@@ -53,6 +53,7 @@
       "keyClue": "Bartonella henselae IgG 1:512"
     }
   ],
+  "decidingChecks": ["test"],
   "answers": {
     "accepted": [
       "cat-scratch disease",
