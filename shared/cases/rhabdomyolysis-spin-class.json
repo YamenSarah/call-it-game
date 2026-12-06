@@ -1,6 +1,6 @@
 {
   "id": "rhabdomyolysis-spin-class",
-  "version": 1,
+  "version": 2,
   "status": "in_review",
   "specialty": "nephrology",
   "difficulty": "horse",
@@ -54,6 +54,7 @@
       "keyClue": "no red cells on microscopy"
     }
   ],
+  "decidingChecks": ["labs"],
   "answers": {
     "accepted": [
       "rhabdomyolysis",

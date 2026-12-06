@@ -1,6 +1,6 @@
 {
   "id": "pneumococcal-pneumonia",
-  "version": 1,
+  "version": 2,
   "status": "in_review",
   "specialty": "internal medicine",
   "difficulty": "horse",
@@ -54,6 +54,7 @@
       "keyClue": "Streptococcus pneumoniae antigen positive"
     }
   ],
+  "decidingChecks": ["imaging", "test"],
   "answers": {
     "accepted": [
       "pneumococcal pneumonia",

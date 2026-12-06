@@ -1,6 +1,6 @@
 {
   "id": "acute-intermittent-porphyria",
-  "version": 1,
+  "version": 2,
   "status": "in_review",
   "specialty": "gastroenterology",
   "difficulty": "zebra",
@@ -53,6 +53,7 @@
       "keyClue": "Porphobilinogen 48 mg/g creatinine"
     }
   ],
+  "decidingChecks": ["test"],
   "answers": {
     "accepted": [
       "acute intermittent porphyria",

@@ -3,7 +3,9 @@ import type { Case, CardType } from '../cases/caseSchema.js';
 import type { CaseStore } from '../cases/caseStore.js';
 import { variantOf } from '../cases/variant.js';
 import {
+  LUCKY_GUESS,
   MAX_WRONG_CALLS,
+  isConfirmed,
   judgeAnswer,
   resultLabel,
   score,
@@ -23,6 +25,10 @@ export interface Debrief {
   label: string;
   /** Whether the right diagnosis was called (a 0 score can still be solved). */
   solved: boolean;
+  /** Solved before any deciding check was flipped: half points. */
+  luckyGuess: boolean;
+  /** The cards that would have settled it, by their card labels ("ECG"). */
+  decidingChecks: { type: CardType; label: string }[];
   /** XP this case added: its score. */
   xpGained: number;
   /** The career after this case. */
@@ -158,17 +164,20 @@ export class PlayService {
       const over = verdict === 'correct' || next.wrong >= MAX_WRONG_CALLS;
       if (over) {
         // Every card the server saw flipped counts, so a reload can't unflip one.
+        // A right call before any deciding check is a lucky guess.
+        const luckyGuess = verdict === 'correct' && !isConfirmed(caseData, next.cards);
         const raw = score({
           flipped: next.cards.length,
           wrong: next.wrong,
           nearMisses: next.nearMisses,
+          confirmed: !luckyGuess,
         });
         next.finishedAt = this.now();
         next.solved = verdict === 'correct';
         next.flipped = next.cards.length;
         // Zebra Friday pays 1.5x; the label still reads the raw score.
         next.score = Math.round(raw * variant.multiplier);
-        next.label = resultLabel(raw);
+        next.label = resultLabel(raw, { luckyGuess });
       }
 
       const saved = await this.store.savePlay(next);
@@ -271,6 +280,10 @@ export class PlayService {
       score: points,
       label: play.label ?? resultLabel(points),
       solved: play.solved ?? false,
+      luckyGuess: play.label === LUCKY_GUESS,
+      decidingChecks: caseData.cards
+        .filter((card) => caseData.decidingChecks.includes(card.type))
+        .map(({ type, label }) => ({ type, label })),
       xpGained: Math.max(0, points),
       career: after,
       rankUp: after.rank.id !== careerFor(before).rank.id,

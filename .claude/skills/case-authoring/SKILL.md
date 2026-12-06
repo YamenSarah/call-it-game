@@ -24,6 +24,14 @@ Cases are JSON files in `shared/cases/<slug>.json`, validated by `caseSchema` in
 - `cards`: exactly five, one each of `history`, `exam`, `labs`, `imaging`, `test`. Each has a short
   `label` (24 characters at most), the `finding` the player reads, and a `keyClue`, words that
   must appear exactly in the finding (the schema checks this).
+- `decidingChecks`: the card types (one or more) that settle the diagnosis: each one, on its own,
+  rules out the differentials that the chief complaint, vitals and other cards still leave open.
+  Ask "which result would a clinician wait for before committing?" A right call made before any
+  of them is flipped is a "Lucky guess" and scores a quarter, so this is clinical content: list the
+  card that actually discriminates (the joint aspirate that rules out septic arthritis, not the
+  uric acid), add a second only when either card settles it alone, and flag doubtful picks for
+  the reviewer. Spread them across card types over the bank, or players learn to always flip
+  `test`.
 - `answers.accepted`: every answer that counts as correct, with common abbreviations and
   synonyms. `answers.nearMiss`: close but not specific enough (for example "ACS" for an inferior
   STEMI); a near miss costs less than a wrong call.

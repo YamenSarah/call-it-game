@@ -1,6 +1,6 @@
 {
   "id": "guillain-barre-syndrome",
-  "version": 1,
+  "version": 2,
   "status": "in_review",
   "specialty": "neurology",
   "difficulty": "zebra",
@@ -51,6 +51,7 @@
       "keyClue": "Protein 140 mg/dL"
     }
   ],
+  "decidingChecks": ["imaging", "test"],
   "answers": {
     "accepted": [
       "Guillain-Barre syndrome",

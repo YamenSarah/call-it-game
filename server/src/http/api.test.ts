@@ -47,7 +47,7 @@ async function solve(agent: Agent, date = TODAY): Promise<void> {
   const playId = await startPlay(agent, date);
   await agent
     .post(`/api/plays/${playId}/call`)
-    .send({ answer: 'stemi', flipped: ['history'] })
+    .send({ answer: 'stemi', flipped: ['test'] })
     .expect(200);
 }
 
@@ -108,7 +108,9 @@ describe('GET /api/cases/today', () => {
       symptoms: ['heart'],
       progress: { wrong: 0, nearMisses: 0, finished: false },
     });
-    expect(body).not.toMatch(/accepted|nearMiss"|diagnosis|pearl|keyClue|STEMI/);
+    expect(body).not.toMatch(
+      /accepted|nearMiss"|diagnosis|pearl|keyClue|decidingChecks|luckyGuess|STEMI/,
+    );
   });
 
   it('gives a player one play per date and resumes it', async () => {
@@ -168,6 +170,8 @@ describe('POST /api/plays/:playId/call', () => {
         diagnosis: 'Inferior STEMI',
         score: 80,
         label: 'Solid workup',
+        luckyGuess: false,
+        decidingChecks: [{ type: 'test', label: 'ECG' }],
         xpGained: 80,
         career: { xp: 80, rank: { id: 'ms3' } },
         rankUp: false,
@@ -175,6 +179,26 @@ describe('POST /api/plays/:playId/call', () => {
           stamp: { id: 'emergency', name: 'Emergency', isNew: true },
           unlocked: [{ id: 'first_shift', name: 'First shift' }],
         },
+      },
+    });
+  });
+
+  it('scores a right call before the deciding check as a lucky guess', async () => {
+    const agent = guest();
+    const playId = await startPlay(agent);
+    const res = await agent
+      .post(`/api/plays/${playId}/call`)
+      .send({ answer: 'stemi', flipped: ['history', 'labs'] })
+      .expect(200);
+    // Two cards, but not the ECG: (100 - 30) / 4, no clean-call bonus.
+    expect(res.body).toMatchObject({
+      verdict: 'correct',
+      debrief: {
+        score: 18,
+        label: 'Lucky guess',
+        solved: true,
+        luckyGuess: true,
+        decidingChecks: [{ type: 'test', label: 'ECG' }],
       },
     });
   });
@@ -338,7 +362,7 @@ describe('GET /api/me/stats', () => {
       const playId = await startPlay(agent, date);
       const res = await agent
         .post(`/api/plays/${playId}/call`)
-        .send({ answer: 'stemi', flipped: ['history'] })
+        .send({ answer: 'stemi', flipped: ['test'] })
         .expect(200);
       last = (res.body as { debrief: typeof last }).debrief;
       if (day < 30) expect(last?.rankUp).toBe(false);

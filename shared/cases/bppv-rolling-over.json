@@ -1,6 +1,6 @@
 {
   "id": "bppv-rolling-over",
-  "version": 1,
+  "version": 2,
   "status": "in_review",
   "specialty": "neurology",
   "difficulty": "horse",
@@ -53,6 +53,7 @@
       "keyClue": "upbeating, torsional nystagmus"
     }
   ],
+  "decidingChecks": ["test"],
   "answers": {
     "accepted": [
       "BPPV",

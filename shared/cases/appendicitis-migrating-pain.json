@@ -1,6 +1,6 @@
 {
   "id": "appendicitis-migrating-pain",
-  "version": 1,
+  "version": 2,
   "status": "in_review",
   "specialty": "surgery",
   "difficulty": "horse",
@@ -54,6 +54,7 @@
       "keyClue": "No blood"
     }
   ],
+  "decidingChecks": ["imaging"],
   "answers": {
     "accepted": [
       "acute appendicitis",

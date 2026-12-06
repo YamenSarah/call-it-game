@@ -1,6 +1,6 @@
 {
   "id": "scurvy-thesis-diet",
-  "version": 1,
+  "version": 2,
   "status": "in_review",
   "specialty": "internal medicine",
   "difficulty": "zebra",
@@ -53,6 +53,7 @@
       "keyClue": "under 0.1 mg/dL"
     }
   ],
+  "decidingChecks": ["exam", "test"],
   "answers": {
     "accepted": [
       "scurvy",

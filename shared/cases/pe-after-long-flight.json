@@ -1,6 +1,6 @@
 {
   "id": "pe-after-long-flight",
-  "version": 1,
+  "version": 2,
   "status": "in_review",
   "specialty": "emergency",
   "difficulty": "horse",
@@ -53,6 +53,7 @@
       "keyClue": "Sinus tachycardia"
     }
   ],
+  "decidingChecks": ["imaging"],
   "answers": {
     "accepted": [
       "pulmonary embolism",

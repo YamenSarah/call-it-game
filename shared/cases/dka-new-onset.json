@@ -1,6 +1,6 @@
 {
   "id": "dka-new-onset",
-  "version": 1,
+  "version": 2,
   "status": "in_review",
   "specialty": "endocrinology",
   "difficulty": "horse",
@@ -54,6 +54,7 @@
       "keyClue": "pH 7.08"
     }
   ],
+  "decidingChecks": ["labs", "test"],
   "answers": {
     "accepted": [
       "diabetic ketoacidosis",

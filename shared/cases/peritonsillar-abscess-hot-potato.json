@@ -1,6 +1,6 @@
 {
   "id": "peritonsillar-abscess-hot-potato",
-  "version": 1,
+  "version": 2,
   "status": "in_review",
   "specialty": "emergency medicine",
   "difficulty": "horse",
@@ -54,6 +54,7 @@
       "keyClue": "3 mL of pus"
     }
   ],
+  "decidingChecks": ["imaging", "test"],
   "answers": {
     "accepted": [
       "peritonsillar abscess",

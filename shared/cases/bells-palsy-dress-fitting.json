@@ -1,6 +1,6 @@
 {
   "id": "bells-palsy-dress-fitting",
-  "version": 1,
+  "version": 2,
   "status": "in_review",
   "specialty": "neurology",
   "difficulty": "horse",
@@ -53,6 +53,7 @@
       "keyClue": "No vesicles"
     }
   ],
+  "decidingChecks": ["exam"],
   "answers": {
     "accepted": [
       "Bell's palsy",

@@ -59,7 +59,10 @@ Never edit a shipped migration; append a new one. `src/db/store.test.ts` runs th
 against both stores; the Postgres half needs `TEST_DATABASE_URL` (CI provides one).
 
 Scoring follows the GDD: `max(0, 100 - 15F - 25W - 5N) + 10` if there were no wrong calls, and
-three wrong calls end the case with 0 ("Transferred").
+three wrong calls end the case with 0 ("Transferred"). Each case names its `decidingChecks`, the
+cards that rule out what the rest of the workup leaves open. A right call made before any of them
+is flipped is a "Lucky guess": a quarter of the base score and no clean-call bonus (`isConfirmed` in
+`src/cases/scoring.ts`). The debrief names the deciding checks; the case view never does.
 
 ## What comes next
 

@@ -48,26 +48,51 @@ export function judgeAnswer(caseData: Case, answer: string, diagnoses?: Diagnosi
 }
 
 /**
+ * Whether the cards flipped include one of the case's deciding checks: the
+ * cards that rule out what the rest of the workup leaves open.
+ */
+export function isConfirmed(caseData: Case, flipped: readonly string[]): boolean {
+  return caseData.decidingChecks.some((card) => flipped.includes(card));
+}
+
+/**
  * Score = max(0, 100 - 15F - 25W - 5N) + 10 if there were no wrong calls.
  * F cards flipped, W wrong calls, N near misses. Transferred (3 wrong) scores 0.
+ *
+ * A right call made before any deciding check was flipped is a lucky guess
+ * (`confirmed` false): a quarter of the base score and no clean-call bonus.
+ * A blind guess (25) then scores less than any right workup with no wrong
+ * calls, even all five cards (35), and far less than flipping just the card
+ * that settles it (95): the game rewards the check a clinician would order.
  */
 export function score({
   flipped,
   wrong,
   nearMisses,
+  confirmed = true,
 }: {
   flipped: number;
   wrong: number;
   nearMisses: number;
+  confirmed?: boolean;
 }): number {
   if (wrong >= MAX_WRONG_CALLS) return 0;
   const base = Math.max(0, 100 - 15 * flipped - 25 * wrong - 5 * nearMisses);
+  if (!confirmed) return Math.round(base / 4);
   return base + (wrong === 0 ? 10 : 0);
 }
 
-export type ResultLabel = 'Sharp call' | 'Solid workup' | 'Got there' | 'Transferred';
+export type ResultLabel =
+  'Sharp call' | 'Solid workup' | 'Got there' | 'Lucky guess' | 'Transferred';
 
-export function resultLabel(points: number): ResultLabel {
+export const LUCKY_GUESS: ResultLabel = 'Lucky guess';
+
+/**
+ * The label for a finished case. A solved but unconfirmed call is always a
+ * "Lucky guess", whatever it scored, so the debrief can say why.
+ */
+export function resultLabel(points: number, { luckyGuess = false } = {}): ResultLabel {
+  if (luckyGuess) return LUCKY_GUESS;
   if (points >= 85) return 'Sharp call';
   if (points >= 55) return 'Solid workup';
   if (points >= 1) return 'Got there';

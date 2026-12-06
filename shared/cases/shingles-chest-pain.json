@@ -1,6 +1,6 @@
 {
   "id": "shingles-chest-pain",
-  "version": 1,
+  "version": 2,
   "status": "in_review",
   "specialty": "infectious disease",
   "difficulty": "horse",
@@ -53,6 +53,7 @@
       "keyClue": "Varicella zoster virus detected"
     }
   ],
+  "decidingChecks": ["exam", "test"],
   "answers": {
     "accepted": [
       "shingles",

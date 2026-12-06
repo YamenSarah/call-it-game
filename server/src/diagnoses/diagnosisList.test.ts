@@ -27,6 +27,7 @@ function makeCase(answers: { accepted: string[]; nearMiss?: string[] }): Case {
       finding: `the ${type} clue`,
       keyClue: 'clue',
     })),
+    decidingChecks: ['test'],
     answers,
     diagnosis: answers.accepted[0],
     pearl: 'A pearl.',

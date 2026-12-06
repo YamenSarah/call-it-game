@@ -1,6 +1,6 @@
 {
   "id": "angle-closure-glaucoma-cinema",
-  "version": 1,
+  "version": 2,
   "status": "in_review",
   "specialty": "emergency medicine",
   "difficulty": "horse",
@@ -53,6 +53,7 @@
       "keyClue": "Eye pressure 58 mmHg on the right"
     }
   ],
+  "decidingChecks": ["exam", "test"],
   "answers": {
     "accepted": [
       "acute angle-closure glaucoma",

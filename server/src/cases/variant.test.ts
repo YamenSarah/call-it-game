@@ -20,6 +20,7 @@ function makeCase(overrides: Partial<Case> & { id: string }): Case {
       finding: `the ${type} clue`,
       keyClue: 'clue',
     })),
+    decidingChecks: ['history'],
     answers: { accepted: ['answer'] },
     diagnosis: 'Answer',
     pearl: 'A pearl.',

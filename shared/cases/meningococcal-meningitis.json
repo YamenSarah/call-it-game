@@ -1,6 +1,6 @@
 {
   "id": "meningococcal-meningitis",
-  "version": 1,
+  "version": 2,
   "status": "in_review",
   "specialty": "infectious disease",
   "difficulty": "horse",
@@ -54,6 +54,7 @@
       "keyClue": "Gram-negative diplococci"
     }
   ],
+  "decidingChecks": ["exam", "test"],
   "answers": {
     "accepted": [
       "meningococcal meningitis",

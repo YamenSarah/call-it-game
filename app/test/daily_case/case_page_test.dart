@@ -160,6 +160,7 @@ void main() {
       expect(find.text('Sharp call'), findsOneWidget);
       expect(find.text('Lost 1 heart · 1 near miss'), findsOneWidget);
       expect(find.text('⬛⬛🟧⬛⬛\n❤️❤️🤍 85 · Sharp call'), findsOneWidget);
+      expect(find.text('Deciding check: ECG'), findsOneWidget);
     });
 
     testWidgets('share copies the grid text to the clipboard', (tester) async {

@@ -1,6 +1,6 @@
 {
   "id": "aortic-dissection-type-a",
-  "version": 1,
+  "version": 2,
   "status": "in_review",
   "specialty": "cardiology",
   "difficulty": "horse",
@@ -53,6 +53,7 @@
       "keyClue": "No ST elevation"
     }
   ],
+  "decidingChecks": ["imaging"],
   "answers": {
     "accepted": [
       "type A aortic dissection",

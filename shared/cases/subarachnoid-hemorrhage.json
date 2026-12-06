@@ -1,6 +1,6 @@
 {
   "id": "subarachnoid-hemorrhage",
-  "version": 1,
+  "version": 2,
   "status": "in_review",
   "specialty": "neurology",
   "difficulty": "horse",
@@ -53,6 +53,7 @@
       "keyClue": "7 mm aneurysm"
     }
   ],
+  "decidingChecks": ["imaging"],
   "answers": {
     "accepted": [
       "subarachnoid hemorrhage",
