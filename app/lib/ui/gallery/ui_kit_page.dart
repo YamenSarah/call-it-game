@@ -208,7 +208,6 @@ class UiKitPage extends StatelessWidget {
               PixelPanel(
                 child: Center(
                   child: BodyMap(
-                    height: 160,
                     statusOf: (zone) => switch (zone) {
                       BodyZone.abdomen => OrderStatus.ordered,
                       BodyZone.limbs => OrderStatus.tooLong,

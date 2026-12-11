@@ -75,6 +75,8 @@ flutter:
     - assets/images/bedside/
     - assets/images/bedside/patients/
     - assets/images/icons/
+    # The exam body figure (docs/art.md).
+    - assets/images/exam/
 
   # Jersey for the game's voice (one family per pixel size: 10, 15, 20),
   # Nunito for clinical text. All under the SIL Open Font License
