@@ -1,5 +1,6 @@
 import 'dart:ui';
 
+import 'package:app/avatar/models/doctor.dart';
 import 'package:app/office/models/character_sheet.dart';
 import 'package:app/office/models/facing.dart';
 import 'package:app/office/models/idle_activity.dart';
@@ -310,12 +311,15 @@ void main() {
   });
 
   group(CharacterSheet, () {
-    for (final actor in Actor.values) {
-      test('${actor.name} can walk and stand facing every way', () async {
+    // Every doctor a player can pick stands in for the intern.
+    final sheetNames = {
+      for (final actor in Actor.values) actor.name: actor.sheet,
+      for (final doctor in Doctor.values) doctor.id: doctor.id,
+    };
+    for (final MapEntry(key: who, value: file) in sheetNames.entries) {
+      test('$who can walk and stand facing every way', () async {
         final sheet = CharacterSheet.fromJson(
-          await loadJsonAsset(
-            'assets/images/office/characters/${actor.sheet}.json',
-          ),
+          await loadJsonAsset('assets/images/office/characters/$file.json'),
         );
         expect(sheet.cell.width, greaterThan(0));
         expect(sheet.feet.dx, sheet.cell.width / 2);
@@ -333,39 +337,43 @@ void main() {
       });
     }
 
-    test('every pose a script asks for is drawn, facing that way', () async {
-      final sheets = {
-        for (final actor in Actor.values)
-          actor: CharacterSheet.fromJson(
-            await loadJsonAsset(
-              'assets/images/office/characters/${actor.sheet}.json',
+    for (final doctor in Doctor.values) {
+      test('every pose a script asks for is drawn, facing that way, '
+          'with ${doctor.id} as the intern', () async {
+        final sheets = {
+          for (final actor in Actor.values)
+            actor: CharacterSheet.fromJson(
+              await loadJsonAsset(
+                'assets/images/office/characters/'
+                '${actor == Actor.intern ? doctor.id : actor.sheet}.json',
+              ),
             ),
-          ),
-      };
-      for (final MapEntry(key: name, value: steps) in scripts.entries) {
-        // Follow where everyone faces through the script.
-        final facing = <Actor, Facing>{Actor.intern: Facing.southWest};
-        for (final step in steps) {
-          switch (step) {
-            case Enter(:final actor, :final spot) ||
-                WalkTo(:final actor, :final spot):
-              facing[actor] = map.spot(spot).facing;
-            case Face(:final actor, facing: final turned):
-              facing[actor] = turned;
-            case Act(:final actor, :final pose):
-              final animation = sheets[actor]!.animations[pose];
-              expect(animation, isNotNull, reason: '$name $pose');
-              expect(
-                animation!.rows,
-                contains(facing[actor]!.sheetName),
-                reason: '$name: ${actor.name} $pose',
-              );
-            case Say() || Sign() || Emote() || Pause() || Leave():
-              break;
+        };
+        for (final MapEntry(key: name, value: steps) in scripts.entries) {
+          // Follow where everyone faces through the script.
+          final facing = <Actor, Facing>{Actor.intern: Facing.southWest};
+          for (final step in steps) {
+            switch (step) {
+              case Enter(:final actor, :final spot) ||
+                  WalkTo(:final actor, :final spot):
+                facing[actor] = map.spot(spot).facing;
+              case Face(:final actor, facing: final turned):
+                facing[actor] = turned;
+              case Act(:final actor, :final pose):
+                final animation = sheets[actor]!.animations[pose];
+                expect(animation, isNotNull, reason: '$name $pose');
+                expect(
+                  animation!.rows,
+                  contains(facing[actor]!.sheetName),
+                  reason: '$name: ${actor.name} $pose',
+                );
+              case Say() || Sign() || Emote() || Pause() || Leave():
+                break;
+            }
           }
         }
-      }
-    });
+      });
+    }
   });
 }
 

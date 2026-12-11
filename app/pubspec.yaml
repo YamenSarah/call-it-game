@@ -66,6 +66,8 @@ flutter:
   assets:
     - assets/images/office/
     - assets/images/office/characters/
+    # The doctor picker's faces and previews (docs/art.md).
+    - assets/images/avatars/
     - assets/maps/
     # Sound effects and music from PixelLab (docs/art.md).
     - assets/audio/

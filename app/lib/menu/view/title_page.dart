@@ -1,6 +1,9 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:app/audio/sound_player.dart';
+import 'package:app/avatar/bloc/avatar_cubit.dart';
+import 'package:app/avatar/view/avatar_page.dart';
 import 'package:app/menu/view/how_to_play_sheet.dart';
 import 'package:app/office/view/office_page.dart';
 import 'package:app/settings/view/settings_sheet.dart';
@@ -9,6 +12,7 @@ import 'package:app/ui/text_styles.dart';
 import 'package:app/ui/tokens.dart';
 import 'package:app/ui/widgets/game_logo.dart';
 import 'package:app/ui/widgets/pixel_button.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The title menu: the hospital at night, the logo, and Start shift.
@@ -22,15 +26,32 @@ class TitlePage extends StatelessWidget {
   static const String artAsset = 'assets/images/ui/title_hospital.png';
   static const double artAspect = 300 / 224;
 
-  void _start(BuildContext context) {
-    Navigator.of(
-      context,
-    ).pushReplacement(fadeRoute<void>((_) => OfficePage(showScene: showScene)));
+  /// How long Start shift waits for a slow server to say whether this
+  /// player has picked a doctor before going on without asking.
+  static const Duration avatarWait = Duration(seconds: 3);
+
+  /// To the office, by way of the doctor picker on a first visit.
+  Future<void> _start(BuildContext context) async {
+    final navigator = Navigator.of(context);
+    final avatar = context.read<AvatarCubit>();
+    if (!avatar.state.loaded) {
+      await avatar.stream
+          .firstWhere((state) => state.loaded)
+          .timeout(avatarWait, onTimeout: () => avatar.state);
+    }
+    if (!navigator.mounted) return;
+    navigator.pushReplacement(
+      fadeRoute<void>(
+        (_) => avatar.state.needsPick
+            ? AvatarPage(showScene: showScene)
+            : OfficePage(showScene: showScene),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final menu = _Menu(onStart: () => _start(context));
+    final menu = _Menu(onStart: () => unawaited(_start(context)));
     return Scaffold(
       backgroundColor: Palette.sky,
       body: SafeArea(

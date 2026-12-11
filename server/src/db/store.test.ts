@@ -50,6 +50,16 @@ for (const [name, factory] of factories) {
       expect(await store.playerExists('not-a-uuid')).toBe(false);
     });
 
+    it('keeps a player avatar', async () => {
+      const id = await store.createPlayer();
+      expect(await store.getAvatar(id)).toBeUndefined();
+      await store.setAvatar(id, 'doctor_3');
+      expect(await store.getAvatar(id)).toBe('doctor_3');
+      await store.setAvatar(id, 'doctor_5');
+      expect(await store.getAvatar(id)).toBe('doctor_5');
+      expect(await store.getAvatar('not-a-uuid')).toBeUndefined();
+    });
+
     it('creates a fresh play and finds it by id and by date', async () => {
       const playerId = await store.createPlayer();
       const play = await newPlay(playerId);

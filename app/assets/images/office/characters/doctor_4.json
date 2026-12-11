@@ -1,0 +1,84 @@
+{
+ "cell": [
+  92,
+  108
+ ],
+ "feet": [
+  46,
+  99
+ ],
+ "head": 1,
+ "animations": {
+  "idle": {
+   "frames": 4,
+   "fps": 1.6,
+   "rows": {
+    "south-east": 0,
+    "south-west": 1,
+    "north-west": 2,
+    "north-east": 3
+   }
+  },
+  "drink": {
+   "frames": 6,
+   "fps": 6,
+   "rows": {
+    "south-west": 4
+   }
+  },
+  "facepalm": {
+   "frames": 6,
+   "fps": 6,
+   "rows": {
+    "south-west": 5
+   }
+  },
+  "pager": {
+   "frames": 6,
+   "fps": 5,
+   "rows": {
+    "south-east": 6
+   }
+  },
+  "read": {
+   "frames": 6,
+   "fps": 4,
+   "rows": {
+    "south-west": 7
+   }
+  },
+  "talk": {
+   "frames": 6,
+   "fps": 7,
+   "rows": {
+    "south-east": 8,
+    "south-west": 9,
+    "north-east": 10
+   }
+  },
+  "type": {
+   "frames": 6,
+   "fps": 9,
+   "rows": {
+    "north-east": 11
+   }
+  },
+  "walk": {
+   "frames": 6,
+   "fps": 8,
+   "rows": {
+    "south-east": 12,
+    "south-west": 13,
+    "north-west": 14,
+    "north-east": 15
+   }
+  },
+  "yawn": {
+   "frames": 8,
+   "fps": 6,
+   "rows": {
+    "south-west": 16
+   }
+  }
+ }
+}

@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:app/audio/sound_player.dart';
+import 'package:app/avatar/models/doctor.dart';
 import 'package:app/office/bloc/office_cubit.dart';
 import 'package:app/office/components/bubble.dart';
 import 'package:app/office/components/office_character.dart';
@@ -36,6 +37,7 @@ class OfficeGame extends FlameGame {
     required this.officeCubit,
     this.random,
     this.sound = const SilentSoundPlayer(),
+    this._doctor = Doctor.fallback,
   }) : super(
          camera: CameraComponent.withFixedResolution(
            width: logicalWidth,
@@ -64,6 +66,44 @@ class OfficeGame extends FlameGame {
 
   /// Picks the idle activities; tests pass a seeded one.
   final math.Random? random;
+
+  /// Who the intern is: the doctor the player picked.
+  Doctor get doctor => _doctor;
+  Doctor _doctor;
+
+  /// The sprite sheet image of [actor], under `assets/images/`.
+  String imageFor(Actor actor) => actor == Actor.intern
+      ? _doctor.sheetImage
+      : 'office/characters/${actor.sheet}.png';
+
+  String _layoutFor(Actor actor) => actor == Actor.intern
+      ? _doctor.sheetLayout
+      : 'images/office/characters/${actor.sheet}.json';
+
+  /// Swaps the intern for [doctor], where they stand and mid-whatever they
+  /// were doing. Before the scene has loaded it only changes who loads.
+  Future<void> setDoctor(Doctor doctor) async {
+    if (doctor == _doctor) return;
+    _doctor = doctor;
+    if (!isLoaded) return;
+    await _loadSheet(Actor.intern);
+    // A newer pick may have landed while this one loaded.
+    if (_doctor != doctor) return;
+    cast[Actor.intern]?.reskin();
+  }
+
+  /// The doctor whose sheet is loaded for the intern.
+  Doctor? _sheetDoctor;
+
+  Future<void> _loadSheet(Actor actor) async {
+    if (actor == Actor.intern) _sheetDoctor = _doctor;
+    final image = imageFor(actor);
+    final layout = _layoutFor(actor);
+    await images.load(image);
+    sheets[actor] = CharacterSheet.fromJson(
+      jsonDecode(await assets.readFile(layout)) as Map<String, dynamic>,
+    );
+  }
 
   /// Sprite sheet layouts by actor, loaded with the images.
   final Map<Actor, CharacterSheet> sheets = {};
@@ -97,17 +137,13 @@ class OfficeGame extends FlameGame {
     );
     await images.loadAll([
       ...map.images,
-      for (final actor in Actor.values) OfficeCharacter.imagePath(actor),
       for (final name in iconNames) 'icons/$name.png',
     ]);
     for (final actor in Actor.values) {
-      final json = await assets.readFile(
-        'images/office/characters/${actor.sheet}.json',
-      );
-      sheets[actor] = CharacterSheet.fromJson(
-        jsonDecode(json) as Map<String, dynamic>,
-      );
+      await _loadSheet(actor);
     }
+    // Picked again while the first one loaded.
+    if (_sheetDoctor != _doctor) await _loadSheet(Actor.intern);
     camera.viewfinder.anchor = Anchor.topLeft;
     for (final piece in map.pieces) {
       _pieces[piece.name] = OfficePieceSprite(piece);

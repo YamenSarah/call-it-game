@@ -1,8 +1,8 @@
 """Renders an office Tiled map (.tmj) to a PNG, without Flutter.
 
     python3 tool/office/render_map.py app/assets/maps/intern_office.tmj out.png
-        [--scale 2] [--grid] [--cast intern@desk,resident@visitor]
-        [--walk intern]
+        [--scale 2] [--grid] [--cast doctor_1@desk,resident@visitor]
+        [--walk doctor_1]
 
 The game draws the room from the same file with the same rules
 (app/lib/office/models/office_map.dart and iso_depth.dart), so this is the

@@ -3,6 +3,8 @@ import 'dart:convert';
 
 import 'package:app/app/app.dart';
 import 'package:app/audio/sound_player.dart';
+import 'package:app/avatar/bloc/avatar_cubit.dart';
+import 'package:app/avatar/models/doctor.dart';
 import 'package:app/diagnosis/bloc/diagnosis_list_cubit.dart';
 import 'package:app/league/bloc/league_cubit.dart';
 import 'package:app/office/bloc/office_cubit.dart';
@@ -22,8 +24,8 @@ extension PumpApp on WidgetTester {
   /// and the app-wide cubits every screen expects: a [DiagnosisListCubit]
   /// for the call box's suggestions ([diagnoses], or one loading
   /// [kTestDiagnoses]), and an [OfficeCubit], [SettingsCubit] and
-  /// [StatsCubit] and [LeagueCubit] ([office], [settings], [stats],
-  /// [leagues], or ones on fakes).
+  /// [StatsCubit], [LeagueCubit] and [AvatarCubit] ([office], [settings],
+  /// [stats], [leagues], [avatar], or ones on fakes).
   /// [sound] hears what the screen plays; without it the screen is silent.
   /// Goldens pass [images] so icons are decoded and show up.
   Future<void> pumpWithBloc<B extends BlocBase<Object?>>(
@@ -34,6 +36,7 @@ extension PumpApp on WidgetTester {
     SettingsCubit? settings,
     StatsCubit? stats,
     LeagueCubit? leagues,
+    AvatarCubit? avatar,
     SoundPlayer sound = const SilentSoundPlayer(),
     bool images = false,
   }) async {
@@ -78,6 +81,20 @@ extension PumpApp on WidgetTester {
               BlocProvider(
                 create: (_) => LeagueCubit(repository: FakeLeagueRepository()),
               ),
+            if (avatar != null)
+              BlocProvider.value(value: avatar)
+            else
+              // A returning player, so screens go straight on.
+              BlocProvider(
+                lazy: false,
+                create: (_) {
+                  final cubit = AvatarCubit(
+                    repository: FakeAvatarRepository(server: Doctor.fallback),
+                  );
+                  unawaited(cubit.load());
+                  return cubit;
+                },
+              ),
           ],
           child: MaterialApp(
             debugShowCheckedModeBanner: false,
@@ -100,7 +117,8 @@ extension PumpApp on WidgetTester {
       final manifest = await AssetManifest.loadFromAssetBundle(rootBundle);
       for (final asset in manifest.listAssets()) {
         if (asset.startsWith('assets/images/icons/') ||
-            asset.startsWith('assets/images/ui/')) {
+            asset.startsWith('assets/images/ui/') ||
+            asset.startsWith('assets/images/avatars/')) {
           await precacheImage(AssetImage(asset), context);
         }
       }

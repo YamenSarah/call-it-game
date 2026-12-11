@@ -13,6 +13,21 @@ const callBody = z.object({
 
 const flipBody = z.object({ card: z.enum(cardTypes) });
 
+/**
+ * The six doctors a player can pick to stand in for them in the office. The
+ * client draws them (`Doctor` in app/lib/avatar); the server only keeps which.
+ */
+export const avatars = [
+  'doctor_1',
+  'doctor_2',
+  'doctor_3',
+  'doctor_4',
+  'doctor_5',
+  'doctor_6',
+] as const;
+
+const avatarBody = z.object({ avatar: z.enum(avatars) });
+
 const dateQuery = z.object({
   date: z
     .string()
@@ -61,6 +76,34 @@ export function apiRouter(plays: PlayService, store: Store): express.Router {
       const stats = await plays.stats(req.playerId, query.data.date ?? plays.today());
       res.setHeader('Cache-Control', 'no-store');
       res.json(stats);
+    }),
+  );
+
+  // The player's profile: for now only the doctor they picked, null until
+  // they pick one (the game then asks on the way into the office).
+  router.get(
+    '/me/profile',
+    knownPlayer,
+    handle(async (req, res) => {
+      const avatar = req.playerId ? await store.getAvatar(req.playerId) : undefined;
+      res.setHeader('Cache-Control', 'no-store');
+      res.json({ avatar: avatar ?? null });
+    }),
+  );
+
+  // Picking a doctor can be the very first thing a new visitor does, so it
+  // makes a guest player.
+  router.put(
+    '/me/avatar',
+    newOrKnownPlayer,
+    handle(async (req, res) => {
+      const body = avatarBody.safeParse(req.body);
+      if (!body.success) {
+        res.status(400).json({ error: 'Unknown avatar' });
+        return;
+      }
+      await store.setAvatar(playerOf(req), body.data.avatar);
+      res.json({ avatar: body.data.avatar });
     }),
   );
 

@@ -35,6 +35,9 @@ export interface Store extends LeagueStore {
   /** Creates a guest player and returns its id. */
   createPlayer(): Promise<string>;
   playerExists(id: string): Promise<boolean>;
+  /** The doctor the player picked to stand in for them, if they have picked one. */
+  getAvatar(playerId: string): Promise<string | undefined>;
+  setAvatar(playerId: string, avatar: string): Promise<void>;
 
   getPlay(id: string): Promise<PlayRecord | undefined>;
   findPlay(playerId: string, date: string): Promise<PlayRecord | undefined>;

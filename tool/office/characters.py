@@ -10,7 +10,8 @@ for `CharacterSheet` (app/lib/office/models/character_sheet.dart).
     python3 tool/office/characters.py <downloads dir>
 
 where the downloads dir holds one unzipped folder per character named
-intern, resident and nurse. Frames come on canvases of different sizes
+doctor_1 to doctor_6 (the doctors a player picks from, docs/art.md),
+resident and nurse. Frames come on canvases of different sizes
 (144 px rotations and templates, ~190 px custom animations); each is
 centred on a common canvas so the feet never move, then every cell is
 cropped to the pixels the character ever uses.
@@ -78,6 +79,47 @@ def breath(frame: Image.Image) -> Image.Image:
     return out
 
 
+AVATARS = os.path.join(
+    os.path.dirname(__file__), '..', '..', 'app', 'assets', 'images', 'avatars',
+)
+DOCTORS = [f'doctor_{n}' for n in range(1, 7)]
+# Picker preview: the `wave` animation facing the player, then a breath.
+# Matches DoctorPreview in app/lib/avatar/view/doctor_preview.dart.
+PREVIEW_CELL = (88, 112)
+PREVIEW_WAVE = 8
+# Picker face: a square around the head of the front-facing rotation.
+FACE = 28
+
+
+def preview_and_face(downloads: str, name: str) -> None:
+    [path] = glob.glob(os.path.join(downloads, name, '*', 'rotations', 'south.png'))
+    stand = centred(Image.open(path).convert('RGBA'))
+    # The newest take wins: `wave`, then `wave2` (a one-handed retake).
+    takes = sorted(glob.glob(os.path.join(downloads, name, '*', 'animations', 'wave*')))
+    wave = [centred(Image.open(f).convert('RGBA'))
+            for f in sorted(glob.glob(os.path.join(takes[-1], 'south', 'frame_*.png')))]
+    if len(wave) != PREVIEW_WAVE:
+        raise SystemExit(f'{name}: wave has {len(wave)} frames, want {PREVIEW_WAVE}')
+    frames = wave + [stand, stand, breath(stand), breath(stand)]
+    # Feet on the cell's bottom edge, the figure centred.
+    bottom = stand.getbbox()[3] + 2
+    width, height = PREVIEW_CELL
+    crop = (CANVAS // 2 - width // 2, bottom - height, CANVAS // 2 + width // 2, bottom)
+    strip = Image.new('RGBA', (width * len(frames), height), (0, 0, 0, 0))
+    for x, frame in enumerate(frames):
+        strip.alpha_composite(frame.crop(crop), (x * width, 0))
+    os.makedirs(AVATARS, exist_ok=True)
+    strip.save(os.path.join(AVATARS, f'{name}_preview.png'), optimize=True)
+    # The face: centred on the head (the opaque pixels in the top rows),
+    # starting just above the hair.
+    left, top, right, _ = stand.getbbox()
+    px = stand.load()
+    xs = [x for y in range(top, top + 24) for x in range(left, right) if px[x, y][3] > 128]
+    centre = round((min(xs) + max(xs)) / 2)
+    face = stand.crop((centre - FACE // 2, top, centre + FACE // 2, top + FACE))
+    face.save(os.path.join(AVATARS, f'{name}_face.png'), optimize=True)
+
+
 def pack(downloads: str, name: str) -> None:
     rows = []
     for direction in DIRECTIONS:
@@ -86,6 +128,8 @@ def pack(downloads: str, name: str) -> None:
         rows.append(('idle', direction, [stand, stand, breath(stand), breath(stand)]))
     for anim_dir in sorted(glob.glob(os.path.join(downloads, name, '*', 'animations', '*'))):
         pose = os.path.basename(anim_dir)
+        if pose.startswith('wave'):
+            continue  # Faces the player: only for the picker preview.
         for direction in DIRECTIONS:
             frames = sorted(glob.glob(os.path.join(anim_dir, direction, 'frame_*.png')))
             if frames:
@@ -131,5 +175,10 @@ def pack(downloads: str, name: str) -> None:
 
 
 if __name__ == '__main__':
-    for character in ['intern', 'resident', 'nurse']:
+    only = sys.argv[2:]
+    for character in DOCTORS + ['resident', 'nurse']:
+        if only and character not in only:
+            continue
         pack(sys.argv[1], character)
+        if character in DOCTORS:
+            preview_and_face(sys.argv[1], character)

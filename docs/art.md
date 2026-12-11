@@ -26,7 +26,8 @@ Players should solve the case without feeling bad for the patient.
 | `office/chair.png`, `snake_plant.png` | Office chair and snake plant, kept from the first office | objects 4174eb26-3d37-4624-85e2-7c8a137c10a6, b9f91d18-fb67-4b4b-bb70-53ce7e66c674, `tool/office/props.py` |
 | `office/window.png`, `clock.png`, `door.png` | Wall decor drawn flat, then sheared 2:1 onto the wall | object 58e1ed0d-a267-4b6f-9ae8-40011e87edb7, `tool/office/props.py` |
 | `office/whiteboard.png`, `sanitizer.png`, `wall_phone.png` | The whiteboard with the patient list, the hand sanitizer by the door, the wall phone over the counter; sheared onto the wall | object fc33d671-1fa6-4ae1-9a5f-e91f71c66322 (kept frames 26cc70b7, 2ae28116, e7b3f790), `tool/office/workroom_props.py` |
-| `office/characters/intern.png` + `.json` | The player's intern: sprite sheet, 78x110 cells, figure about 103 px tall. Idle and walk in four directions, plus drink, type, read, yawn, pager, facepalm and talk | character c01f230d-3885-42e0-ae92-8a3efc98c03c (112 px), packed by `tool/office/characters.py` |
+| `office/characters/doctor_1.png` ... `doctor_6.png` + `.json` | The six doctors a player picks from to be their intern (Dec 11, 2026): sprite sheets with idle and walk in four directions, plus drink, type, read, yawn, pager, facepalm and talk. 1 short dark hair, tan, light blue scrubs (the original intern); 2 beard and glasses, deep brown skin, sage scrubs; 3 copper curls, fair, navy; 4 blonde ponytail, pink; 5 curly bun, brown skin, teal; 6 navy hijab, olive skin, burgundy | characters c01f230d-3885-42e0-ae92-8a3efc98c03c, d679ed0b-c9fd-4093-88ba-72c2c822dd01, 71b30cc1-6391-45bb-9beb-00582e978568, 14b876db-f20b-4226-8ac8-096ddc44f2e3, 49308c72-3727-4a19-b710-1f1b18b48431, 45a4080b-cc13-441b-b2a9-ce1beeb81827 (all v3, 112 px), packed by `tool/office/characters.py` |
+| `avatars/doctor_N_face.png`, `doctor_N_preview.png` | The picker: a 32x32 face cut from each doctor's front view, and a strip of 96x112 frames (their `wave2` animation facing the player, then a breath) for `DoctorPreview` | same characters, cut by `tool/office/characters.py` |
 | `office/characters/resident.png`, `nurse.png` + `.json` | Visitors in the opening scenes: the senior resident and the night nurse (idle, walk, talk) | characters c857c644-d2ff-48d7-9ee1-73d7da398865 and 8b73dbae-38a0-4e97-bd79-82cc43c5c28d |
 | `../maps/intern_office.tmj` | The room as a Tiled map: floor, furniture, wall decor and named spots | by hand in Tiled |
 | `ui/title_hospital.png` | Title screen key art: the hospital at night, 300x224, shown at whole multiples | image a993e67a-e867-4ca3-9734-87705a29e95b |
@@ -138,8 +139,10 @@ New character or animation:
    `animate_character` (template `walking`, or a v3 custom action with `frame_count: 6`).
    Size 112 gives a figure about 103 px tall, which fits a 140 px door; 144 was too tall.
 2. Download the ZIP from `https://api.pixellab.ai/mcp/characters/<id>/download` into
-   `<dir>/<name>/`, then `python3 tool/office/characters.py <dir>` writes the sheet and its JSON
-   (cell size, feet point, head line, a row per pose and direction).
+   `<dir>/<name>/`, then `python3 tool/office/characters.py <dir> [name ...]` writes the sheet and
+   its JSON (cell size, feet point, head line, a row per pose and direction). For a doctor it
+   also cuts the picker face and the preview strip, which need a `wave` (or retake `wave2`)
+   animation facing south, 8 frames.
 3. Add the actor to `Actor` and the pose name to `Pose`.
 
 ### Sound

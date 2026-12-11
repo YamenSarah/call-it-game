@@ -3,8 +3,9 @@ import 'package:app/office/models/office_spot.dart';
 
 /// Who can be on stage in the office.
 enum Actor {
-  /// The player's character.
-  intern('intern'),
+  /// The player's character, drawn as the doctor they picked
+  /// (`OfficeGame.doctor`); this sheet is the default one.
+  intern('doctor_1'),
 
   /// The senior resident: clipboard, questions.
   resident('resident'),

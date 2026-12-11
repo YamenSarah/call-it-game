@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:app/avatar/models/doctor.dart';
 import 'package:app/office/bloc/office_cubit.dart';
 import 'package:app/office/components/bubble.dart';
 import 'package:app/office/components/office_character.dart';
@@ -109,6 +110,29 @@ void main() {
         expect(intern.position.y, center.dy);
         expect(intern.facing, game.map.spot(OfficeSpot.desk).facing);
         expect(intern.pose, Pose.idle);
+      },
+    );
+
+    testWithGame<OfficeGame>(
+      'swaps the intern for the picked doctor where they stand',
+      create,
+      (game) async {
+        await openIdle(game);
+        final intern = game.intern!;
+        final tile = intern.tile;
+        final facing = intern.facing;
+        final before = intern.animation;
+        expect(game.imageFor(Actor.intern), Doctor.fallback.sheetImage);
+
+        await game.setDoctor(Doctor.doctor4);
+        expect(game.doctor, Doctor.doctor4);
+        expect(game.imageFor(Actor.intern), Doctor.doctor4.sheetImage);
+        expect(identical(game.intern, intern), isTrue);
+        expect(intern.animation, isNot(same(before)));
+        expect(intern.tile, tile);
+        expect(intern.facing, facing);
+        // Visitors keep their own sheets.
+        expect(game.imageFor(Actor.nurse), 'office/characters/nurse.png');
       },
     );
 

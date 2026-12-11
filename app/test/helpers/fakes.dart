@@ -1,4 +1,6 @@
 import 'package:app/audio/sound_player.dart';
+import 'package:app/avatar/data/avatar_repository.dart';
+import 'package:app/avatar/models/doctor.dart';
 import 'package:app/career/models/career.dart';
 import 'package:app/career/models/locker.dart';
 import 'package:app/daily_case/data/case_repository.dart';
@@ -386,4 +388,31 @@ class FakeLeagueRepository implements LeagueRepository {
   Uri inviteLink(String code) =>
       Uri.parse('https://call-it.test/')
           .replace(queryParameters: {'league': code});
+}
+
+/// Keeps the pick in memory. [server] is what the server says; [device] the
+/// copy on this device. [failFetch] makes the server unreachable.
+class FakeAvatarRepository implements AvatarRepository {
+  new({this.server, this.device, this.failFetch = false});
+
+  Doctor? server;
+  Doctor? device;
+  bool failFetch;
+  final List<Doctor> saved = [];
+
+  @override
+  Future<Doctor?> cached() async => device;
+
+  @override
+  Future<Doctor?> fetch() async {
+    if (failFetch) throw AvatarRepositoryException(503);
+    return server;
+  }
+
+  @override
+  Future<void> save(Doctor doctor) async {
+    saved.add(doctor);
+    device = doctor;
+    server = doctor;
+  }
 }

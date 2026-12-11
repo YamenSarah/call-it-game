@@ -1,5 +1,6 @@
 import 'package:app/app/app.dart';
 import 'package:app/audio/sound_player.dart';
+import 'package:app/avatar/data/avatar_repository.dart';
 import 'package:app/daily_case/data/case_repository.dart';
 import 'package:app/diagnosis/data/diagnosis_repository.dart';
 import 'package:app/league/data/league_repository.dart';
@@ -39,6 +40,7 @@ Future<void> main() async {
       statsRepository: HttpStatsRepository(baseUri: baseUri, client: client),
       settingsRepository: PrefsSettingsRepository(),
       leagueRepository: HttpLeagueRepository(baseUri: baseUri, client: client),
+      avatarRepository: HttpAvatarRepository(baseUri: baseUri, client: client),
       inviteCode: inviteCode,
       soundPlayer: AudioSoundPlayer(),
     );
