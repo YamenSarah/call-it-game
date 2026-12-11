@@ -293,6 +293,22 @@ describe('POST /api/plays/:playId/flip', () => {
   });
 });
 
+describe('POST /api/plays/:playId/order', () => {
+  it('refuses orders on a flip-mode case, a bad body and another player', async () => {
+    const agent = guest();
+    const playId = await startPlay(agent);
+    await agent.post(`/api/plays/${playId}/order`).send({ items: [] }).expect(400);
+    await agent
+      .post(`/api/plays/${playId}/order`)
+      .send({ items: ['labs.cbc'] })
+      .expect(409, { error: 'This case has no orders' });
+    await guest()
+      .post(`/api/plays/${playId}/order`)
+      .send({ items: ['labs.cbc'] })
+      .expect(404);
+  });
+});
+
 describe('GET /api/me/stats', () => {
   it('starts empty for a new guest', async () => {
     const res = await guest().get('/api/me/stats?date=2026-12-02').expect(200);

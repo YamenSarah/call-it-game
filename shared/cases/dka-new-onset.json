@@ -1,6 +1,6 @@
 {
   "id": "dka-new-onset",
-  "version": 2,
+  "version": 3,
   "status": "in_review",
   "specialty": "endocrinology",
   "difficulty": "horse",
@@ -9,10 +9,7 @@
     "sex": "female"
   },
   "patientLook": "young_woman",
-  "symptoms": [
-    "stomach",
-    "lungs"
-  ],
+  "symptoms": ["stomach", "lungs"],
   "chiefComplaint": "19-year-old woman with two days of vomiting, belly pain and feeling short of breath",
   "vitals": {
     "HR": "122",
@@ -21,40 +18,59 @@
     "SpO2": "99%",
     "T": "37.1"
   },
-  "tokens": 5,
-  "cards": [
-    {
-      "type": "history",
-      "label": "History",
-      "finding": "Three weeks of thirst, getting up at night to pass urine and 4 kg weight loss. No past illnesses.",
-      "keyClue": "thirst, getting up at night to pass urine and 4 kg weight loss"
+  "workup": {
+    "results": {
+      "history.onset": "Vomiting and belly pain started two days ago and keep getting worse.",
+      "history.symptoms": "Three weeks of thirst, getting up at night to pass urine and 4 kg weight loss.",
+      "history.sexual": "Periods regular, last one two weeks ago. Not sexually active.",
+      "exam.general": "Drowsy but answers questions. Deep sighing breaths and a fruity smell on the breath.",
+      "exam.head": "Dry mouth and tongue, sunken eyes.",
+      "exam.lungs": "Deep, sighing breaths. Chest clear.",
+      "exam.abdomen": "Diffusely tender, no guarding.",
+      "labs.cbc": "Hemoglobin 14.9 g/dL, white cells 15.2 x10^9/L, platelets 310 x10^9/L.",
+      "labs.bmp": "Sodium 131, potassium 5.4, chloride 95, bicarbonate 8 mmol/L, anion gap 28. Creatinine 1.3 mg/dL, BUN 28 mg/dL, glucose 576 mg/dL (32 mmol/L).",
+      "labs.ketones": "Beta-hydroxybutyrate 6.2 mmol/L.",
+      "labs.gas": "Venous pH 7.08, pCO2 18 mmHg, bicarbonate 8 mmol/L.",
+      "test.glucose": "The meter reads HIGH (over 500 mg/dL).",
+      "test.urine_dip": "Glucose 4+, ketones 3+. No blood, nitrites or leukocytes.",
+      "test.ecg": "Sinus tachycardia at 122. No other changes."
     },
-    {
-      "type": "exam",
-      "label": "Exam",
-      "finding": "Dry mouth, deep sighing breaths and a fruity smell on the breath. Belly diffusely tender, no guarding.",
-      "keyClue": "deep sighing breaths"
-    },
-    {
-      "type": "labs",
-      "label": "Labs",
-      "finding": "Glucose 576 mg/dL (32 mmol/L), bicarbonate 8 mmol/L, anion gap 28, beta-hydroxybutyrate 6.2 mmol/L. Potassium 5.4 mmol/L.",
-      "keyClue": "beta-hydroxybutyrate 6.2 mmol/L"
-    },
-    {
-      "type": "imaging",
-      "label": "Chest X-ray",
-      "finding": "Clear lungs. No free air under the diaphragm.",
-      "keyClue": "No free air under the diaphragm"
-    },
-    {
-      "type": "test",
-      "label": "Blood gas",
-      "finding": "Venous pH 7.08 with pCO2 18 mmHg.",
-      "keyClue": "pH 7.08"
-    }
-  ],
-  "decidingChecks": ["labs", "test"],
+    "helpful": [
+      "history.onset",
+      "history.symptoms",
+      "exam.general",
+      "exam.head",
+      "exam.lungs",
+      "exam.abdomen",
+      "labs.bmp",
+      "labs.ketones",
+      "labs.gas",
+      "labs.lipase",
+      "test.glucose",
+      "test.urine_dip",
+      "test.urine_hcg",
+      "test.ecg"
+    ],
+    "decidingChecks": ["labs.gas", "labs.bmp", "labs.ketones"],
+    "differentials": [
+      {
+        "name": "Gastroenteritis",
+        "ruledOutBy": ["test.glucose", "labs.bmp"]
+      },
+      {
+        "name": "Pancreatitis",
+        "ruledOutBy": ["labs.lipase"]
+      },
+      {
+        "name": "Pregnancy",
+        "ruledOutBy": ["test.urine_hcg"]
+      },
+      {
+        "name": "Hyperosmolar hyperglycemic state",
+        "ruledOutBy": ["labs.ketones", "labs.gas"]
+      }
+    ]
+  },
   "answers": {
     "accepted": [
       "diabetic ketoacidosis",

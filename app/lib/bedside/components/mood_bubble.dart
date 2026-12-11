@@ -18,7 +18,8 @@ class MoodBubble extends IconBubble
   static String? iconFor(CaseState state) => switch (state.mood) {
     PatientMood.calm => null,
     PatientMood.talking when state.flipped.isNotEmpty =>
-      switch (state.flipped.last) {
+      // Pick mode: the card of the newest order, not of the newest card.
+      switch (state.orders.lastOrNull?.card ?? state.flipped.last) {
         CardType.history => 'speech',
         CardType.exam => 'stethoscope',
         CardType.labs => 'test_tube',
@@ -36,7 +37,8 @@ class MoodBubble extends IconBubble
   @override
   bool listenWhen(CaseState previousState, CaseState newState) =>
       previousState.mood != newState.mood ||
-      previousState.flipped != newState.flipped;
+      previousState.flipped != newState.flipped ||
+      previousState.orders != newState.orders;
 
   @override
   void onInitialState(CaseState state) => onNewState(state);

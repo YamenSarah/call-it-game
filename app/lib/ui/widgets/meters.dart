@@ -117,3 +117,24 @@ class XpMeter extends StatelessWidget {
     );
   }
 }
+
+/// Workup minutes left on the clock: a clock and a count.
+class ClockMeter extends StatelessWidget {
+  const new({required this.minutes, super.key});
+
+  final int minutes;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: '$minutes ${minutes == 1 ? 'minute' : 'minutes'} left',
+    excludeSemantics: true,
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const PixelIcon('clock'),
+        const SizedBox(width: Space.xs),
+        Text('$minutes min', style: GameText.number.onNight),
+      ],
+    ),
+  );
+}

@@ -1,4 +1,3 @@
-import type { CardType } from '../cases/caseSchema.js';
 import type { LeagueStore } from './leagueStore.js';
 
 /**
@@ -23,8 +22,11 @@ export interface PlayRecord {
   flipped: number | null;
   score: number | null;
   label: string | null;
-  /** Workup cards flipped, in order ("history", "labs", ...). */
-  cards: CardType[];
+  /**
+   * The workup so far, in order: card types flipped in flip mode
+   * ("history", "labs"), catalog item ids ordered in pick mode ("labs.cbc").
+   */
+  cards: string[];
   /** Bumped on every save; a save with a stale version is refused. */
   version: number;
 }

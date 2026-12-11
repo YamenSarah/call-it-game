@@ -1,5 +1,6 @@
 import type { DiagnosisList } from '../diagnoses/diagnosisList.js';
 import type { Case } from './caseSchema.js';
+import { workupCatalog } from './workupCatalog.js';
 
 /**
  * Pure game rules from the GDD ("Case structure and scoring rules").
@@ -52,12 +53,47 @@ export function judgeAnswer(caseData: Case, answer: string, diagnoses?: Diagnosi
  * cards that rule out what the rest of the workup leaves open.
  */
 export function isConfirmed(caseData: Case, flipped: readonly string[]): boolean {
-  return caseData.decidingChecks.some((card) => flipped.includes(card));
+  const checks = caseData.workup?.decidingChecks ?? caseData.decidingChecks ?? [];
+  return checks.some((check) => flipped.includes(check));
+}
+
+/** Points a flipped card costs in flip mode. */
+export const FLIP_COST = 15;
+
+/**
+ * What the workup cost, in points: 15 a card in flip mode, the minutes of
+ * every ordered item in pick mode (one point a minute).
+ */
+export function workupCost(caseData: Case, cards: readonly string[]): number {
+  if (!caseData.workup) return FLIP_COST * cards.length;
+  return cards.reduce((sum, id) => sum + (workupCatalog.get(id)?.minutes ?? 0), 0);
 }
 
 /**
- * Score = max(0, 100 - 15F - 25W - 5N) + 10 if there were no wrong calls.
- * F cards flipped, W wrong calls, N near misses. Transferred (3 wrong) scores 0.
+ * [ordered] then [more], keeping only catalog items not already ordered and
+ * stopping before the total would pass [budget] minutes.
+ */
+export function withinBudget(
+  ordered: readonly string[],
+  more: readonly string[],
+  budget: number,
+): string[] {
+  const result = [...ordered];
+  let spent = result.reduce((sum, id) => sum + (workupCatalog.get(id)?.minutes ?? 0), 0);
+  for (const id of more) {
+    const item = workupCatalog.get(id);
+    if (!item || result.includes(id) || spent + item.minutes > budget) continue;
+    result.push(id);
+    spent += item.minutes;
+  }
+  return result;
+}
+
+/**
+ * Score = max(0, 100 - C - 25W - 5N) + 10 if there were no wrong calls.
+ * C is the workup's cost (`workupCost`: 15 a flipped card, or the minutes
+ * ordered in pick mode), W wrong calls, N near misses. Transferred (3 wrong)
+ * scores 0.
  *
  * A right call made before any deciding check was flipped is a lucky guess
  * (`confirmed` false): a quarter of the base score and no clean-call bonus.
@@ -66,18 +102,18 @@ export function isConfirmed(caseData: Case, flipped: readonly string[]): boolean
  * that settles it (95): the game rewards the check a clinician would order.
  */
 export function score({
-  flipped,
+  cost,
   wrong,
   nearMisses,
   confirmed = true,
 }: {
-  flipped: number;
+  cost: number;
   wrong: number;
   nearMisses: number;
   confirmed?: boolean;
 }): number {
   if (wrong >= MAX_WRONG_CALLS) return 0;
-  const base = Math.max(0, 100 - 15 * flipped - 25 * wrong - 5 * nearMisses);
+  const base = Math.max(0, 100 - cost - 25 * wrong - 5 * nearMisses);
   if (!confirmed) return Math.round(base / 4);
   return base + (wrong === 0 ? 10 : 0);
 }

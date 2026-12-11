@@ -1,6 +1,6 @@
 {
   "id": "pe-after-long-flight",
-  "version": 2,
+  "version": 3,
   "status": "in_review",
   "specialty": "emergency",
   "difficulty": "horse",
@@ -9,9 +9,7 @@
     "sex": "female"
   },
   "patientLook": "woman_bob",
-  "symptoms": [
-    "lungs"
-  ],
+  "symptoms": ["lungs"],
   "chiefComplaint": "34-year-old woman with sudden right-sided chest pain and breathlessness since this morning",
   "vitals": {
     "HR": "118",
@@ -20,40 +18,54 @@
     "SpO2": "91%",
     "T": "37.4"
   },
-  "tokens": 5,
-  "cards": [
-    {
-      "type": "history",
-      "label": "History",
-      "finding": "Flew home from Sydney three days ago. Takes a combined oral contraceptive pill. No cough or sputum.",
-      "keyClue": "Takes a combined oral contraceptive pill"
+  "workup": {
+    "results": {
+      "history.onset": "Sudden sharp pain on the right side of her chest when she woke up, then breathlessness.",
+      "history.symptoms": "No cough, sputum or fever.",
+      "history.exposures": "Flew home from Sydney three days ago and slept through most of the flight.",
+      "history.meds": "Takes a combined oral contraceptive pill. No allergies.",
+      "history.sexual": "Periods regular on the pill. One regular partner.",
+      "exam.general": "Breathless, talking in short sentences. The pain is worse on deep breaths.",
+      "exam.heart": "Fast regular pulse. Normal heart sounds, no murmurs.",
+      "exam.lungs": "Breathing fast. Chest clear on both sides; deep breaths hurt on the right.",
+      "exam.limbs": "Left calf swollen and tender, 3 cm bigger than the right.",
+      "labs.ddimer": "D-dimer 2,800 ng/mL FEU (normal under 500).",
+      "labs.troponin": "High-sensitivity troponin 38 ng/L (normal under 20).",
+      "labs.gas": "Venous pH 7.46, pCO2 31 mmHg, bicarbonate 23 mmol/L.",
+      "imaging.us_legs": "The left popliteal vein doesn't compress and holds clot.",
+      "imaging.ct_chest": "Filling defects in the right lower lobe segmental arteries. RV/LV ratio 0.8.",
+      "test.ecg": "Sinus tachycardia at 118. No ST elevation."
     },
-    {
-      "type": "exam",
-      "label": "Exam",
-      "finding": "Pain worse on deep breaths. Chest clear. Left calf swollen and tender, 3 cm bigger than the right.",
-      "keyClue": "Left calf swollen and tender"
-    },
-    {
-      "type": "labs",
-      "label": "Labs",
-      "finding": "D-dimer 2,800 ng/mL FEU (normal under 500). Troponin slightly raised at 38 ng/L.",
-      "keyClue": "D-dimer 2,800 ng/mL"
-    },
-    {
-      "type": "imaging",
-      "label": "CT pulmonary angiogram",
-      "finding": "Filling defects in the right lower lobe segmental arteries. RV/LV ratio 0.8.",
-      "keyClue": "Filling defects in the right lower lobe segmental arteries"
-    },
-    {
-      "type": "test",
-      "label": "ECG",
-      "finding": "Sinus tachycardia at 118. No ST elevation.",
-      "keyClue": "Sinus tachycardia"
-    }
-  ],
-  "decidingChecks": ["imaging"],
+    "helpful": [
+      "history.onset",
+      "history.exposures",
+      "history.meds",
+      "exam.lungs",
+      "exam.limbs",
+      "labs.ddimer",
+      "labs.troponin",
+      "imaging.cxr",
+      "imaging.us_legs",
+      "imaging.ct_chest",
+      "test.ecg",
+      "test.urine_hcg"
+    ],
+    "decidingChecks": ["imaging.ct_chest"],
+    "differentials": [
+      {
+        "name": "Pneumothorax",
+        "ruledOutBy": ["imaging.cxr", "imaging.ct_chest"]
+      },
+      {
+        "name": "Pneumonia",
+        "ruledOutBy": ["imaging.cxr", "imaging.ct_chest"]
+      },
+      {
+        "name": "STEMI",
+        "ruledOutBy": ["test.ecg"]
+      }
+    ]
+  },
   "answers": {
     "accepted": [
       "pulmonary embolism",

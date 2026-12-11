@@ -17,6 +17,7 @@ class CaseBloc extends Bloc<CaseEvent, CaseState> {
     on<CaseRequested>(_onRequested);
     on<CardPlayed>(_onCardPlayed);
     on<DiagnosisCalled>(_onDiagnosisCalled);
+    on<ItemsOrdered>(_onItemsOrdered);
   }
 
   static const int startingHearts = 3;
@@ -43,7 +44,10 @@ class CaseBloc extends Bloc<CaseEvent, CaseState> {
           status: debrief != null ? CaseStatus.debrief : CaseStatus.playing,
           caseView: caseView,
           tokens: math.max(0, caseView.tokens - progress.flipped.length),
-          flipped: progress.flipped,
+          flipped: caseView.isPick
+              ? cardsOf(progress.orders)
+              : progress.flipped,
+          orders: progress.orders,
           hearts: math.max(0, startingHearts - progress.wrong),
           earlierNearMisses: progress.nearMisses,
           debrief: debrief,
@@ -61,8 +65,51 @@ class CaseBloc extends Bloc<CaseEvent, CaseState> {
     }
   }
 
+  /// The cards with at least one order, in the order first used: what the
+  /// share grid shows as played in pick mode.
+  static List<CardType> cardsOf(List<OrderResult> orders) =>
+      <CardType>{for (final order in orders) order.card}.toList();
+
+  Future<void> _onItemsOrdered(
+    ItemsOrdered event,
+    Emitter<CaseState> emit,
+  ) async {
+    final caseView = state.caseView;
+    if (state.status != CaseStatus.playing || caseView == null) return;
+    if (!caseView.isPick || state.ordering) return;
+    final fresh = event.items.where((id) => !state.isOrdered(id)).toList();
+    final prices = {for (final item in caseView.menu) item.id: item.minutes};
+    if (fresh.any((id) => !prices.containsKey(id))) return;
+    final minutes = fresh.fold<int>(0, (sum, id) => sum + prices[id]!);
+    // The server refuses an order past the budget; don't send one.
+    if (fresh.isEmpty || minutes > state.minutesLeft) return;
+    emit(state.copyWith(ordering: true, orderFailed: false));
+    try {
+      final update = await _repository.order(
+        playId: caseView.playId,
+        items: fresh,
+      );
+      // A call that ended the case while this was on its way wins.
+      if (state.status != CaseStatus.playing) {
+        emit(state.copyWith(ordering: false));
+        return;
+      }
+      emit(
+        state.copyWith(
+          ordering: false,
+          orders: update.orders,
+          flipped: cardsOf(update.orders),
+          mood: PatientMood.talking,
+        ),
+      );
+    } on Exception {
+      emit(state.copyWith(ordering: false, orderFailed: true));
+    }
+  }
+
   void _onCardPlayed(CardPlayed event, Emitter<CaseState> emit) {
     if (state.status != CaseStatus.playing) return;
+    if (state.isPick) return;
     if (state.tokens == 0 || state.flipped.contains(event.type)) return;
     emit(
       state.copyWith(
@@ -101,6 +148,7 @@ class CaseBloc extends Bloc<CaseEvent, CaseState> {
         playId: caseView.playId,
         answer: event.answer,
         flipped: state.flipped,
+        orders: [for (final order in state.orders) order.item],
       );
       emit(_applyResult(event.answer, result));
     } on Exception {

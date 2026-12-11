@@ -32,6 +32,7 @@ Cases are JSON files in `shared/cases/<slug>.json`, validated by `caseSchema` in
   uric acid), add a second only when either card settles it alone, and flag doubtful picks for
   the reviewer. Spread them across card types over the bank, or players learn to always flip
   `test`.
+- Pick mode instead of `cards` and `decidingChecks`: a `workup` object (see below).
 - `answers.accepted`: every answer that counts as correct, with common abbreviations and
   synonyms. `answers.nearMiss`: close but not specific enough (for example "ACS" for an inferior
   STEMI); a near miss costs less than a wrong call.
@@ -42,6 +43,28 @@ Cases are JSON files in `shared/cases/<slug>.json`, validated by `caseSchema` in
 Answers are matched after normalisation (lower case, accents, punctuation and extra spaces
 removed, British "ae"/"oe" read as "e"), so list real variants, not capitalisation or
 haem/hem spelling variants.
+
+## Pick mode (`workup`)
+
+A pick-mode case has no `cards` or top-level `decidingChecks`. The player orders items from the
+shared catalog `shared/workup/catalog.json` (one fixed menu for every case: never add an item
+for one case, since the menu would point at it) and each costs minutes from the case's budget
+(the catalog's `budgetMinutes`, 60; Zebra Friday 40). The score subtracts one point a minute.
+
+- `workup.results`: item id -> this patient's result. Anything not listed returns the catalog's
+  `normal` text (by sex where it has two), so **write every item that would not be normal for
+  this patient**, including ones the case doesn't need (a DKA patient's urine dipstick, a febrile
+  patient's general look). Items marked `required` in the catalog (`history.onset`) must always be
+  written. Read the full result sheet in the preview before sending a case for review.
+- `workup.helpful`: items a clinician would order here; the debrief lists the rest as "Not
+  needed". Must include every deciding check.
+- `workup.decidingChecks`: item ids, any one of which settles the diagnosis. A right call before
+  any is ordered is a Lucky guess.
+- `workup.differentials`: `{ name, ruledOutBy: [item ids] }`, two to four. The debrief names
+  the ones the player's orders didn't rule out.
+- `workup.budget` (optional): minutes, when a case needs more or fewer than 60.
+
+The catalog's normal values need physician review too; flag any change to them in the PR.
 
 ## The diagnosis list
 

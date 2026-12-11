@@ -14,6 +14,7 @@ import 'package:app/office/models/office_spot.dart';
 import 'package:app/office/models/scene_script.dart';
 import 'package:app/office/models/tile.dart';
 import 'package:app/office/office_game.dart';
+import 'package:flame/components.dart';
 import 'package:flame_test/flame_test.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -166,6 +167,34 @@ void main() {
     });
 
     testWithGame<OfficeGame>(
+      'a sign shows its whole line at once; speech types it out',
+      create,
+      (game) async {
+        await openIdle(game);
+        const text = 'Alert: Complete med rec.';
+        final sign = Bubble(
+          kind: BubbleKind.sign,
+          anchorAt: () => Vector2(200, 200),
+          text: text,
+          seconds: 2,
+        );
+        final speech = Bubble(
+          kind: BubbleKind.speech,
+          anchorAt: () => Vector2(300, 200),
+          text: text,
+          seconds: 2,
+        );
+        game
+          ..addBubble(sign)
+          ..addBubble(speech);
+        await game.ready();
+        game.update(0.05);
+        expect(sign.shownLength, text.length);
+        expect(speech.shownLength, lessThan(text.length));
+      },
+    );
+
+    testWithGame<OfficeGame>(
       'a walk to a blocked tile ends at once instead of hanging',
       create,
       (game) async {
@@ -191,14 +220,15 @@ void main() {
             .whereType<OfficePieceSprite>()
             .singleWhere((p) => p.piece.name == name);
         final desk = sprite('desk');
-        final cart = sprite('wow');
+        final counter = sprite('coffee_counter');
 
-        // In the middle of the room: in front of everything along the walls.
-        expect(intern.priority, greaterThan(desk.priority));
-        expect(intern.priority, greaterThan(cart.priority));
+        // On the rug, just behind the team table in the middle of the room:
+        // behind the table, still in front of the counter along the wall.
+        expect(intern.tile, game.map.spot(OfficeSpot.rug).tile);
+        expect(intern.priority, lessThan(desk.priority));
+        expect(intern.priority, greaterThan(counter.priority));
 
-        // Walking to the desk, the intern stays in front of it the whole
-        // way: no popping behind a wide piece.
+        // Round the table to stand at its front: now in front of it.
         var arrived = false;
         intern.walkTo(
           game.map.spot(OfficeSpot.desk).tile,
@@ -206,19 +236,18 @@ void main() {
         );
         for (var i = 0; i < 200 && !arrived; i++) {
           game.update(0.05);
-          expect(intern.priority, greaterThan(desk.priority));
         }
         expect(arrived, isTrue);
+        expect(intern.priority, greaterThan(desk.priority));
 
-        // Just behind the workstation on wheels, parked in the room: behind
-        // the cart, still in front of the counter along the wall.
-        final box = cart.piece.box!;
+        // Straight behind the table again: back behind it.
+        final box = desk.piece.box!;
         final behind = Tile(box.c0.toInt(), box.r0.toInt() - 1);
         intern.walkTo(behind);
         await run(game, 6);
         expect(intern.tile, behind);
-        expect(intern.priority, lessThan(cart.priority));
-        expect(intern.priority, greaterThan(desk.priority));
+        expect(intern.priority, lessThan(desk.priority));
+        expect(intern.priority, greaterThan(counter.priority));
       },
     );
 
@@ -241,7 +270,7 @@ void main() {
         expect(game.world.children.whereType<Bubble>(), isNotEmpty);
         expect(office.state.phase, OfficePhase.intro);
 
-        await run(game, 20);
+        await run(game, 30);
         expect(game.director.isIntroPlaying, isFalse);
         expect(office.state.phase, OfficePhase.idle);
 

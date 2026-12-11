@@ -1,6 +1,5 @@
 import { randomUUID } from 'node:crypto';
 import pg from 'pg';
-import type { CardType } from '../cases/caseSchema.js';
 import { migrations } from './migrations.js';
 import type {
   CreateResult,
@@ -69,7 +68,7 @@ function toPlay(row: PlayRow): PlayRecord {
     flipped: row.flipped,
     score: row.score,
     label: row.label,
-    cards: row.cards as CardType[],
+    cards: row.cards,
     version: row.version,
   };
 }

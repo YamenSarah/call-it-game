@@ -1,6 +1,6 @@
 {
   "id": "gallstone-pancreatitis",
-  "version": 3,
+  "version": 4,
   "status": "in_review",
   "specialty": "gastroenterology",
   "difficulty": "horse",
@@ -9,9 +9,7 @@
     "sex": "female"
   },
   "patientLook": "woman_bob",
-  "symptoms": [
-    "stomach"
-  ],
+  "symptoms": ["stomach"],
   "chiefComplaint": "48-year-old woman with severe upper belly pain and vomiting since last night",
   "vitals": {
     "HR": "112",
@@ -20,40 +18,62 @@
     "SpO2": "96%",
     "T": "37.8"
   },
-  "tokens": 5,
-  "cards": [
-    {
-      "type": "history",
-      "label": "History",
-      "finding": "The pain bores through to her back. Several past bouts of right upper pain after fatty meals. Drinks alcohol rarely.",
-      "keyClue": "right upper pain after fatty meals"
+  "workup": {
+    "results": {
+      "history.onset": "Severe upper belly pain started after dinner last night and bores through to her back.",
+      "history.symptoms": "Vomited four times. No diarrhea.",
+      "history.previous": "Several past bouts of right upper pain after fatty meals, each easing within hours.",
+      "history.social": "Drinks alcohol rarely. Doesn't smoke.",
+      "exam.general": "Sweaty and uncomfortable. Sitting forward eases the pain.",
+      "exam.head": "Whites of the eyes faintly yellow.",
+      "exam.abdomen": "Epigastric tenderness with guarding.",
+      "labs.cbc": "Hemoglobin 13.9 g/dL, white cells 14.1 x10^9/L, platelets 280 x10^9/L.",
+      "labs.bmp": "Sodium 138, potassium 3.9, chloride 101, bicarbonate 23 mmol/L. Creatinine 0.9 mg/dL, BUN 18 mg/dL, glucose 142 mg/dL.",
+      "labs.lft": "ALT 310 U/L, alkaline phosphatase 210 U/L, bilirubin 2.4 mg/dL, albumin 4.0 g/dL.",
+      "labs.lipase": "Lipase 2,450 U/L (normal under 60).",
+      "labs.crp": "CRP 85 mg/L, ESR 30 mm/h.",
+      "imaging.us_abdomen": "Multiple gallstones. Common bile duct 8 mm. Pancreas hidden by bowel gas.",
+      "imaging.ct_abdomen": "Swollen pancreas with fat stranding around it, no necrosis. Gallstones in the gallbladder.",
+      "test.ecg": "Sinus tachycardia at 112. No ST changes."
     },
-    {
-      "type": "exam",
-      "label": "Exam",
-      "finding": "Epigastric tenderness with guarding. Sitting forward eases the pain. Whites of the eyes faintly yellow.",
-      "keyClue": "Epigastric tenderness"
-    },
-    {
-      "type": "labs",
-      "label": "Labs",
-      "finding": "Lipase 2,450 U/L (normal under 60). ALT 310 U/L, bilirubin 2.4 mg/dL. Triglycerides and calcium normal.",
-      "keyClue": "Lipase 2,450 U/L"
-    },
-    {
-      "type": "imaging",
-      "label": "RUQ ultrasound",
-      "finding": "Multiple gallstones. Common bile duct 8 mm. Pancreas hidden by bowel gas.",
-      "keyClue": "Multiple gallstones"
-    },
-    {
-      "type": "test",
-      "label": "ECG",
-      "finding": "Sinus tachycardia. No ST changes.",
-      "keyClue": "No ST changes"
-    }
-  ],
-  "decidingChecks": ["labs"],
+    "helpful": [
+      "history.onset",
+      "history.previous",
+      "history.social",
+      "exam.general",
+      "exam.head",
+      "exam.abdomen",
+      "labs.lipase",
+      "labs.lft",
+      "labs.cbc",
+      "labs.bmp",
+      "labs.calcium",
+      "labs.troponin",
+      "imaging.us_abdomen",
+      "imaging.ct_abdomen",
+      "test.ecg",
+      "imaging.cxr"
+    ],
+    "decidingChecks": ["labs.lipase", "imaging.ct_abdomen"],
+    "differentials": [
+      {
+        "name": "Heart attack",
+        "ruledOutBy": ["test.ecg", "labs.troponin"]
+      },
+      {
+        "name": "Perforated ulcer",
+        "ruledOutBy": ["imaging.cxr", "imaging.ct_abdomen"]
+      },
+      {
+        "name": "Biliary colic",
+        "ruledOutBy": ["labs.lipase", "imaging.ct_abdomen"]
+      },
+      {
+        "name": "Alcohol-related pancreatitis",
+        "ruledOutBy": ["history.social"]
+      }
+    ]
+  },
   "answers": {
     "accepted": [
       "gallstone pancreatitis",

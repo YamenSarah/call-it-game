@@ -1,6 +1,6 @@
 {
   "id": "appendicitis-migrating-pain",
-  "version": 3,
+  "version": 4,
   "status": "in_review",
   "specialty": "surgery",
   "difficulty": "horse",
@@ -9,10 +9,7 @@
     "sex": "male"
   },
   "patientLook": "man_dark_hair",
-  "symptoms": [
-    "stomach",
-    "fever"
-  ],
+  "symptoms": ["stomach", "fever"],
   "chiefComplaint": "22-year-old man with a day of belly pain and a fever",
   "vitals": {
     "HR": "98",
@@ -21,40 +18,40 @@
     "SpO2": "99%",
     "T": "38.2"
   },
-  "tokens": 5,
-  "cards": [
-    {
-      "type": "history",
-      "label": "History",
-      "finding": "Pain began around the navel yesterday and moved to the lower right side. Went off his food before the pain started. Vomited once. No diarrhea, no urinary symptoms.",
-      "keyClue": "Went off his food before the pain started"
+  "workup": {
+    "results": {
+      "history.onset": "Pain began around the navel yesterday and moved to the lower right side.",
+      "history.symptoms": "Went off his food before the pain started. Vomited once. Feels hot. No diarrhea, no urinary symptoms.",
+      "exam.general": "Lies very still; moving or coughing makes the pain worse. Flushed.",
+      "exam.abdomen": "Tender with guarding at McBurney's point. Pressing on the lower left side hurts on the right.",
+      "labs.cbc": "Hemoglobin 15.1 g/dL, white cells 14.8 x10^9/L with 85% neutrophils, platelets 270 x10^9/L.",
+      "labs.crp": "CRP 46 mg/L, ESR 18 mm/h.",
+      "imaging.us_abdomen": "A non-compressible tube in the right lower quadrant, 10 mm across and tender under the probe. Liver, gallbladder and kidneys normal.",
+      "imaging.ct_abdomen": "Appendix dilated to 11 mm with a thick wall and surrounding fat stranding. No abscess, no free air."
     },
-    {
-      "type": "exam",
-      "label": "Exam",
-      "finding": "Tender with guarding at McBurney's point. Pressing on the lower left side hurts on the right.",
-      "keyClue": "Pressing on the lower left side hurts on the right"
-    },
-    {
-      "type": "labs",
-      "label": "Labs",
-      "finding": "White cell count 14.8 x10^9/L, 85% neutrophils. CRP 46 mg/L.",
-      "keyClue": "White cell count 14.8"
-    },
-    {
-      "type": "imaging",
-      "label": "CT abdomen",
-      "finding": "Appendix dilated to 11 mm with a thick wall and surrounding fat stranding. No abscess, no free air.",
-      "keyClue": "Appendix dilated to 11 mm"
-    },
-    {
-      "type": "test",
-      "label": "Urine dipstick",
-      "finding": "No blood, no nitrites, no leukocytes.",
-      "keyClue": "No blood"
-    }
-  ],
-  "decidingChecks": ["imaging"],
+    "helpful": [
+      "history.onset",
+      "history.symptoms",
+      "exam.general",
+      "exam.abdomen",
+      "labs.cbc",
+      "labs.crp",
+      "test.urine_dip",
+      "imaging.us_abdomen",
+      "imaging.ct_abdomen"
+    ],
+    "decidingChecks": ["imaging.ct_abdomen", "imaging.us_abdomen"],
+    "differentials": [
+      {
+        "name": "Kidney stone or urine infection",
+        "ruledOutBy": ["test.urine_dip", "imaging.ct_abdomen"]
+      },
+      {
+        "name": "Gastroenteritis",
+        "ruledOutBy": ["history.symptoms"]
+      }
+    ]
+  },
   "answers": {
     "accepted": [
       "acute appendicitis",
@@ -62,10 +59,7 @@
       "uncomplicated appendicitis",
       "uncomplicated acute appendicitis"
     ],
-    "nearMiss": [
-      "acute abdomen",
-      "surgical abdomen"
-    ]
+    "nearMiss": ["acute abdomen", "surgical abdomen"]
   },
   "diagnosis": "Acute appendicitis",
   "pearl": "Loss of appetite, then pain that moves from the navel to the right lower quadrant, is the classic story. Most patients have an appendectomy; antibiotics alone are a reasonable option for selected uncomplicated cases.",

@@ -49,6 +49,20 @@ class DebriefPanel extends StatelessWidget {
         : 'Deciding check: $checks';
   }
 
+  /// Pick mode: how long the workup took, what it left open and what it
+  /// didn't need. Empty in flip mode.
+  static List<String> workupLines(Debrief debrief, {int? budget}) => [
+    if (debrief.minutes case final minutes?)
+      if (budget == null || budget == 0)
+        'Workup: $minutes min'
+      else
+        'Workup: $minutes of $budget min',
+    if (debrief.notRuledOut.isNotEmpty)
+      "Didn't rule out: ${debrief.notRuledOut.join(', ')}",
+    if (debrief.notNeeded.isNotEmpty)
+      'Not needed: ${debrief.notNeeded.join(', ')}',
+  ];
+
   @override
   Widget build(BuildContext context) {
     final debrief = state.debrief;
@@ -104,6 +118,17 @@ class DebriefPanel extends StatelessWidget {
                       Text(
                         deciding,
                         key: const Key('deciding-check'),
+                        style: GameText.bodySmall.onPaperSoft,
+                      ),
+                    ],
+                    for (final (index, line) in workupLines(
+                      debrief,
+                      budget: state.caseView?.budget,
+                    ).indexed) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        line,
+                        key: Key('workup-line-$index'),
                         style: GameText.bodySmall.onPaperSoft,
                       ),
                     ],

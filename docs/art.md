@@ -56,9 +56,18 @@ workroom and call room pages from UTHSC, Vanderbilt, Penn, Jefferson and Pitt. K
 in that spirit: things a resident would actually find there.
 
 PixelLab draws furniture as if it stands against the right-hand wall; a piece against the
-left-hand wall is mirrored (`tool/office/workroom_props.py`). The `OfficeSpot` names are older
-than the room (`rug` is the open middle, `papers` the printer, `cabinet` the workstation on
-wheels, `board` the whiteboard, `bookshelf` beside the couch), so scripts did not change.
+left-hand wall is mirrored (`tool/office/workroom_props.py`), or flipped in Tiled (Flip
+Horizontally): the game and `render_map.py` both honour Tiled's flip bit on an object's gid.
+
+Since Dec 11, 2026 the layout is Yamen's own, made in Tiled (how-to: project files
+`office/tiled-guide.md`): a team table in the middle (`desk`), couch, printer cart and
+whiteboard on the left wall, coffee counter, fridge and microwave on the right. The lockers,
+shred bin, sanitizer, workstation on wheels and computer counter are out of the map (their
+images are still in the tileset). A piece's `col`, `row`, `cols`, `rows` must match the tiles
+its art covers, since depth and blocking come from them, not from where the image sits. The
+`OfficeSpot` names are older than the room (`rug` is the open middle behind the table, `desk`
+the front of the table, `papers` the printer, `cabinet` the whiteboard corner, `locker` the
+fridge, `board` the whiteboard, `bookshelf` beside the couch), so scripts did not change.
 
 The office is a Tiled map, drawn the way a 2D RPG draws a room (Dec 2, 2026, after Yamen saw the
 intern clip through furniture). `app/assets/maps/intern_office.tmj` is an isometric map of 8x8
