@@ -8,16 +8,16 @@ enum OfficeSpot {
   /// (The name is from when the office had a rug.)
   rug,
 
-  /// At the shared computer counter, facing a workstation.
+  /// At the front of the team table, where the intern works.
   desk,
 
   /// In front of the coffee counter.
   coffee,
 
-  /// At the workstation on wheels, where the charts are.
+  /// At the census whiteboard corner, where the charts get reviewed.
   cabinet,
 
-  /// At the row of staff lockers.
+  /// At the fridge under the microwave: lunch is a sandwich from here.
   locker,
 
   /// Looking up at the whiteboard with the patient list.

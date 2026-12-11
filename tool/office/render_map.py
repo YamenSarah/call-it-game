@@ -19,7 +19,7 @@ import argparse
 import json
 import os
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageOps
 
 FACING_ROWS = {'southEast': 'south-east', 'southWest': 'south-west',
                'northWest': 'north-west', 'northEast': 'north-east'}
@@ -50,6 +50,13 @@ class OfficeMap:
                     os.path.join(self.dir, tile['image'])).convert('RGBA')
         self.layers = {layer['name']: layer for layer in m['layers']}
 
+    def image(self, gid):
+        """A tile object's image. Tiled keeps flips in the gid's top bits;
+        a horizontal flip mirrors the art (a piece turned to face the other
+        wall)."""
+        image = self.images[gid & 0x1FFFFFFF]
+        return ImageOps.mirror(image) if gid & 0x80000000 else image
+
     def project(self, col, row):
         """Canvas pixel of the tile-space point (col, row)."""
         return (self.dx + (col - row) * self.tw / 2,
@@ -65,7 +72,7 @@ class OfficeMap:
         for obj in self.layers['furniture']['objects']:
             p = props(obj)
             out.append({
-                'name': obj['name'], 'image': self.images[obj['gid']],
+                'name': obj['name'], 'image': self.image(obj['gid']),
                 'point': self.object_point(obj), 'flat': p.get('flat', False),
                 'box': (p['col'], p['row'], p['col'] + p['cols'],
                         p['row'] + p['rows']),
@@ -145,7 +152,7 @@ def render(office, cast=(), grid=False):
         x, y = office.project(col, row)
         canvas.alpha_composite(office.images[gid], (int(x - office.tw / 2), int(y)))
     for obj in office.layers['wall_decor']['objects']:
-        image = office.images[obj['gid']]
+        image = office.image(obj['gid'])
         x, y = office.object_point(obj)
         canvas.alpha_composite(image, (round(x - image.width / 2), round(y - image.height)))
     pieces = office.furniture()
