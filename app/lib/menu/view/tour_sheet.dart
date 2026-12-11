@@ -11,10 +11,11 @@ import 'package:material_ui/material_ui.dart';
 /// One page of the tour.
 typedef TourPage = ({String icon, String title, String body});
 
-/// The first-shift tour: five short pages on how the game works beyond one
-/// case (rank and XP, the streak, the locker, leagues). Shown once, after
-/// the first opening scene, and again from How to play. Skippable from any
-/// page. Expects a [StatsCubit] above it for the player's own rank.
+/// The first-shift tour: five short pages on how a case works and the game
+/// beyond it (rank and XP, the streak, the locker, leagues). Shown once,
+/// before a new player's first opening scene, and again from How to play.
+/// Skippable from any page. Expects a [StatsCubit] above it for the
+/// player's own rank.
 class TourSheet extends StatefulWidget {
   const new({super.key});
 
@@ -30,9 +31,10 @@ class TourSheet extends StatefulWidget {
       icon: 'calendar',
       title: 'One patient a day',
       body:
-          'Everyone gets the same case. Flip workup cards to learn more, '
-          'then make the call. Fewer cards and no wrong calls score higher, '
-          'but guessing before the deciding check scores a quarter.',
+          'Everyone gets the same patient. Take a history, examine and '
+          'order tests against a 60-minute clock, then make the call. Fewer '
+          'minutes and no wrong calls score higher, but a call made before '
+          'the check that settles it is a lucky guess.',
     ),
     (
       icon: 'medal',
@@ -55,8 +57,8 @@ class TourSheet extends StatefulWidget {
       title: 'Fill your locker',
       body:
           'Solve a case in a specialty to stamp it on your card, and earn '
-          'achievements like Clean call: the right answer after flipping '
-          'only the card that settles it.',
+          'achievements like Clean call: the right answer after ordering '
+          'only the check that settles it.',
     ),
     (
       icon: 'trophy',

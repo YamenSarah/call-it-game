@@ -12,7 +12,10 @@ enum Setting {
   music('music', fallback: true),
 
   /// The first-shift tour has been shown, so it doesn't open again.
-  tourSeen('tour_seen', fallback: false);
+  tourSeen('tour_seen', fallback: false),
+
+  /// The welcome sheet has been shown, so it doesn't open again.
+  welcomeSeen('welcome_seen', fallback: false);
 
   new(this.key, {required this.fallback});
 

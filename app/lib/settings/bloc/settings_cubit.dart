@@ -8,6 +8,7 @@ final class SettingsState extends Equatable {
     this.sound = true,
     this.music = true,
     this.tourSeen = false,
+    this.welcomeSeen = false,
     this.loaded = false,
   });
 
@@ -23,6 +24,9 @@ final class SettingsState extends Equatable {
   /// The first-shift tour has been shown.
   final bool tourSeen;
 
+  /// The welcome sheet has been shown.
+  final bool welcomeSeen;
+
   /// Stored settings have been read (or failed to), so the values are the
   /// player's own and not just defaults.
   final bool loaded;
@@ -32,6 +36,7 @@ final class SettingsState extends Equatable {
     Setting.sound => sound,
     Setting.music => music,
     Setting.tourSeen => tourSeen,
+    Setting.welcomeSeen => welcomeSeen,
   };
 
   SettingsState _with(Setting setting, {required bool value}) => SettingsState(
@@ -39,6 +44,7 @@ final class SettingsState extends Equatable {
     sound: setting == Setting.sound ? value : sound,
     music: setting == Setting.music ? value : music,
     tourSeen: setting == Setting.tourSeen ? value : tourSeen,
+    welcomeSeen: setting == Setting.welcomeSeen ? value : welcomeSeen,
     loaded: loaded,
   );
 
@@ -47,11 +53,19 @@ final class SettingsState extends Equatable {
     sound: sound,
     music: music,
     tourSeen: tourSeen,
+    welcomeSeen: welcomeSeen,
     loaded: true,
   );
 
   @override
-  List<Object?> get props => [reducedMotion, sound, music, tourSeen, loaded];
+  List<Object?> get props => [
+    reducedMotion,
+    sound,
+    music,
+    tourSeen,
+    welcomeSeen,
+    loaded,
+  ];
 }
 
 /// The player's settings. Storage problems never get in the way: a setting

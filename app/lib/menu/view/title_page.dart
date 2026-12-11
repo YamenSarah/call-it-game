@@ -5,7 +5,10 @@ import 'package:app/audio/sound_player.dart';
 import 'package:app/avatar/bloc/avatar_cubit.dart';
 import 'package:app/avatar/view/avatar_page.dart';
 import 'package:app/menu/view/how_to_play_sheet.dart';
+import 'package:app/menu/view/welcome_sheet.dart';
 import 'package:app/office/view/office_page.dart';
+import 'package:app/settings/bloc/settings_cubit.dart';
+import 'package:app/settings/data/settings_repository.dart';
 import 'package:app/settings/view/settings_sheet.dart';
 import 'package:app/ui/fade_route.dart';
 import 'package:app/ui/text_styles.dart';
@@ -30,10 +33,19 @@ class TitlePage extends StatelessWidget {
   /// player has picked a doctor before going on without asking.
   static const Duration avatarWait = Duration(seconds: 3);
 
-  /// To the office, by way of the doctor picker on a first visit.
+  /// To the office, by way of the welcome and the doctor picker on a first
+  /// visit.
   Future<void> _start(BuildContext context) async {
     final navigator = Navigator.of(context);
     final avatar = context.read<AvatarCubit>();
+    // Settings load from the device while the splash plays, so they are
+    // in by now; if not, the player goes on without the welcome.
+    final settings = context.read<SettingsCubit>();
+    if (settings.state.loaded && !settings.state.welcomeSeen) {
+      await WelcomeSheet.show(navigator.context);
+      unawaited(settings.set(Setting.welcomeSeen, value: true));
+      if (!navigator.mounted) return;
+    }
     if (!avatar.state.loaded) {
       // Gives up on a timeout, or when the cubit closes first.
       await avatar.stream

@@ -408,7 +408,7 @@ const Locker kTestLocker = Locker(
     Achievement(
       id: 'clean_call',
       name: 'Clean call',
-      goal: 'Call it right after flipping only the card that settles it',
+      goal: 'Call it right after ordering only the check that settles it',
       target: 1,
     ),
     Achievement(
