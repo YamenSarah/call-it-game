@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:app/league/bloc/league_cubit.dart';
 import 'package:app/league/models/league.dart';
+import 'package:app/ui/share/native_share.dart';
 import 'package:app/ui/text_styles.dart';
 import 'package:app/ui/tokens.dart';
 import 'package:app/ui/widgets/pixel_box.dart';
@@ -497,10 +498,10 @@ class _BoardViewState extends State<_BoardView> {
   Future<void> _copyInvite(League league) async {
     final cubit = context.read<LeagueCubit>();
     final link = cubit.inviteLink(league.code).toString();
-    await Clipboard.setData(
-      ClipboardData(text: 'Join my ${league.name} league on Call It: $link'),
+    final outcome = await NativeShare.share(
+      'Join my ${league.name} league on Call It: $link',
     );
-    if (!mounted) return;
+    if (!mounted || outcome != ShareOutcome.copied) return;
     setState(() => _copied = true);
     _later(() => _copied = false);
   }
@@ -574,7 +575,7 @@ class _BoardViewState extends State<_BoardView> {
         const SizedBox(height: Space.m),
         PixelButton(
           key: const Key('league-invite-copy'),
-          label: _copied ? 'Link copied' : 'Copy invite link',
+          label: _copied ? 'Link copied' : 'Share invite link',
           icon: _copied ? 'check' : 'share',
           expand: true,
           onPressed: () => unawaited(_copyInvite(league)),
