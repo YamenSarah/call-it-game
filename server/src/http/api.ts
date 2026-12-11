@@ -8,8 +8,11 @@ import { handle } from './handle.js';
 
 const callBody = z.object({
   answer: z.string().trim().min(1).max(200),
-  flipped: z.array(z.enum(cardTypes)).max(cardTypes.length),
+  /** Flip mode: card types flipped. Pick mode: catalog item ids ordered. */
+  flipped: z.array(z.string().max(40)).max(80),
 });
+
+const orderBody = z.object({ items: z.array(z.string().max(40)).min(1).max(20) });
 
 const flipBody = z.object({ card: z.enum(cardTypes) });
 
@@ -90,6 +93,20 @@ export function apiRouter(plays: PlayService, store: Store): express.Router {
         return;
       }
       res.json(await plays.flip(req.playerId, req.params.playId ?? '', body.data.card));
+    }),
+  );
+
+  // Orders workup items in a pick-mode case; returns every order so far with its result.
+  router.post(
+    '/plays/:playId/order',
+    knownPlayer,
+    handle(async (req, res) => {
+      const body = orderBody.safeParse(req.body);
+      if (!body.success) {
+        res.status(400).json({ error: body.error.issues[0]?.message ?? 'Bad request' });
+        return;
+      }
+      res.json(await plays.order(req.playerId, req.params.playId ?? '', body.data.items));
     }),
   );
 

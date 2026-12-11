@@ -1,0 +1,433 @@
+{
+  "version": 1,
+  "budgetMinutes": 60,
+  "items": [
+    {
+      "id": "history.onset",
+      "card": "history",
+      "label": "How it started",
+      "minutes": 2,
+      "required": true,
+      "normal": "It came on over a day or two and has stayed about the same."
+    },
+    {
+      "id": "history.symptoms",
+      "card": "history",
+      "label": "Other symptoms",
+      "minutes": 2,
+      "normal": "Nothing else when asked system by system: no fever, weight loss, cough, bowel or urinary change."
+    },
+    {
+      "id": "history.previous",
+      "card": "history",
+      "label": "Happened before?",
+      "minutes": 2,
+      "normal": "Never had anything like this before."
+    },
+    {
+      "id": "history.past",
+      "card": "history",
+      "label": "Past illnesses",
+      "minutes": 2,
+      "normal": "Generally well. No long-term conditions, no operations."
+    },
+    {
+      "id": "history.meds",
+      "card": "history",
+      "label": "Medicines, allergies",
+      "minutes": 2,
+      "normal": "No regular medicines, nothing new recently. No known allergies."
+    },
+    {
+      "id": "history.social",
+      "card": "history",
+      "label": "Smoking, alcohol, drugs",
+      "minutes": 2,
+      "normal": "Doesn't smoke. Drinks a little at weekends. No drugs."
+    },
+    {
+      "id": "history.exposures",
+      "card": "history",
+      "label": "Travel, contacts",
+      "minutes": 2,
+      "normal": "No recent travel, no sick contacts, no animals or unusual exposures."
+    },
+    {
+      "id": "history.family",
+      "card": "history",
+      "label": "Family history",
+      "minutes": 2,
+      "normal": "Nothing relevant runs in the family."
+    },
+    {
+      "id": "history.sexual",
+      "card": "history",
+      "label": "Sexual, menstrual",
+      "minutes": 2,
+      "normal": {
+        "female": "Periods regular, last one ended a week ago. Uses condoms with one regular partner.",
+        "male": "One regular partner. No discharge or genital symptoms."
+      }
+    },
+    {
+      "id": "history.home",
+      "card": "history",
+      "label": "Work and home",
+      "minutes": 2,
+      "normal": "Works full time and lives with family. Managing fine at home."
+    },
+
+    {
+      "id": "exam.general",
+      "card": "exam",
+      "label": "General look",
+      "minutes": 2,
+      "normal": "Alert and comfortable at rest. Not pale, sweaty, yellow or blue."
+    },
+    {
+      "id": "exam.head",
+      "card": "exam",
+      "label": "Head, eyes, ears, throat",
+      "minutes": 2,
+      "normal": "Pupils equal and reactive. Eyes white, ears and throat normal, mouth moist."
+    },
+    {
+      "id": "exam.neck",
+      "card": "exam",
+      "label": "Neck",
+      "minutes": 2,
+      "normal": "Supple, no stiffness. No swollen glands, thyroid normal, neck veins not raised."
+    },
+    {
+      "id": "exam.heart",
+      "card": "exam",
+      "label": "Heart",
+      "minutes": 2,
+      "normal": "Regular pulse. Normal heart sounds, no murmurs."
+    },
+    {
+      "id": "exam.lungs",
+      "card": "exam",
+      "label": "Lungs",
+      "minutes": 2,
+      "normal": "Breathing comfortably. Clear on both sides with good air entry."
+    },
+    {
+      "id": "exam.abdomen",
+      "card": "exam",
+      "label": "Abdomen",
+      "minutes": 2,
+      "normal": "Soft and not tender. No masses, liver and spleen not felt, normal bowel sounds."
+    },
+    {
+      "id": "exam.limbs",
+      "card": "exam",
+      "label": "Limbs, pulses",
+      "minutes": 2,
+      "normal": "Warm, pulses equal on both sides. No swelling, calves soft, joints normal."
+    },
+    {
+      "id": "exam.skin",
+      "card": "exam",
+      "label": "Skin",
+      "minutes": 2,
+      "normal": "No rash, bruising, blisters or wounds."
+    },
+    {
+      "id": "exam.neuro",
+      "card": "exam",
+      "label": "Neuro",
+      "minutes": 2,
+      "normal": "Alert and oriented. Normal speech, cranial nerves, power, feeling, reflexes and walking."
+    },
+
+    {
+      "id": "labs.cbc",
+      "card": "labs",
+      "label": "Blood count",
+      "minutes": 3,
+      "normal": {
+        "male": "Hemoglobin 14.8 g/dL, white cells 7.1 x10^9/L, platelets 245 x10^9/L.",
+        "female": "Hemoglobin 13.4 g/dL, white cells 6.8 x10^9/L, platelets 260 x10^9/L."
+      }
+    },
+    {
+      "id": "labs.bmp",
+      "card": "labs",
+      "label": "Electrolytes, kidney",
+      "minutes": 3,
+      "normal": "Sodium 139, potassium 4.2, chloride 102, bicarbonate 25 mmol/L. Creatinine 0.9 mg/dL, BUN 14 mg/dL, glucose 96 mg/dL."
+    },
+    {
+      "id": "labs.lft",
+      "card": "labs",
+      "label": "Liver tests",
+      "minutes": 3,
+      "normal": "ALT 22 U/L, alkaline phosphatase 70 U/L, bilirubin 0.6 mg/dL, albumin 4.3 g/dL."
+    },
+    {
+      "id": "labs.lipase",
+      "card": "labs",
+      "label": "Lipase",
+      "minutes": 3,
+      "normal": "Lipase 32 U/L (normal under 60)."
+    },
+    {
+      "id": "labs.troponin",
+      "card": "labs",
+      "label": "Troponin",
+      "minutes": 3,
+      "normal": "High-sensitivity troponin 6 ng/L (normal under 20)."
+    },
+    {
+      "id": "labs.ddimer",
+      "card": "labs",
+      "label": "D-dimer",
+      "minutes": 3,
+      "normal": "D-dimer 240 ng/mL FEU (normal under 500)."
+    },
+    {
+      "id": "labs.crp",
+      "card": "labs",
+      "label": "CRP and ESR",
+      "minutes": 3,
+      "normal": "CRP 3 mg/L, ESR 10 mm/h."
+    },
+    {
+      "id": "labs.lactate",
+      "card": "labs",
+      "label": "Lactate",
+      "minutes": 3,
+      "normal": "Lactate 1.1 mmol/L."
+    },
+    {
+      "id": "labs.gas",
+      "card": "labs",
+      "label": "Blood gas",
+      "minutes": 3,
+      "normal": "Venous pH 7.38, pCO2 44 mmHg, bicarbonate 25 mmol/L."
+    },
+    {
+      "id": "labs.ketones",
+      "card": "labs",
+      "label": "Blood ketones",
+      "minutes": 3,
+      "normal": "Beta-hydroxybutyrate 0.2 mmol/L."
+    },
+    {
+      "id": "labs.coags",
+      "card": "labs",
+      "label": "Clotting",
+      "minutes": 3,
+      "normal": "INR 1.0, aPTT 30 s, fibrinogen 3.1 g/L."
+    },
+    {
+      "id": "labs.thyroid",
+      "card": "labs",
+      "label": "Thyroid (TSH)",
+      "minutes": 3,
+      "normal": "TSH 1.8 mIU/L."
+    },
+    {
+      "id": "labs.ck",
+      "card": "labs",
+      "label": "CK",
+      "minutes": 3,
+      "normal": "CK 120 U/L."
+    },
+    {
+      "id": "labs.calcium",
+      "card": "labs",
+      "label": "Calcium, magnesium",
+      "minutes": 3,
+      "normal": "Calcium 9.4 mg/dL, magnesium 2.0 mg/dL, phosphate 3.5 mg/dL."
+    },
+    {
+      "id": "labs.cultures",
+      "card": "labs",
+      "label": "Blood cultures",
+      "minutes": 3,
+      "normal": "No growth so far."
+    },
+
+    {
+      "id": "imaging.cxr",
+      "card": "imaging",
+      "label": "Chest X-ray",
+      "minutes": 6,
+      "normal": "Clear lungs, normal heart size. No pneumothorax, no free air under the diaphragm."
+    },
+    {
+      "id": "imaging.xray_limb",
+      "card": "imaging",
+      "label": "X-ray of the sore part",
+      "minutes": 6,
+      "normal": "No fracture or dislocation. Joint spaces normal."
+    },
+    {
+      "id": "imaging.us_abdomen",
+      "card": "imaging",
+      "label": "Abdominal ultrasound",
+      "minutes": 8,
+      "normal": "Normal liver, gallbladder, bile ducts, kidneys, spleen and aorta. No free fluid."
+    },
+    {
+      "id": "imaging.us_pelvis",
+      "card": "imaging",
+      "label": "Pelvic ultrasound",
+      "minutes": 8,
+      "normal": {
+        "female": "Normal uterus and ovaries. No free fluid.",
+        "male": "Normal bladder and prostate. No free fluid."
+      }
+    },
+    {
+      "id": "imaging.us_legs",
+      "card": "imaging",
+      "label": "Leg vein ultrasound",
+      "minutes": 8,
+      "normal": "Leg veins compress fully on both sides. No clot."
+    },
+    {
+      "id": "imaging.echo",
+      "card": "imaging",
+      "label": "Echo",
+      "minutes": 12,
+      "normal": "Normal heart size and squeeze. Valves normal, no fluid around the heart."
+    },
+    {
+      "id": "imaging.ct_head",
+      "card": "imaging",
+      "label": "CT head",
+      "minutes": 12,
+      "normal": "No bleed, no mass, no stroke changes."
+    },
+    {
+      "id": "imaging.cta_head",
+      "card": "imaging",
+      "label": "CT angiogram head",
+      "minutes": 12,
+      "normal": "Normal intracranial arteries. No aneurysm."
+    },
+    {
+      "id": "imaging.ct_chest",
+      "card": "imaging",
+      "label": "CT chest (PE study)",
+      "minutes": 12,
+      "normal": "No pulmonary embolism. Lungs clear, aorta normal."
+    },
+    {
+      "id": "imaging.ct_abdomen",
+      "card": "imaging",
+      "label": "CT abdomen",
+      "minutes": 12,
+      "normal": "Normal appendix, bowel, pancreas, kidneys and ureters. No free fluid or air."
+    },
+    {
+      "id": "imaging.mri_brain",
+      "card": "imaging",
+      "label": "MRI brain",
+      "minutes": 12,
+      "normal": "Normal brain."
+    },
+    {
+      "id": "imaging.mri_spine",
+      "card": "imaging",
+      "label": "MRI spine",
+      "minutes": 12,
+      "normal": "No cord or nerve root compression."
+    },
+
+    {
+      "id": "test.ecg",
+      "card": "test",
+      "label": "ECG",
+      "minutes": 4,
+      "normal": "Sinus rhythm at 78. Normal axis and intervals, no ST changes."
+    },
+    {
+      "id": "test.glucose",
+      "card": "test",
+      "label": "Fingerstick glucose",
+      "minutes": 4,
+      "normal": "Glucose 98 mg/dL (5.4 mmol/L)."
+    },
+    {
+      "id": "test.urine_dip",
+      "card": "test",
+      "label": "Urine dipstick",
+      "minutes": 4,
+      "normal": "No blood, protein, glucose, ketones, nitrites or leukocytes."
+    },
+    {
+      "id": "test.urine_hcg",
+      "card": "test",
+      "label": "Pregnancy test",
+      "minutes": 4,
+      "normal": "Negative."
+    },
+    {
+      "id": "test.peak_flow",
+      "card": "test",
+      "label": "Peak flow",
+      "minutes": 4,
+      "normal": "Peak flow 95% of predicted."
+    },
+    {
+      "id": "test.orthostatic",
+      "card": "test",
+      "label": "Lying, standing BP",
+      "minutes": 4,
+      "normal": "No drop in blood pressure or rise in pulse on standing."
+    },
+    {
+      "id": "test.co_oximetry",
+      "card": "test",
+      "label": "Co-oximetry",
+      "minutes": 4,
+      "normal": "Carboxyhemoglobin 1%, methemoglobin 0.5%."
+    },
+    {
+      "id": "test.tonometry",
+      "card": "test",
+      "label": "Eye pressure",
+      "minutes": 4,
+      "normal": "Eye pressure 15 mmHg on both sides."
+    },
+    {
+      "id": "test.otoscopy",
+      "card": "test",
+      "label": "Ear look (otoscope)",
+      "minutes": 4,
+      "normal": "Ear canals and eardrums normal."
+    },
+    {
+      "id": "test.dix_hallpike",
+      "card": "test",
+      "label": "Dix-Hallpike",
+      "minutes": 4,
+      "normal": "No vertigo or nystagmus on either side."
+    },
+    {
+      "id": "test.blood_film",
+      "card": "test",
+      "label": "Blood film",
+      "minutes": 4,
+      "normal": "Normal red cells, white cells and platelets."
+    },
+    {
+      "id": "test.lumbar_puncture",
+      "card": "test",
+      "label": "Lumbar puncture",
+      "minutes": 10,
+      "normal": "Clear fluid, normal opening pressure. 1 white cell/µL, normal protein and glucose, no organisms."
+    },
+    {
+      "id": "test.joint_aspirate",
+      "card": "test",
+      "label": "Joint aspirate",
+      "minutes": 10,
+      "normal": "No joint fluid to draw off."
+    }
+  ]
+}

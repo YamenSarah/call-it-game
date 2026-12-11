@@ -43,13 +43,23 @@ describe('variantOf', () => {
   });
 
   it('makes a Friday zebra a Zebra Friday with 3 tokens and 1.5x', () => {
-    expect(variantOf(zebra, FRIDAY)).toEqual({ id: 'zebraFriday', tokens: 3, multiplier: 1.5 });
+    expect(variantOf(zebra, FRIDAY)).toEqual({
+      id: 'zebraFriday',
+      tokens: 3,
+      budget: 40,
+      multiplier: 1.5,
+    });
     expect(toCaseView(zebra, 'p', FRIDAY)).toMatchObject({ variant: 'zebraFriday', tokens: 3 });
   });
 
   it('leaves horses and other days alone', () => {
     expect(variantOf(makeCase({ id: 'h', difficulty: 'horse' }), FRIDAY).id).toBe('daily');
-    expect(variantOf(zebra, SATURDAY)).toEqual({ id: 'daily', tokens: 5, multiplier: 1 });
+    expect(variantOf(zebra, SATURDAY)).toEqual({
+      id: 'daily',
+      tokens: 5,
+      budget: 60,
+      multiplier: 1,
+    });
   });
 });
 
