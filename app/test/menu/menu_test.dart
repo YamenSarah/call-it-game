@@ -100,6 +100,7 @@ void main() {
       await tester.pump(fade);
       expect(find.byKey(const Key('welcome-sheet')), findsNothing);
       expect(find.byType(OfficePage), findsOneWidget);
+      expect(settings.state.welcomeSeen, isTrue);
     });
 
     testWidgets('How to play and Settings open their sheets', (tester) async {

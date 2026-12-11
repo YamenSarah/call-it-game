@@ -2,7 +2,7 @@
 
 - **Welcome dialog for new players.** The first Start shift opens a short sheet saying what Call It
   is (a daily clinical case, a fun way to keep clinical reasoning sharp, ranks and leagues) before
-  the doctor picker.
+  the doctor picker. It has its own `welcome_seen` setting.
 
 ### Changed
 
