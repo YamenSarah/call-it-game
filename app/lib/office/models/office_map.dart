@@ -27,6 +27,7 @@ class MapPiece {
     required this.bottomCenter,
     required this.kind,
     this.box,
+    this.flipped = false,
   });
 
   /// The object's name in Tiled; scripts point signs at it.
@@ -41,6 +42,10 @@ class MapPiece {
 
   /// The tiles a standing or flat piece covers.
   final IsoBox? box;
+
+  /// Flipped horizontally in Tiled: the art is drawn mirrored, so a piece
+  /// drawn for one wall can face the room from the other.
+  final bool flipped;
 }
 
 /// A named place to stand, from the map's `spots` layer.
@@ -132,7 +137,8 @@ class OfficeMap {
       for (final object in _maps(layers['wall_decor']!['objects']))
         MapPiece(
           name: object['name'] as String,
-          image: images[object['gid'] as int]!,
+          image: images[_tileId(object)]!,
+          flipped: _isFlipped(object),
           bottomCenter: objectPoint(object),
           kind: PieceKind.wall,
         ),
@@ -144,7 +150,8 @@ class OfficeMap {
       pieces.add(
         MapPiece(
           name: object['name'] as String,
-          image: images[object['gid'] as int]!,
+          image: images[_tileId(object)]!,
+          flipped: _isFlipped(object),
           bottomCenter: objectPoint(object),
           kind: (p['flat'] as bool? ?? false)
               ? PieceKind.flat
@@ -187,6 +194,16 @@ class OfficeMap {
       spots: spots,
     );
   }
+
+  /// Tiled keeps an object's flips in the top bits of its gid.
+  static const int _flipBits = 0xE0000000;
+  static const int _flipHorizontal = 0x80000000;
+
+  static int _tileId(Map<String, dynamic> object) =>
+      (object['gid'] as int) & ~_flipBits;
+
+  static bool _isFlipped(Map<String, dynamic> object) =>
+      ((object['gid'] as int) & _flipHorizontal) != 0;
 
   final int cols;
   final int rows;
