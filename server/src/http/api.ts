@@ -1,6 +1,6 @@
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { z } from 'zod';
-import { guestPlayer, playerOf } from '../auth/guest.js';
+import { clearGuestCookie, guestPlayer, playerOf } from '../auth/guest.js';
 import { cardTypes, toCaseView } from '../cases/caseSchema.js';
 import type { Store } from '../db/store.js';
 import { PlayError, type PlayService } from '../plays/playService.js';
@@ -114,6 +114,22 @@ export function apiRouter(plays: PlayService, store: Store): express.Router {
       res.json({ avatar });
     }),
   );
+
+  // Reset account: the browser forgets its guest player, so the next visit
+  // starts over as a new player. The client clears its own storage too.
+  // Leagues and plays stay with the old player; deleting it would close any
+  // league it owns for everyone else in it.
+  // JSON only: a plain form on another site can't send it, so no other site
+  // can reset a player.
+  router.post('/me/reset', (req, res) => {
+    if (!req.is('application/json')) {
+      res.status(415).json({ error: 'Send JSON' });
+      return;
+    }
+    clearGuestCookie(req, res);
+    res.setHeader('Cache-Control', 'no-store');
+    res.status(204).end();
+  });
 
   router.post(
     '/plays/:playId/call',

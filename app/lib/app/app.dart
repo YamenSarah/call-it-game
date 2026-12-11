@@ -1,11 +1,13 @@
 import 'dart:async';
 
+import 'package:app/account/data/account_repository.dart';
 import 'package:app/app/brand.dart';
 import 'package:app/audio/sound_player.dart';
 import 'package:app/avatar/bloc/avatar_cubit.dart';
 import 'package:app/avatar/data/avatar_repository.dart';
 import 'package:app/daily_case/bloc/case_bloc.dart';
 import 'package:app/daily_case/data/case_repository.dart';
+import 'package:app/debug/bloc/debug_cubit.dart';
 import 'package:app/diagnosis/bloc/diagnosis_list_cubit.dart';
 import 'package:app/diagnosis/data/diagnosis_repository.dart';
 import 'package:app/league/bloc/league_cubit.dart';
@@ -37,6 +39,8 @@ class App extends StatelessWidget {
     required this.settingsRepository,
     required this.leagueRepository,
     required this.avatarRepository,
+    required this.accountRepository,
+    required this.debugTools,
     this.inviteCode,
     this.soundPlayer = const SilentSoundPlayer(),
     this.showScene = true,
@@ -52,6 +56,10 @@ class App extends StatelessWidget {
   final SettingsRepository settingsRepository;
   final LeagueRepository leagueRepository;
   final AvatarRepository avatarRepository;
+  final AccountRepository accountRepository;
+
+  /// Show the debug tools in Settings: staging only (`kDebugTools`).
+  final bool debugTools;
 
   /// The league code from an invite link the game was opened with. The
   /// office opens the league sheet on it.
@@ -62,8 +70,11 @@ class App extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return RepositoryProvider.value(
-      value: caseRepository,
+    return MultiRepositoryProvider(
+      providers: [
+        RepositoryProvider.value(value: caseRepository),
+        RepositoryProvider.value(value: accountRepository),
+      ],
       child: MultiBlocProvider(
         providers: [
           // Not lazy: the case, the vocabulary and the settings load while
@@ -107,6 +118,7 @@ class App extends StatelessWidget {
               inviteCode: inviteCode,
             ),
           ),
+          BlocProvider(create: (_) => DebugCubit(enabled: debugTools)),
           BlocProvider(
             create: (_) =>
                 OfficeCubit(scenario: IntroScenario.forDay(DateTime.now())),

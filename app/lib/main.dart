@@ -1,4 +1,6 @@
+import 'package:app/account/data/account_repository.dart';
 import 'package:app/app/app.dart';
+import 'package:app/app/environment.dart';
 import 'package:app/audio/sound_player.dart';
 import 'package:app/avatar/data/avatar_repository.dart';
 import 'package:app/daily_case/data/case_repository.dart';
@@ -41,6 +43,12 @@ Future<void> main() async {
       settingsRepository: PrefsSettingsRepository(),
       leagueRepository: HttpLeagueRepository(baseUri: baseUri, client: client),
       avatarRepository: HttpAvatarRepository(baseUri: baseUri, client: client),
+      accountRepository: HttpAccountRepository(
+        baseUri: baseUri,
+        client: client,
+      ),
+      // Staging builds only; production never shows the debug tools.
+      debugTools: kDebugTools,
       inviteCode: inviteCode,
       soundPlayer: AudioSoundPlayer(),
     );

@@ -422,3 +422,31 @@ describe('the player avatar', () => {
     await guest().put('/api/me/avatar').send({}).expect(400);
   });
 });
+
+describe('reset account', () => {
+  it('forgets the guest player, so the browser starts over', async () => {
+    const agent = guest();
+    await agent.put('/api/me/avatar').send({ avatar: 'doctor_3' }).expect(200);
+    const firstPlay = await startPlay(agent);
+
+    const res = await agent.post('/api/me/reset').send({}).expect(204);
+    const cookie = res.headers['set-cookie']?.[0] ?? '';
+    expect(cookie).toMatch(new RegExp(`^${GUEST_COOKIE}=; `));
+    expect(cookie).toContain('Max-Age=0');
+    expect(cookie).toContain('HttpOnly');
+
+    expect((await agent.get('/api/me/profile').expect(200)).body).toEqual({ avatar: null });
+    expect(await startPlay(agent)).not.toBe(firstPlay);
+  });
+
+  it('is harmless for a visitor with no player', async () => {
+    await guest().post('/api/me/reset').send({}).expect(204);
+  });
+
+  it('refuses a form post, so another site cannot reset a player', async () => {
+    const agent = guest();
+    await startPlay(agent);
+    const res = await agent.post('/api/me/reset').type('form').send('x=1').expect(415);
+    expect(res.headers['set-cookie']).toBeUndefined();
+  });
+});

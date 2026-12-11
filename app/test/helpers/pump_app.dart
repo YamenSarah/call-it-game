@@ -5,6 +5,7 @@ import 'package:app/app/app.dart';
 import 'package:app/audio/sound_player.dart';
 import 'package:app/avatar/bloc/avatar_cubit.dart';
 import 'package:app/avatar/models/doctor.dart';
+import 'package:app/debug/bloc/debug_cubit.dart';
 import 'package:app/diagnosis/bloc/diagnosis_list_cubit.dart';
 import 'package:app/league/bloc/league_cubit.dart';
 import 'package:app/office/bloc/office_cubit.dart';
@@ -24,8 +25,9 @@ extension PumpApp on WidgetTester {
   /// and the app-wide cubits every screen expects: a [DiagnosisListCubit]
   /// for the call box's suggestions ([diagnoses], or one loading
   /// [kTestDiagnoses]), and an [OfficeCubit], [SettingsCubit] and
-  /// [StatsCubit], [LeagueCubit] and [AvatarCubit] ([office], [settings],
-  /// [stats], [leagues], [avatar], or ones on fakes).
+  /// [StatsCubit], [LeagueCubit], [AvatarCubit] and [DebugCubit] ([office],
+  /// [settings], [stats], [leagues], [avatar], [debug], or ones on fakes; the
+  /// default debug tools are off, as in production).
   /// [sound] hears what the screen plays; without it the screen is silent.
   /// Goldens pass [images] so icons are decoded and show up.
   Future<void> pumpWithBloc<B extends BlocBase<Object?>>(
@@ -37,6 +39,7 @@ extension PumpApp on WidgetTester {
     StatsCubit? stats,
     LeagueCubit? leagues,
     AvatarCubit? avatar,
+    DebugCubit? debug,
     SoundPlayer sound = const SilentSoundPlayer(),
     bool images = false,
   }) async {
@@ -95,6 +98,10 @@ extension PumpApp on WidgetTester {
                   return cubit;
                 },
               ),
+            if (debug != null)
+              BlocProvider.value(value: debug)
+            else
+              BlocProvider(create: (_) => DebugCubit()),
           ],
           child: MaterialApp(
             debugShowCheckedModeBanner: false,
@@ -118,7 +125,8 @@ extension PumpApp on WidgetTester {
       for (final asset in manifest.listAssets()) {
         if (asset.startsWith('assets/images/icons/') ||
             asset.startsWith('assets/images/ui/') ||
-            asset.startsWith('assets/images/avatars/')) {
+            asset.startsWith('assets/images/avatars/') ||
+            asset.startsWith('assets/images/bedside/patients/')) {
           await precacheImage(AssetImage(asset), context);
         }
       }

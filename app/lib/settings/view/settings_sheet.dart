@@ -1,4 +1,7 @@
+import 'package:app/account/view/reset_account_sheet.dart';
 import 'package:app/avatar/view/avatar_sheet.dart';
+import 'package:app/debug/bloc/debug_cubit.dart';
+import 'package:app/debug/view/debug_section.dart';
 import 'package:app/office/bloc/office_cubit.dart';
 import 'package:app/settings/bloc/settings_cubit.dart';
 import 'package:app/settings/data/settings_repository.dart';
@@ -10,9 +13,11 @@ import 'package:app/ui/widgets/pixel_toggle.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Settings: your doctor, sound, music, reduced motion and replaying the
-/// office scenes. Expects a [SettingsCubit] and an `AvatarCubit` above it;
-/// with [showScenes] also an [OfficeCubit].
+/// Settings: your doctor, sound, music, reduced motion, replaying the
+/// office scenes, resetting the account and, on staging, the debug tools.
+/// Expects a [SettingsCubit], an `AvatarCubit` and a [DebugCubit] above it
+/// (an `AccountRepository` too, once Reset account is pressed); with
+/// [showScenes] also an [OfficeCubit].
 class SettingsSheet extends StatelessWidget {
   const new({this.showScenes = true, super.key});
 
@@ -88,6 +93,19 @@ class SettingsSheet extends StatelessWidget {
                   },
           ),
         ),
+      ],
+      const SizedBox(height: Space.m),
+      PixelButton(
+        key: const Key('reset-account'),
+        label: 'Reset account',
+        icon: 'door',
+        kind: PixelButtonKind.secondary,
+        expand: true,
+        onPressed: () => ResetAccountSheet.show(context),
+      ),
+      if (context.read<DebugCubit>().enabled) ...[
+        const SizedBox(height: Space.m),
+        const DebugSection(),
       ],
       const SizedBox(height: Space.l),
       Text(

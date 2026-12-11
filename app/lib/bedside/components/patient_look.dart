@@ -23,6 +23,22 @@ enum PatientLook {
 
   String get assetPath => 'bedside/patients/$fileName.png';
 
+  /// A readable name for the staging debug tools: "older man bald".
+  String get label => fileName.replaceAll('_', ' ');
+
+  /// The second, newer set of patients (PR 21). The staging debug tools
+  /// cycle through these only.
+  static const List<PatientLook> newSet = [
+    manBeard,
+    manGlasses,
+    olderManBald,
+    olderWomanGlasses,
+    womanCurly,
+    womanHijab,
+    womanPonytail,
+    youngManCurly,
+  ];
+
   /// Where the patch sits on the 192x144 ward room, in art pixels.
   static const double offsetX = 64;
   static const double offsetY = 24;

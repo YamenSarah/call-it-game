@@ -5,6 +5,7 @@ import 'package:app/bedside/components/symptom_bubbles.dart';
 import 'package:app/bedside/components/ward_room.dart';
 import 'package:app/daily_case/bloc/case_bloc.dart';
 import 'package:app/daily_case/models/case_models.dart';
+import 'package:app/debug/bloc/debug_cubit.dart';
 import 'package:flame/components.dart';
 import 'package:flame/game.dart';
 import 'package:flame_bloc/flame_bloc.dart';
@@ -16,7 +17,7 @@ import 'package:material_ui/material_ui.dart';
 /// The game never owns game rules. It receives the same [CaseBloc] the
 /// Flutter widgets use and only draws what the state says.
 class BedsideGame extends FlameGame {
-  new({required this.caseBloc})
+  new({required this.caseBloc, this.debug})
     : super(
         camera: CameraComponent.withFixedResolution(
           width: logicalWidth,
@@ -38,6 +39,9 @@ class BedsideGame extends FlameGame {
 
   final CaseBloc caseBloc;
 
+  /// Staging's debug tools, if on: they can swap the patient in the bed.
+  final DebugCubit? debug;
+
   @override
   Color backgroundColor() => const Color(0xFF1A2630);
 
@@ -55,7 +59,7 @@ class BedsideGame extends FlameGame {
         value: caseBloc,
         children: [
           WardRoom(),
-          Patient(),
+          Patient(debug: debug),
           // Above the patient's head, clear of the monitor and IV stand.
           SymptomBubbles(position: Vector2(97, 30)),
           // Beside the head, as if the patient were speaking.

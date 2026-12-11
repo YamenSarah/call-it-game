@@ -46,6 +46,17 @@ function setCookie(req: Request, res: Response, playerId: string): void {
 }
 
 /**
+ * Tells the browser to forget its guest player: the next request that starts
+ * a play makes a new one. The old player's plays stay in the database but no
+ * longer belong to this browser.
+ */
+export function clearGuestCookie(req: Request, res: Response): void {
+  const attributes = [`${GUEST_COOKIE}=`, 'Path=/', 'Max-Age=0', 'HttpOnly', 'SameSite=Lax'];
+  if (isHttps(req)) attributes.push('Secure');
+  res.append('Set-Cookie', attributes.join('; '));
+}
+
+/**
  * Finds the player named by the visitor's cookie. With `create`, a visitor
  * without a known player gets a new guest; leave it off for routes that only
  * read, so bots and stray requests do not fill the players table. The cookie

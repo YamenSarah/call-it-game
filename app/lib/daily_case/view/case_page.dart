@@ -9,6 +9,7 @@ import 'package:app/daily_case/view/widgets/call_feedback.dart';
 import 'package:app/daily_case/view/widgets/card_hand.dart';
 import 'package:app/daily_case/view/widgets/debrief_panel.dart';
 import 'package:app/daily_case/view/widgets/findings_panel.dart';
+import 'package:app/debug/bloc/debug_cubit.dart';
 import 'package:app/ui/text_styles.dart';
 import 'package:app/ui/tokens.dart';
 import 'package:app/ui/widgets/meters.dart';
@@ -219,7 +220,15 @@ class _BedsideScene extends StatefulWidget {
 }
 
 class _BedsideSceneState extends State<_BedsideScene> {
-  late final BedsideGame _game = BedsideGame(caseBloc: widget.caseBloc);
+  late final BedsideGame _game = BedsideGame(
+    caseBloc: widget.caseBloc,
+    debug: _debugCubit(),
+  );
+
+  DebugCubit? _debugCubit() {
+    final cubit = context.read<DebugCubit>();
+    return cubit.enabled ? cubit : null;
+  }
 
   @override
   Widget build(BuildContext context) => GameWidget(game: _game);
