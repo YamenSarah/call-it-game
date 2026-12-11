@@ -3,6 +3,8 @@ library;
 
 import 'package:app/daily_case/bloc/case_bloc.dart';
 import 'package:app/ui/gallery/ui_kit_page.dart';
+import 'package:app/ui/widgets/body_map.dart';
+import 'package:app/ui/widgets/order_option.dart';
 import 'package:app/ui/widgets/pixel_button.dart';
 import 'package:app/ui/widgets/pixel_tab_bar.dart';
 import 'package:app/ui/widgets/pixel_toggle.dart';
@@ -116,6 +118,48 @@ void main() {
       await tester.sendKeyEvent(LogicalKeyboardKey.tab);
       await tester.sendKeyEvent(LogicalKeyboardKey.enter);
       expect(taps, 2);
+    });
+  });
+  group(BodyMap, () {
+    test('every zone has pixels, and each tag points at its own part', () {
+      for (final MapEntry(key: zone, value: (_, _, (x, y)))
+          in BodyMap.tags.entries) {
+        expect(BodyMap.zoneAt(x, y), zone, reason: zone.name);
+      }
+      expect(BodyMap.zoneAt(0, 0), isNull);
+    });
+
+    testWidgets('tap the figure or a tag; done parts do nothing', (
+      tester,
+    ) async {
+      final taps = <BodyZone>[];
+      final bloc = CaseBloc(repository: FakeCaseRepository());
+      addTearDown(bloc.close);
+      await tester.pumpWithBloc(
+        Scaffold(
+          body: Center(
+            child: BodyMap(
+              key: const Key('map'),
+              statusOf: (zone) => zone == BodyZone.heart
+                  ? OrderStatus.ordered
+                  : OrderStatus.open,
+              onTap: taps.add,
+            ),
+          ),
+        ),
+        bloc: bloc,
+      );
+      final image = find.descendant(
+        of: find.byKey(const Key('map')),
+        matching: find.image(const AssetImage(BodyMap.asset)),
+      );
+      final topLeft = tester.getTopLeft(image);
+      // Art pixel (24, 8) is the head, (28, 31) the heart.
+      await tester.tapAt(topLeft + const Offset(24 * 2 + 1, 8 * 2 + 1));
+      await tester.tapAt(topLeft + const Offset(28 * 2 + 1, 31 * 2 + 1));
+      await tester.tap(find.byKey(const Key('body-limbs')));
+      await tester.tap(find.byKey(const Key('body-heart')));
+      expect(taps, [BodyZone.head, BodyZone.limbs]);
     });
   });
 }

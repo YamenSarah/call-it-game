@@ -42,7 +42,7 @@ and update that golden.
 | `HeartMeter`, `TokenMeter`, `ClockMeter` | Hearts, tokens (flip mode) and workup minutes left (pick mode) in the case header |
 | `OrderOption` | One orderable item in a list (a question, a lab): label, minutes, and its `OrderStatus` (`open`, `selected`, `ordered` with its result, `tooLong`) |
 | `OrderTile` | The same as a square tile with an icon, for grids of scans and bedside tests |
-| `BodyMap` | A front-view pixel body; each `BodyZone` (head, neck, lungs, heart, abdomen, limbs) is its own button with an `OrderStatus` |
+| `BodyMap` | The exam's pixel body figure with a tag per `BodyZone` (head, neck, lungs, heart, abdomen, limbs); tap the part itself or its tag. Parts tint by `OrderStatus` (sage done, amber on hover or press, faded too long). Zones come from `tool/exam/body_zones.py` |
 | `XpMeter` | Progress through the current rank, with an optional caption; `onNight` for dark panels |
 | `PixelSegmented` | Equal tabs where one is chosen: the league board's Today / This week / All time |
 | `PixelTabBar` | The office's bottom bar |
