@@ -6,6 +6,7 @@ import 'package:app/bedside/components/patient_look.dart';
 import 'package:app/bedside/components/symptom_bubbles.dart';
 import 'package:app/daily_case/bloc/case_bloc.dart';
 import 'package:app/daily_case/models/case_models.dart';
+import 'package:app/debug/bloc/debug_cubit.dart';
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flame_test/flame_test.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -40,6 +41,35 @@ void main() {
   setUp(() => bloc = _MockCaseBloc());
 
   group(Patient, () {
+    late DebugCubit debug;
+
+    testWithGame<BedsideGame>(
+      "staging's debug tools swap in another patient, and back",
+      () {
+        whenListen(
+          bloc,
+          const Stream<CaseState>.empty(),
+          initialState: const CaseState(caseView: _caseWithPatient),
+        );
+        debug = DebugCubit(enabled: true);
+        return BedsideGame(caseBloc: bloc, debug: debug);
+      },
+      (game) async {
+        await _runScene(game);
+        final patient = game.world.descendants().whereType<Patient>().single;
+        expect(patient.look, PatientLook.olderMan);
+
+        debug.nextPatient();
+        await Future<void>.delayed(Duration.zero);
+        expect(patient.look, PatientLook.newSet.first);
+
+        debug.resetPatient();
+        await Future<void>.delayed(Duration.zero);
+        expect(patient.look, PatientLook.olderMan);
+        await debug.close();
+      },
+    );
+
     testWithGame<BedsideGame>(
       'shows the look the case names and follows the mood',
       () {

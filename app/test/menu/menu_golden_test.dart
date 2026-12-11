@@ -3,6 +3,7 @@ library;
 
 import 'package:app/career/view/locker_sheet.dart';
 import 'package:app/daily_case/bloc/case_bloc.dart';
+import 'package:app/debug/bloc/debug_cubit.dart';
 import 'package:app/league/bloc/league_cubit.dart';
 import 'package:app/league/view/league_sheet.dart';
 import 'package:app/menu/view/how_to_play_sheet.dart';
@@ -31,6 +32,8 @@ void main() {
     'locker': LockerSheet.show,
     'tour': TourSheet.show,
     'settings': SettingsSheet.show,
+    // Staging's build: the debug tools at the bottom, a patient picked.
+    'settings_staging': SettingsSheet.show,
   };
 
   CaseBloc caseBloc() {
@@ -88,6 +91,9 @@ void main() {
           ),
         );
         addTearDown(leagues.close);
+        final debug = DebugCubit(enabled: name == 'settings_staging');
+        addTearDown(debug.close);
+        if (debug.enabled) debug.nextPatient();
         await tester.pumpWithBloc(
           Scaffold(
             body: Builder(
@@ -102,6 +108,7 @@ void main() {
           bloc: caseBloc(),
           stats: stats,
           leagues: leagues,
+          debug: debug,
           images: true,
         );
         await tester.tap(find.text('open'));

@@ -15,7 +15,8 @@ WORKDIR /src/app
 COPY app/pubspec.yaml app/pubspec.lock ./
 RUN flutter pub get
 COPY app/ ./
-# Sentry settings compiled into the web build. Railway passes service variables
+# Sentry settings and the environment name (staging shows the debug tools in
+# Settings) compiled into the web build. Railway passes service variables
 # (and its own RAILWAY_* variables) as build args when they are declared here.
 # All empty means Sentry is off.
 ARG SENTRY_DSN_APP=""
@@ -27,7 +28,8 @@ RUN flutter build web --release --no-web-resources-cdn --web-content-hash \
       --dart-define=SENTRY_DSN="${SENTRY_DSN_APP}" \
       --dart-define=SENTRY_ENVIRONMENT="${RAILWAY_ENVIRONMENT_NAME}" \
       --dart-define=SENTRY_RELEASE="${RAILWAY_GIT_COMMIT_SHA}" \
-      --dart-define=SENTRY_TRACES_SAMPLE_RATE="${SENTRY_TRACES_SAMPLE_RATE}"
+      --dart-define=SENTRY_TRACES_SAMPLE_RATE="${SENTRY_TRACES_SAMPLE_RATE}" \
+      --dart-define=APP_ENVIRONMENT="${RAILWAY_ENVIRONMENT_NAME}"
 
 # ---- Server build ----
 FROM node:24-bookworm-slim AS server
