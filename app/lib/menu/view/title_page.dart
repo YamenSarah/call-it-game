@@ -1,6 +1,9 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:app/audio/sound_player.dart';
+import 'package:app/avatar/bloc/avatar_cubit.dart';
+import 'package:app/avatar/view/avatar_page.dart';
 import 'package:app/menu/view/how_to_play_sheet.dart';
 import 'package:app/office/view/office_page.dart';
 import 'package:app/settings/view/settings_sheet.dart';
@@ -9,6 +12,7 @@ import 'package:app/ui/text_styles.dart';
 import 'package:app/ui/tokens.dart';
 import 'package:app/ui/widgets/game_logo.dart';
 import 'package:app/ui/widgets/pixel_button.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The title menu: the hospital at night, the logo, and Start shift.
@@ -22,10 +26,28 @@ class TitlePage extends StatelessWidget {
   static const String artAsset = 'assets/images/ui/title_hospital.png';
   static const double artAspect = 300 / 224;
 
-  void _start(BuildContext context) {
-    Navigator.of(
-      context,
-    ).pushReplacement(fadeRoute<void>((_) => OfficePage(showScene: showScene)));
+  /// How long Start shift waits for a slow server to say whether this
+  /// player has picked a doctor before going on without asking.
+  static const Duration avatarWait = Duration(seconds: 3);
+
+  /// To the office, by way of the doctor picker on a first visit.
+  Future<void> _start(BuildContext context) async {
+    final navigator = Navigator.of(context);
+    final avatar = context.read<AvatarCubit>();
+    if (!avatar.state.loaded) {
+      // Gives up on a timeout, or when the cubit closes first.
+      await avatar.stream
+          .firstWhere((state) => state.loaded, orElse: () => avatar.state)
+          .timeout(avatarWait, onTimeout: () => avatar.state);
+    }
+    if (!navigator.mounted) return;
+    navigator.pushReplacement(
+      fadeRoute<void>(
+        (_) => avatar.state.needsPick
+            ? AvatarPage(showScene: showScene)
+            : OfficePage(showScene: showScene),
+      ),
+    );
   }
 
   @override
@@ -123,10 +145,27 @@ class _KeyArt extends StatelessWidget {
   );
 }
 
-class _Menu extends StatelessWidget {
+class _Menu extends StatefulWidget {
   const new({required this.onStart});
 
-  final VoidCallback onStart;
+  final Future<void> Function() onStart;
+
+  @override
+  State<_Menu> createState() => _MenuState();
+}
+
+class _MenuState extends State<_Menu> {
+  /// Start shift was pressed and is waiting to leave: one press only.
+  bool _starting = false;
+
+  Future<void> _start() async {
+    setState(() => _starting = true);
+    try {
+      await widget.onStart();
+    } finally {
+      if (mounted) setState(() => _starting = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) => Column(
@@ -138,7 +177,7 @@ class _Menu extends StatelessWidget {
         label: 'Start shift',
         expand: true,
         sound: Sfx.startShift,
-        onPressed: onStart,
+        onPressed: _starting ? null : _start,
       ),
       const SizedBox(height: Space.s),
       Row(

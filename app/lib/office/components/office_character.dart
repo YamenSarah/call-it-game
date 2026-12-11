@@ -24,9 +24,6 @@ class OfficeCharacter extends SpriteAnimationComponent
   new({required this.actor, required this._tile, required this._facing})
     : super(paint: Paint()..filterQuality = FilterQuality.none);
 
-  static String imagePath(Actor actor) =>
-      'office/characters/${actor.sheet}.png';
-
   /// Walking speed. One walk cycle is two steps, so the feet match the
   /// floor at [walkFramesPerTile].
   static const double tilesPerSecond = 2.4;
@@ -37,7 +34,7 @@ class OfficeCharacter extends SpriteAnimationComponent
   Facing _facing;
   String _pose = Pose.idle;
 
-  late final CharacterSheet _sheet;
+  late CharacterSheet _sheet;
   final Map<String, SpriteAnimation> _animations = {};
 
   final Queue<Tile> _path = Queue();
@@ -70,9 +67,25 @@ class OfficeCharacter extends SpriteAnimationComponent
   // mid-scene must be ready on the very next tick.
   @override
   void onLoad() {
+    _build();
+    _placeOn(_tile);
+    _show();
+  }
+
+  /// Draws the character from the game's current sheet for them again:
+  /// the player picked another doctor. They keep their place and pose.
+  void reskin() {
+    if (!isLoaded) return;
+    _build();
+    animation = null;
+    _show();
+  }
+
+  void _build() {
     _sheet = game.sheets[actor]!;
-    final image = game.images.fromCache(imagePath(actor));
+    final image = game.images.fromCache(game.imageFor(actor));
     final cell = Vector2(_sheet.cell.width, _sheet.cell.height);
+    _animations.clear();
     for (final MapEntry(key: pose, value: animation)
         in _sheet.animations.entries) {
       for (final MapEntry(key: direction, value: row)
@@ -92,8 +105,6 @@ class OfficeCharacter extends SpriteAnimationComponent
     }
     size = cell;
     anchor = Anchor(_sheet.feet.dx / cell.x, _sheet.feet.dy / cell.y);
-    _placeOn(_tile);
-    _show();
   }
 
   @override

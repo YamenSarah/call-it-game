@@ -20,6 +20,7 @@ interface Membership {
 /** Keeps everything in process memory. Used by tests and when DATABASE_URL is unset. */
 export class MemoryStore implements Store {
   private readonly players = new Set<string>();
+  private readonly avatars = new Map<string, string>();
   private readonly plays = new Map<string, PlayRecord>();
   private readonly leagues = new Map<string, LeagueRecord>();
   private memberships: Membership[] = [];
@@ -34,6 +35,15 @@ export class MemoryStore implements Store {
 
   playerExists(id: string): Promise<boolean> {
     return Promise.resolve(this.players.has(id));
+  }
+
+  getAvatar(playerId: string): Promise<string | undefined> {
+    return Promise.resolve(this.avatars.get(playerId));
+  }
+
+  setAvatar(playerId: string, avatar: string): Promise<void> {
+    if (this.players.has(playerId)) this.avatars.set(playerId, avatar);
+    return Promise.resolve();
   }
 
   getPlay(id: string): Promise<PlayRecord | undefined> {

@@ -393,3 +393,32 @@ describe('GET /api/me/stats', () => {
     await guest().get('/api/me/stats?date=2027-01-01').expect(400);
   });
 });
+
+describe('the player avatar', () => {
+  it('is null until picked, then remembered for that guest only', async () => {
+    const agent = guest();
+    expect((await agent.get('/api/me/profile').expect(200)).body).toEqual({ avatar: null });
+    await agent
+      .put('/api/me/avatar')
+      .send({ avatar: 'doctor_4' })
+      .expect(200, { avatar: 'doctor_4' });
+    expect((await agent.get('/api/me/profile').expect(200)).body).toEqual({ avatar: 'doctor_4' });
+    await agent.put('/api/me/avatar').send({ avatar: 'doctor_2' }).expect(200);
+    expect((await agent.get('/api/me/profile').expect(200)).body).toEqual({ avatar: 'doctor_2' });
+    expect((await guest().get('/api/me/profile').expect(200)).body).toEqual({ avatar: null });
+  });
+
+  it('makes a guest player for a brand new visitor', async () => {
+    const agent = guest();
+    const res = await agent.put('/api/me/avatar').send({ avatar: 'doctor_1' }).expect(200);
+    expect(res.headers['set-cookie']?.[0]).toContain(`${GUEST_COOKIE}=`);
+    await startPlay(agent);
+    expect((await agent.get('/api/me/profile').expect(200)).body).toEqual({ avatar: 'doctor_1' });
+  });
+
+  it('refuses a doctor that does not exist, without making a player', async () => {
+    const bad = await guest().put('/api/me/avatar').send({ avatar: 'doctor_7' }).expect(400);
+    expect(bad.headers['set-cookie']).toBeUndefined();
+    await guest().put('/api/me/avatar').send({}).expect(400);
+  });
+});

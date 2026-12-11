@@ -1,10 +1,12 @@
 import 'dart:math' as math;
 
+import 'package:app/avatar/models/doctor.dart';
 import 'package:app/office/bloc/office_cubit.dart';
 import 'package:app/office/components/bubble.dart';
 import 'package:app/office/components/office_character.dart';
 import 'package:app/office/components/office_floor.dart';
 import 'package:app/office/components/office_piece_sprite.dart';
+import 'package:app/office/models/character_sheet.dart';
 import 'package:app/office/models/facing.dart';
 import 'package:app/office/models/intro_scenario.dart';
 import 'package:app/office/models/office_grid.dart';
@@ -15,6 +17,8 @@ import 'package:app/office/office_game.dart';
 import 'package:flame/components.dart';
 import 'package:flame_test/flame_test.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../helpers/pump_app.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -110,6 +114,41 @@ void main() {
         expect(intern.position.y, center.dy);
         expect(intern.facing, game.map.spot(OfficeSpot.desk).facing);
         expect(intern.pose, Pose.idle);
+      },
+    );
+
+    testWithGame<OfficeGame>(
+      'swaps the intern for the picked doctor where they stand',
+      create,
+      (game) async {
+        await openIdle(game);
+        final intern = game.intern!;
+        final tile = intern.tile;
+        final facing = intern.facing;
+        final before = intern.animation;
+        expect(game.imageFor(Actor.intern), Doctor.fallback.sheetImage);
+
+        await game.setDoctor(Doctor.doctor4);
+        expect(game.doctor, Doctor.doctor4);
+        expect(game.imageFor(Actor.intern), Doctor.doctor4.sheetImage);
+        expect(identical(game.intern, intern), isTrue);
+        expect(intern.animation, isNot(same(before)));
+        expect(intern.tile, tile);
+        expect(intern.facing, facing);
+        // Visitors keep their own sheets.
+        expect(game.imageFor(Actor.nurse), 'office/characters/nurse.png');
+
+        // Quick picks one after another: the last one wins, and the
+        // image and layout stay the same doctor's.
+        final slow = game.setDoctor(Doctor.doctor2);
+        await game.setDoctor(Doctor.doctor4);
+        await slow;
+        expect(game.doctor, Doctor.doctor4);
+        expect(game.imageFor(Actor.intern), Doctor.doctor4.sheetImage);
+        final doctor4 = CharacterSheet.fromJson(
+          await loadJsonAsset('assets/${Doctor.doctor4.sheetLayout}'),
+        );
+        expect(game.sheets[Actor.intern]!.cell, doctor4.cell);
       },
     );
 

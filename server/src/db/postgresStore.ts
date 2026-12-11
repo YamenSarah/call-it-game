@@ -144,6 +144,20 @@ export class PostgresStore implements Store {
     return result.rowCount === 1;
   }
 
+  async getAvatar(playerId: string): Promise<string | undefined> {
+    if (!uuidPattern.test(playerId)) return undefined;
+    const result = await this.pool.query<{ avatar: string | null }>(
+      'SELECT avatar FROM players WHERE id = $1',
+      [playerId],
+    );
+    return result.rows[0]?.avatar ?? undefined;
+  }
+
+  async setAvatar(playerId: string, avatar: string): Promise<void> {
+    if (!uuidPattern.test(playerId)) return;
+    await this.pool.query('UPDATE players SET avatar = $2 WHERE id = $1', [playerId, avatar]);
+  }
+
   async getPlay(id: string): Promise<PlayRecord | undefined> {
     if (!uuidPattern.test(id)) return undefined;
     const result = await this.pool.query<PlayRow>(

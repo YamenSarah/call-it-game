@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:app/audio/sound_player.dart';
+import 'package:app/avatar/bloc/avatar_cubit.dart';
 import 'package:app/career/view/locker_sheet.dart';
 import 'package:app/daily_case/bloc/case_bloc.dart';
 import 'package:app/daily_case/view/case_page.dart';
@@ -34,8 +35,8 @@ import 'package:material_ui/material_ui.dart';
 /// tab bar for league, stats, locker, help and settings. The player plays
 /// through these controls; the room is never tapped.
 ///
-/// Expects a [CaseBloc], [OfficeCubit], [SettingsCubit], [StatsCubit] and
-/// [LeagueCubit] above it in the tree.
+/// Expects a [CaseBloc], [OfficeCubit], [SettingsCubit], [StatsCubit],
+/// [LeagueCubit] and, with the scene on, an [AvatarCubit] above it.
 class OfficePage extends StatefulWidget {
   const new({this.showScene = true, super.key});
 
@@ -340,12 +341,17 @@ class _OfficeSceneState extends State<_OfficeScene> {
   late final OfficeGame _game = OfficeGame(
     officeCubit: widget.officeCubit,
     sound: SoundScope.of(context),
+    doctor: context.read<AvatarCubit>().state.shown,
   );
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    label: 'Your office.',
-    image: true,
-    child: IgnorePointer(child: GameWidget(game: _game)),
+  Widget build(BuildContext context) => BlocListener<AvatarCubit, AvatarState>(
+    listenWhen: (before, after) => before.shown != after.shown,
+    listener: (_, state) => unawaited(_game.setDoctor(state.shown)),
+    child: Semantics(
+      label: 'Your office.',
+      image: true,
+      child: IgnorePointer(child: GameWidget(game: _game)),
+    ),
   );
 }

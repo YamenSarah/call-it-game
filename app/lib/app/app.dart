@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:app/app/brand.dart';
 import 'package:app/audio/sound_player.dart';
+import 'package:app/avatar/bloc/avatar_cubit.dart';
+import 'package:app/avatar/data/avatar_repository.dart';
 import 'package:app/daily_case/bloc/case_bloc.dart';
 import 'package:app/daily_case/data/case_repository.dart';
 import 'package:app/diagnosis/bloc/diagnosis_list_cubit.dart';
@@ -34,6 +36,7 @@ class App extends StatelessWidget {
     required this.statsRepository,
     required this.settingsRepository,
     required this.leagueRepository,
+    required this.avatarRepository,
     this.inviteCode,
     this.soundPlayer = const SilentSoundPlayer(),
     this.showScene = true,
@@ -48,6 +51,7 @@ class App extends StatelessWidget {
   final StatsRepository statsRepository;
   final SettingsRepository settingsRepository;
   final LeagueRepository leagueRepository;
+  final AvatarRepository avatarRepository;
 
   /// The league code from an invite link the game was opened with. The
   /// office opens the league sheet on it.
@@ -82,6 +86,16 @@ class App extends StatelessWidget {
             lazy: false,
             create: (_) {
               final cubit = SettingsCubit(repository: settingsRepository);
+              unawaited(cubit.load());
+              return cubit;
+            },
+          ),
+          // Not lazy either: Start shift needs to know whether this is a
+          // first visit, so the doctor picker can come first.
+          BlocProvider(
+            lazy: false,
+            create: (_) {
+              final cubit = AvatarCubit(repository: avatarRepository);
               unawaited(cubit.load());
               return cubit;
             },
