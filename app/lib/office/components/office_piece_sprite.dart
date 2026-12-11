@@ -38,6 +38,7 @@ class OfficePieceSprite extends SpriteComponent
   void onLoad() {
     sprite = Sprite(game.images.fromCache(piece.image));
     size = sprite!.srcSize.clone();
+    if (piece.flipped) flipHorizontallyAroundCenter();
     // Whole pixels: an odd-width image centred on a point would blur.
     position.setValues(
       (piece.bottomCenter.dx - size.x / 2).roundToDouble() + size.x / 2,

@@ -78,6 +78,10 @@ class Bubble extends PositionComponent with HasGameReference<OfficeGame> {
   /// Time left before the bubble goes.
   double get remaining => seconds - _age;
 
+  /// How many characters of [text] are drawn now: all of a sign's from the
+  /// start, a speech bubble's as it types.
+  int get shownLength => math.max(0, _shown);
+
   @override
   // Not async, so a bubble never holds up what is added after it.
   void onLoad() {
@@ -106,6 +110,8 @@ class Bubble extends PositionComponent with HasGameReference<OfficeGame> {
           )
           .ceilToDouble();
       _textTop = ((_boxHeight - _painter.height) / 2).floorToDouble();
+      // A sign shows its whole line from the start; speech types it out.
+      if (kind == BubbleKind.sign) _shown = text.length;
     }
     size.setValues(_boxWidth, _boxHeight + _tail);
     _follow();
@@ -119,7 +125,9 @@ class Bubble extends PositionComponent with HasGameReference<OfficeGame> {
       return;
     }
     _follow();
-    if (kind == BubbleKind.emote) return;
+    // Speech types out; a screen or a sign shows its whole line at once, so
+    // a repeated alert never flashes half a word.
+    if (kind != BubbleKind.speech) return;
     final shown = math.min(text.length, (_age * charsPerSecond).ceil());
     if (shown != _shown) {
       _shown = shown;

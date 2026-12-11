@@ -1,212 +1,23 @@
 {
- "type": "map",
- "version": "1.10",
- "tiledversion": "1.11.0",
- "orientation": "isometric",
- "renderorder": "right-down",
- "infinite": false,
  "compressionlevel": -1,
- "width": 8,
  "height": 8,
- "tilewidth": 64,
- "tileheight": 32,
- "properties": [
-  {
-   "name": "canvasHeight",
-   "type": "int",
-   "value": 480
-  },
-  {
-   "name": "canvasOffsetX",
-   "type": "int",
-   "value": 16
-  },
-  {
-   "name": "canvasOffsetY",
-   "type": "int",
-   "value": 200
-  },
-  {
-   "name": "canvasWidth",
-   "type": "int",
-   "value": 544
-  }
- ],
- "tilesets": [
-  {
-   "firstgid": 1,
-   "name": "floor",
-   "columns": 0,
-   "margin": 0,
-   "spacing": 0,
-   "tilecount": 2,
-   "tilewidth": 64,
-   "tileheight": 32,
-   "objectalignment": "bottom",
-   "grid": {
-    "orientation": "orthogonal",
-    "width": 1,
-    "height": 1
-   },
-   "tiles": [
-    {
-     "id": 0,
-     "image": "../images/office/floor_a.png",
-     "imagewidth": 64,
-     "imageheight": 32
-    },
-    {
-     "id": 1,
-     "image": "../images/office/floor_b.png",
-     "imagewidth": 64,
-     "imageheight": 32
-    }
-   ]
-  },
-  {
-   "firstgid": 101,
-   "name": "props",
-   "columns": 0,
-   "margin": 0,
-   "spacing": 0,
-   "tilecount": 17,
-   "tilewidth": 121,
-   "tileheight": 174,
-   "objectalignment": "bottom",
-   "grid": {
-    "orientation": "orthogonal",
-    "width": 1,
-    "height": 1
-   },
-   "tiles": [
-    {
-     "id": 0,
-     "image": "../images/office/window.png",
-     "imagewidth": 86,
-     "imageheight": 139
-    },
-    {
-     "id": 1,
-     "image": "../images/office/whiteboard.png",
-     "imagewidth": 112,
-     "imageheight": 138
-    },
-    {
-     "id": 2,
-     "image": "../images/office/clock.png",
-     "imagewidth": 52,
-     "imageheight": 78
-    },
-    {
-     "id": 3,
-     "image": "../images/office/door.png",
-     "imagewidth": 67,
-     "imageheight": 174
-    },
-    {
-     "id": 4,
-     "image": "../images/office/sanitizer.png",
-     "imagewidth": 34,
-     "imageheight": 65
-    },
-    {
-     "id": 5,
-     "image": "../images/office/wall_phone.png",
-     "imagewidth": 33,
-     "imageheight": 71
-    },
-    {
-     "id": 6,
-     "image": "../images/office/desk.png",
-     "imagewidth": 121,
-     "imageheight": 101
-    },
-    {
-     "id": 7,
-     "image": "../images/office/chair.png",
-     "imagewidth": 61,
-     "imageheight": 98
-    },
-    {
-     "id": 8,
-     "image": "../images/office/coffee_counter.png",
-     "imagewidth": 90,
-     "imageheight": 108
-    },
-    {
-     "id": 9,
-     "image": "../images/office/fridge.png",
-     "imagewidth": 69,
-     "imageheight": 111
-    },
-    {
-     "id": 10,
-     "image": "../images/office/shred_bin.png",
-     "imagewidth": 69,
-     "imageheight": 104
-    },
-    {
-     "id": 11,
-     "image": "../images/office/printer.png",
-     "imagewidth": 76,
-     "imageheight": 104
-    },
-    {
-     "id": 12,
-     "image": "../images/office/couch.png",
-     "imagewidth": 112,
-     "imageheight": 97
-    },
-    {
-     "id": 13,
-     "image": "../images/office/lockers.png",
-     "imagewidth": 104,
-     "imageheight": 122
-    },
-    {
-     "id": 14,
-     "image": "../images/office/snake_plant.png",
-     "imagewidth": 47,
-     "imageheight": 113
-    },
-    {
-     "id": 15,
-     "image": "../images/office/wow.png",
-     "imagewidth": 73,
-     "imageheight": 122
-    },
-    {
-     "id": 16,
-     "image": "../images/office/team_table.png",
-     "imagewidth": 116,
-     "imageheight": 99
-    }
-   ]
-  }
- ],
+ "infinite": false,
  "layers": [
   {
    "id": 1,
-   "name": "walls",
-   "type": "imagelayer",
    "image": "../images/office/walls.png",
+   "imageheight": 480,
+   "imagewidth": 544,
+   "name": "walls",
    "offsetx": -16,
    "offsety": -200,
    "opacity": 1,
+   "type": "imagelayer",
    "visible": true,
    "x": 0,
    "y": 0
   },
   {
-   "id": 2,
-   "name": "floor",
-   "type": "tilelayer",
-   "width": 8,
-   "height": 8,
-   "x": 0,
-   "y": 0,
-   "opacity": 1,
-   "visible": true,
    "data": [
     1,
     2,
@@ -272,506 +83,260 @@
     1,
     2,
     1
-   ]
+   ],
+   "height": 8,
+   "id": 2,
+   "name": "floor",
+   "opacity": 1,
+   "type": "tilelayer",
+   "visible": true,
+   "width": 8,
+   "x": 0,
+   "y": 0
   },
   {
+   "draworder": "index",
    "id": 3,
    "name": "wall_decor",
-   "type": "objectgroup",
-   "draworder": "index",
-   "opacity": 1,
-   "visible": true,
-   "x": 0,
-   "y": 0,
    "objects": [
     {
+     "gid": 3,
+     "height": 139,
      "id": 1,
      "name": "window",
-     "type": "wall_decor",
-     "gid": 101,
-     "x": -25,
-     "y": 19,
-     "width": 86,
-     "height": 139,
-     "rotation": 0,
-     "visible": true,
+     "opacity": 1,
      "properties": [
       {
        "name": "wall",
        "type": "string",
        "value": "left"
       }
-     ]
+     ],
+     "rotation": 0,
+     "type": "wall_decor",
+     "visible": true,
+     "width": 86,
+     "x": -25,
+     "y": 19
     },
     {
+     "gid": 4,
+     "height": 138,
      "id": 2,
      "name": "whiteboard",
-     "type": "wall_decor",
-     "gid": 102,
-     "x": -44.5,
-     "y": 134,
-     "width": 112,
-     "height": 138,
-     "rotation": 0,
-     "visible": true,
+     "opacity": 1,
      "properties": [
       {
        "name": "wall",
        "type": "string",
        "value": "left"
       }
-     ]
+     ],
+     "rotation": 0,
+     "type": "wall_decor",
+     "visible": true,
+     "width": 112,
+     "x": -44.5,
+     "y": 134
     },
     {
+     "gid": 5,
+     "height": 78,
      "id": 3,
      "name": "clock",
-     "type": "wall_decor",
-     "gid": 103,
-     "x": 31,
-     "y": -87,
-     "width": 52,
-     "height": 78,
-     "rotation": 0,
-     "visible": true,
+     "opacity": 1,
      "properties": [
       {
        "name": "wall",
        "type": "string",
        "value": "right"
       }
-     ]
+     ],
+     "rotation": 0,
+     "type": "wall_decor",
+     "visible": true,
+     "width": 52,
+     "x": 31,
+     "y": -87
     },
     {
+     "gid": 6,
+     "height": 174,
      "id": 4,
      "name": "door",
+     "opacity": 1,
+     "properties": [
+      {
+       "name": "wall",
+       "type": "string",
+       "value": "right"
+      }
+     ],
+     "rotation": 0,
      "type": "wall_decor",
-     "gid": 104,
-     "x": 227,
-     "y": 17,
+     "visible": true,
      "width": 67,
-     "height": 174,
-     "rotation": 0,
-     "visible": true,
-     "properties": [
-      {
-       "name": "wall",
-       "type": "string",
-       "value": "right"
-      }
-     ]
+     "x": 227,
+     "y": 17
     },
     {
-     "id": 5,
-     "name": "sanitizer",
-     "type": "wall_decor",
-     "gid": 105,
-     "x": 120,
-     "y": -40,
-     "width": 34,
-     "height": 65,
-     "rotation": 0,
-     "visible": true,
-     "properties": [
-      {
-       "name": "wall",
-       "type": "string",
-       "value": "right"
-      }
-     ]
-    },
-    {
+     "gid": 8,
+     "height": 71,
      "id": 6,
      "name": "wall_phone",
-     "type": "wall_decor",
-     "gid": 106,
-     "x": -2,
-     "y": -50,
-     "width": 33,
-     "height": 71,
-     "rotation": 0,
-     "visible": true,
+     "opacity": 1,
      "properties": [
       {
        "name": "wall",
        "type": "string",
        "value": "right"
       }
-     ]
+     ],
+     "rotation": 0,
+     "type": "wall_decor",
+     "visible": true,
+     "width": 33,
+     "x": 100,
+     "y": -62.6666666666667
     }
-   ]
+   ],
+   "opacity": 1,
+   "type": "objectgroup",
+   "visible": true,
+   "x": 0,
+   "y": 0
   },
   {
+   "draworder": "index",
    "id": 4,
    "name": "furniture",
-   "type": "objectgroup",
-   "draworder": "index",
-   "opacity": 1,
-   "visible": true,
-   "x": 0,
-   "y": 0,
    "objects": [
     {
-     "id": 7,
-     "name": "desk",
-     "type": "furniture",
-     "gid": 107,
-     "x": 84.8,
-     "y": 52.8,
-     "width": 121,
-     "height": 101,
-     "rotation": 0,
-     "visible": true,
-     "properties": [
-      {
-       "name": "col",
-       "type": "int",
-       "value": 0
-      },
-      {
-       "name": "cols",
-       "type": "int",
-       "value": 3
-      },
-      {
-       "name": "flat",
-       "type": "bool",
-       "value": false
-      },
-      {
-       "name": "row",
-       "type": "int",
-       "value": 0
-      },
-      {
-       "name": "rows",
-       "type": "int",
-       "value": 1
-      }
-     ]
-    },
-    {
-     "id": 8,
-     "name": "chair",
-     "type": "furniture",
-     "gid": 108,
-     "x": 36.8,
-     "y": 68.8,
-     "width": 61,
-     "height": 98,
-     "rotation": 0,
-     "visible": true,
-     "properties": [
-      {
-       "name": "col",
-       "type": "int",
-       "value": 0
-      },
-      {
-       "name": "cols",
-       "type": "int",
-       "value": 1
-      },
-      {
-       "name": "flat",
-       "type": "bool",
-       "value": false
-      },
-      {
-       "name": "row",
-       "type": "int",
-       "value": 1
-      },
-      {
-       "name": "rows",
-       "type": "int",
-       "value": 1
-      }
-     ]
-    },
-    {
-     "id": 9,
-     "name": "coffee_counter",
-     "type": "furniture",
-     "gid": 109,
-     "x": 132.8,
-     "y": 36.8,
-     "width": 90,
-     "height": 108,
-     "rotation": 0,
-     "visible": true,
-     "properties": [
-      {
-       "name": "col",
-       "type": "int",
-       "value": 3
-      },
-      {
-       "name": "cols",
-       "type": "int",
-       "value": 1
-      },
-      {
-       "name": "flat",
-       "type": "bool",
-       "value": false
-      },
-      {
-       "name": "row",
-       "type": "int",
-       "value": 0
-      },
-      {
-       "name": "rows",
-       "type": "int",
-       "value": 1
-      }
-     ]
-    },
-    {
-     "id": 10,
-     "name": "fridge",
-     "type": "furniture",
-     "gid": 110,
-     "x": 164.8,
-     "y": 36.8,
-     "width": 69,
-     "height": 111,
-     "rotation": 0,
-     "visible": true,
-     "properties": [
-      {
-       "name": "col",
-       "type": "int",
-       "value": 4
-      },
-      {
-       "name": "cols",
-       "type": "int",
-       "value": 1
-      },
-      {
-       "name": "flat",
-       "type": "bool",
-       "value": false
-      },
-      {
-       "name": "row",
-       "type": "int",
-       "value": 0
-      },
-      {
-       "name": "rows",
-       "type": "int",
-       "value": 1
-      }
-     ]
-    },
-    {
-     "id": 11,
-     "name": "shred_bin",
-     "type": "furniture",
-     "gid": 111,
-     "x": 196.8,
-     "y": 36.8,
-     "width": 69,
-     "height": 104,
-     "rotation": 0,
-     "visible": true,
-     "properties": [
-      {
-       "name": "col",
-       "type": "int",
-       "value": 5
-      },
-      {
-       "name": "cols",
-       "type": "int",
-       "value": 1
-      },
-      {
-       "name": "flat",
-       "type": "bool",
-       "value": false
-      },
-      {
-       "name": "row",
-       "type": "int",
-       "value": 0
-      },
-      {
-       "name": "rows",
-       "type": "int",
-       "value": 1
-      }
-     ]
-    },
-    {
-     "id": 12,
-     "name": "printer",
-     "type": "furniture",
-     "gid": 112,
-     "x": 36.8,
-     "y": 100.8,
-     "width": 76,
-     "height": 104,
-     "rotation": 0,
-     "visible": true,
-     "properties": [
-      {
-       "name": "col",
-       "type": "int",
-       "value": 0
-      },
-      {
-       "name": "cols",
-       "type": "int",
-       "value": 1
-      },
-      {
-       "name": "flat",
-       "type": "bool",
-       "value": false
-      },
-      {
-       "name": "row",
-       "type": "int",
-       "value": 2
-      },
-      {
-       "name": "rows",
-       "type": "int",
-       "value": 1
-      }
-     ]
-    },
-    {
-     "id": 13,
-     "name": "couch",
-     "type": "furniture",
-     "gid": 113,
-     "x": 44.8,
-     "y": 188.8,
-     "width": 112,
-     "height": 97,
-     "rotation": 0,
-     "visible": true,
-     "properties": [
-      {
-       "name": "col",
-       "type": "int",
-       "value": 0
-      },
-      {
-       "name": "cols",
-       "type": "int",
-       "value": 1
-      },
-      {
-       "name": "flat",
-       "type": "bool",
-       "value": false
-      },
-      {
-       "name": "row",
-       "type": "int",
-       "value": 4
-      },
-      {
-       "name": "rows",
-       "type": "int",
-       "value": 2
-      }
-     ]
-    },
-    {
-     "id": 14,
-     "name": "lockers",
-     "type": "furniture",
-     "gid": 114,
-     "x": 44.8,
-     "y": 252.8,
-     "width": 104,
-     "height": 122,
-     "rotation": 0,
-     "visible": true,
-     "properties": [
-      {
-       "name": "col",
-       "type": "int",
-       "value": 0
-      },
-      {
-       "name": "cols",
-       "type": "int",
-       "value": 1
-      },
-      {
-       "name": "flat",
-       "type": "bool",
-       "value": false
-      },
-      {
-       "name": "row",
-       "type": "int",
-       "value": 6
-      },
-      {
-       "name": "rows",
-       "type": "int",
-       "value": 2
-      }
-     ]
-    },
-    {
-     "id": 15,
-     "name": "wow",
-     "type": "furniture",
-     "gid": 116,
-     "x": 196.8,
-     "y": 132.8,
-     "width": 73,
-     "height": 122,
-     "rotation": 0,
-     "visible": true,
-     "properties": [
-      {
-       "name": "col",
-       "type": "int",
-       "value": 5
-      },
-      {
-       "name": "cols",
-       "type": "int",
-       "value": 1
-      },
-      {
-       "name": "flat",
-       "type": "bool",
-       "value": false
-      },
-      {
-       "name": "row",
-       "type": "int",
-       "value": 3
-      },
-      {
-       "name": "rows",
-       "type": "int",
-       "value": 1
-      }
-     ]
-    },
-    {
+     "gid": 17,
+     "height": 113,
      "id": 16,
      "name": "snake_plant",
-     "type": "furniture",
-     "gid": 115,
-     "x": 36.8,
-     "y": 132.8,
-     "width": 47,
-     "height": 113,
+     "opacity": 1,
+     "properties": [
+      {
+       "name": "col",
+       "type": "int",
+       "value": 0
+      },
+      {
+       "name": "cols",
+       "type": "int",
+       "value": 1
+      },
+      {
+       "name": "flat",
+       "type": "bool",
+       "value": false
+      },
+      {
+       "name": "row",
+       "type": "int",
+       "value": 0
+      },
+      {
+       "name": "rows",
+       "type": "int",
+       "value": 1
+      }
+     ],
      "rotation": 0,
+     "type": "furniture",
      "visible": true,
+     "width": 47,
+     "x": 36.8,
+     "y": 36.8
+    },
+    {
+     "gid": 11,
+     "height": 108,
+     "id": 9,
+     "name": "coffee_counter",
+     "opacity": 1,
+     "properties": [
+      {
+       "name": "col",
+       "type": "int",
+       "value": 2
+      },
+      {
+       "name": "cols",
+       "type": "int",
+       "value": 1
+      },
+      {
+       "name": "flat",
+       "type": "bool",
+       "value": false
+      },
+      {
+       "name": "row",
+       "type": "int",
+       "value": 0
+      },
+      {
+       "name": "rows",
+       "type": "int",
+       "value": 1
+      }
+     ],
+     "rotation": 0,
+     "type": "furniture",
+     "visible": true,
+     "width": 90,
+     "x": 100.8,
+     "y": 36.8
+    },
+    {
+     "gid": 2147483660,
+     "height": 111,
+     "id": 10,
+     "name": "fridge",
+     "opacity": 1,
+     "properties": [
+      {
+       "name": "col",
+       "type": "int",
+       "value": 4
+      },
+      {
+       "name": "cols",
+       "type": "int",
+       "value": 1
+      },
+      {
+       "name": "flat",
+       "type": "bool",
+       "value": false
+      },
+      {
+       "name": "row",
+       "type": "int",
+       "value": 0
+      },
+      {
+       "name": "rows",
+       "type": "int",
+       "value": 1
+      }
+     ],
+     "rotation": 0,
+     "type": "furniture",
+     "visible": true,
+     "width": 69,
+     "x": 164.8,
+     "y": 36.8
+    },
+    {
+     "gid": 14,
+     "height": 104,
+     "id": 12,
+     "name": "printer",
+     "opacity": 1,
      "properties": [
       {
        "name": "col",
@@ -798,24 +363,65 @@
        "type": "int",
        "value": 1
       }
-     ]
+     ],
+     "rotation": 0,
+     "type": "furniture",
+     "visible": true,
+     "width": 76,
+     "x": 36.8,
+     "y": 132.8
     },
     {
-     "id": 17,
-     "name": "team_table",
-     "type": "furniture",
-     "gid": 117,
-     "x": 124.8,
-     "y": 204.8,
-     "width": 116,
-     "height": 99,
-     "rotation": 0,
-     "visible": true,
+     "gid": 15,
+     "height": 104,
+     "id": 13,
+     "name": "couch",
+     "opacity": 1,
      "properties": [
       {
        "name": "col",
        "type": "int",
+       "value": 0
+      },
+      {
+       "name": "cols",
+       "type": "int",
+       "value": 1
+      },
+      {
+       "name": "flat",
+       "type": "bool",
+       "value": false
+      },
+      {
+       "name": "row",
+       "type": "int",
+       "value": 5
+      },
+      {
+       "name": "rows",
+       "type": "int",
        "value": 2
+      }
+     ],
+     "rotation": 0,
+     "type": "furniture",
+     "visible": true,
+     "width": 116,
+     "x": 44.8,
+     "y": 220.8
+    },
+    {
+     "gid": 19,
+     "height": 99,
+     "id": 17,
+     "name": "desk",
+     "opacity": 1,
+     "properties": [
+      {
+       "name": "col",
+       "type": "int",
+       "value": 3
       },
       {
        "name": "cols",
@@ -837,289 +443,536 @@
        "type": "int",
        "value": 1
       }
-     ]
+     ],
+     "rotation": 0,
+     "type": "furniture",
+     "visible": true,
+     "width": 116,
+     "x": 156.8,
+     "y": 204.8
+    },
+    {
+     "gid": 2147483658,
+     "height": 98,
+     "id": 8,
+     "name": "chair",
+     "opacity": 1,
+     "properties": [
+      {
+       "name": "col",
+       "type": "int",
+       "value": 2
+      },
+      {
+       "name": "cols",
+       "type": "int",
+       "value": 1
+      },
+      {
+       "name": "flat",
+       "type": "bool",
+       "value": false
+      },
+      {
+       "name": "row",
+       "type": "int",
+       "value": 5
+      },
+      {
+       "name": "rows",
+       "type": "int",
+       "value": 1
+      }
+     ],
+     "rotation": 0,
+     "type": "furniture",
+     "visible": true,
+     "width": 61,
+     "x": 100.8,
+     "y": 196.8
     }
-   ]
-  },
-  {
-   "id": 5,
-   "name": "spots",
-   "type": "objectgroup",
-   "draworder": "index",
+   ],
    "opacity": 1,
+   "type": "objectgroup",
    "visible": true,
    "x": 0,
-   "y": 0,
+   "y": 0
+  },
+  {
+   "draworder": "index",
+   "id": 5,
+   "name": "spots",
    "objects": [
     {
-     "id": 18,
-     "name": "rug",
-     "type": "spot",
-     "point": true,
-     "x": 144.0,
-     "y": 144.0,
-     "width": 0,
      "height": 0,
-     "rotation": 0,
-     "visible": true,
-     "properties": [
-      {
-       "name": "facing",
-       "type": "string",
-       "value": "southWest"
-      }
-     ]
-    },
-    {
      "id": 19,
      "name": "desk",
-     "type": "spot",
+     "opacity": 1,
      "point": true,
-     "x": 48.0,
-     "y": 48.0,
-     "width": 0,
-     "height": 0,
-     "rotation": 0,
-     "visible": true,
      "properties": [
       {
        "name": "facing",
        "type": "string",
        "value": "northEast"
       }
-     ]
+     ],
+     "rotation": 0,
+     "type": "spot",
+     "visible": true,
+     "width": 0,
+     "x": 112.0,
+     "y": 208.0
     },
     {
+     "height": 0,
      "id": 20,
      "name": "coffee",
-     "type": "spot",
+     "opacity": 1,
      "point": true,
-     "x": 112.0,
-     "y": 48.0,
-     "width": 0,
-     "height": 0,
-     "rotation": 0,
-     "visible": true,
      "properties": [
       {
        "name": "facing",
        "type": "string",
        "value": "northEast"
       }
-     ]
-    },
-    {
-     "id": 21,
-     "name": "cabinet",
-     "type": "spot",
-     "point": true,
-     "x": 176.0,
-     "y": 144.0,
-     "width": 0,
-     "height": 0,
+     ],
      "rotation": 0,
-     "visible": true,
-     "properties": [
-      {
-       "name": "facing",
-       "type": "string",
-       "value": "northEast"
-      }
-     ]
-    },
-    {
-     "id": 22,
-     "name": "locker",
      "type": "spot",
-     "point": true,
-     "x": 48.0,
-     "y": 240.0,
+     "visible": true,
      "width": 0,
-     "height": 0,
-     "rotation": 0,
-     "visible": true,
-     "properties": [
-      {
-       "name": "facing",
-       "type": "string",
-       "value": "northWest"
-      }
-     ]
-    },
-    {
-     "id": 23,
-     "name": "board",
-     "type": "spot",
-     "point": true,
-     "x": 48.0,
-     "y": 176.0,
-     "width": 0,
-     "height": 0,
-     "rotation": 0,
-     "visible": true,
-     "properties": [
-      {
-       "name": "facing",
-       "type": "string",
-       "value": "northWest"
-      }
-     ]
-    },
-    {
-     "id": 24,
-     "name": "papers",
-     "type": "spot",
-     "point": true,
-     "x": 48.0,
-     "y": 80.0,
-     "width": 0,
-     "height": 0,
-     "rotation": 0,
-     "visible": true,
-     "properties": [
-      {
-       "name": "facing",
-       "type": "string",
-       "value": "northWest"
-      }
-     ]
-    },
-    {
-     "id": 25,
-     "name": "bookshelf",
-     "type": "spot",
-     "point": true,
-     "x": 48.0,
-     "y": 144.0,
-     "width": 0,
-     "height": 0,
-     "rotation": 0,
-     "visible": true,
-     "properties": [
-      {
-       "name": "facing",
-       "type": "string",
-       "value": "northWest"
-      }
-     ]
-    },
-    {
-     "id": 26,
-     "name": "window",
-     "type": "spot",
-     "point": true,
      "x": 80.0,
-     "y": 80.0,
-     "width": 0,
-     "height": 0,
-     "rotation": 0,
-     "visible": true,
-     "properties": [
-      {
-       "name": "facing",
-       "type": "string",
-       "value": "northWest"
-      }
-     ]
+     "y": 48.0
     },
     {
-     "id": 27,
-     "name": "plant",
-     "type": "spot",
-     "point": true,
-     "x": 48.0,
-     "y": 112.0,
-     "width": 0,
      "height": 0,
-     "rotation": 0,
-     "visible": true,
-     "properties": [
-      {
-       "name": "facing",
-       "type": "string",
-       "value": "northWest"
-      }
-     ]
-    },
-    {
-     "id": 28,
-     "name": "door",
-     "type": "spot",
-     "point": true,
-     "x": 208.0,
-     "y": 16.0,
-     "width": 0,
-     "height": 0,
-     "rotation": 0,
-     "visible": true,
-     "properties": [
-      {
-       "name": "facing",
-       "type": "string",
-       "value": "southWest"
-      }
-     ]
-    },
-    {
-     "id": 29,
-     "name": "visitor",
-     "type": "spot",
-     "point": true,
-     "x": 144.0,
-     "y": 80.0,
-     "width": 0,
-     "height": 0,
-     "rotation": 0,
-     "visible": true,
-     "properties": [
-      {
-       "name": "facing",
-       "type": "string",
-       "value": "southWest"
-      }
-     ]
-    },
-    {
      "id": 30,
      "name": "coffeeVisitor",
-     "type": "spot",
+     "opacity": 1,
      "point": true,
-     "x": 176.0,
-     "y": 48.0,
-     "width": 0,
-     "height": 0,
-     "rotation": 0,
-     "visible": true,
      "properties": [
       {
        "name": "facing",
        "type": "string",
        "value": "northWest"
       }
-     ]
+     ],
+     "rotation": 0,
+     "type": "spot",
+     "visible": true,
+     "width": 0,
+     "x": 176.0,
+     "y": 48.0
     },
     {
+     "height": 0,
+     "id": 24,
+     "name": "papers",
+     "opacity": 1,
+     "point": true,
+     "properties": [
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "northWest"
+      }
+     ],
+     "rotation": 0,
+     "type": "spot",
+     "visible": true,
+     "width": 0,
+     "x": 48.0,
+     "y": 112.0
+    },
+    {
+     "height": 0,
+     "id": 23,
+     "name": "board",
+     "opacity": 1,
+     "point": true,
+     "properties": [
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "northWest"
+      }
+     ],
+     "rotation": 0,
+     "type": "spot",
+     "visible": true,
+     "width": 0,
+     "x": 48.0,
+     "y": 144.0
+    },
+    {
+     "height": 0,
+     "id": 26,
+     "name": "window",
+     "opacity": 1,
+     "point": true,
+     "properties": [
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "northWest"
+      }
+     ],
+     "rotation": 0,
+     "type": "spot",
+     "visible": true,
+     "width": 0,
+     "x": 16.0,
+     "y": 48.0
+    },
+    {
+     "height": 0,
+     "id": 27,
+     "name": "plant",
+     "opacity": 1,
+     "point": true,
+     "properties": [
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "northWest"
+      }
+     ],
+     "rotation": 0,
+     "type": "spot",
+     "visible": true,
+     "width": 0,
+     "x": 48.0,
+     "y": 16.0
+    },
+    {
+     "height": 0,
+     "id": 28,
+     "name": "door",
+     "opacity": 1,
+     "point": true,
+     "properties": [
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "southWest"
+      }
+     ],
+     "rotation": 0,
+     "type": "spot",
+     "visible": true,
+     "width": 0,
+     "x": 208.0,
+     "y": 16.0
+    },
+    {
+     "height": 0,
+     "id": 29,
+     "name": "visitor",
+     "opacity": 1,
+     "point": true,
+     "properties": [
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "southWest"
+      }
+     ],
+     "rotation": 0,
+     "type": "spot",
+     "visible": true,
+     "width": 0,
+     "x": 144.0,
+     "y": 80.0
+    },
+    {
+     "height": 0,
+     "id": 32,
+     "name": "rug",
+     "opacity": 1,
+     "point": true,
+     "properties": [
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "southWest"
+      }
+     ],
+     "rotation": 0,
+     "type": "spot",
+     "visible": true,
+     "width": 0,
+     "x": 144.0,
+     "y": 144.0
+    },
+    {
+     "height": 0,
      "id": 31,
      "name": "front",
-     "type": "spot",
+     "opacity": 1,
      "point": true,
-     "x": 176.0,
-     "y": 176.0,
-     "width": 0,
-     "height": 0,
-     "rotation": 0,
-     "visible": true,
      "properties": [
       {
        "name": "facing",
        "type": "string",
        "value": "southEast"
       }
-     ]
+     ],
+     "rotation": 0,
+     "type": "spot",
+     "visible": true,
+     "width": 0,
+     "x": 176.0,
+     "y": 176.0
+    },
+    {
+     "height": 0,
+     "id": 33,
+     "name": "cabinet",
+     "opacity": 1,
+     "point": true,
+     "properties": [
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "northWest"
+      }
+     ],
+     "rotation": 0,
+     "type": "spot",
+     "visible": true,
+     "width": 0,
+     "x": 16.0,
+     "y": 144.0
+    },
+    {
+     "height": 0,
+     "id": 34,
+     "name": "locker",
+     "opacity": 1,
+     "point": true,
+     "properties": [
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "northEast"
+      }
+     ],
+     "rotation": 0,
+     "type": "spot",
+     "visible": true,
+     "width": 0,
+     "x": 144.0,
+     "y": 48.0
+    },
+    {
+     "height": 0,
+     "id": 35,
+     "name": "bookshelf",
+     "opacity": 1,
+     "point": true,
+     "properties": [
+      {
+       "name": "facing",
+       "type": "string",
+       "value": "northWest"
+      }
+     ],
+     "rotation": 0,
+     "type": "spot",
+     "visible": true,
+     "width": 0,
+     "x": 48.0,
+     "y": 208.0
     }
-   ]
+   ],
+   "opacity": 1,
+   "type": "objectgroup",
+   "visible": true,
+   "x": 0,
+   "y": 0
   }
  ],
  "nextlayerid": 6,
- "nextobjectid": 32
+ "nextobjectid": 36,
+ "orientation": "isometric",
+ "properties": [
+  {
+   "name": "canvasHeight",
+   "type": "int",
+   "value": 480
+  },
+  {
+   "name": "canvasOffsetX",
+   "type": "int",
+   "value": 16
+  },
+  {
+   "name": "canvasOffsetY",
+   "type": "int",
+   "value": 200
+  },
+  {
+   "name": "canvasWidth",
+   "type": "int",
+   "value": 544
+  }
+ ],
+ "renderorder": "right-down",
+ "tiledversion": "1.12.1",
+ "tileheight": 32,
+ "tilesets": [
+  {
+   "columns": 0,
+   "firstgid": 1,
+   "grid": {
+    "height": 1,
+    "orientation": "orthogonal",
+    "width": 1
+   },
+   "margin": 0,
+   "name": "floor",
+   "objectalignment": "bottom",
+   "spacing": 0,
+   "tilecount": 2,
+   "tileheight": 32,
+   "tiles": [
+    {
+     "id": 0,
+     "image": "../images/office/floor_a.png",
+     "imageheight": 32,
+     "imagewidth": 64
+    },
+    {
+     "id": 1,
+     "image": "../images/office/floor_b.png",
+     "imageheight": 32,
+     "imagewidth": 64
+    }
+   ],
+   "tilewidth": 64
+  },
+  {
+   "columns": 0,
+   "firstgid": 3,
+   "grid": {
+    "height": 1,
+    "orientation": "orthogonal",
+    "width": 1
+   },
+   "margin": 0,
+   "name": "props",
+   "objectalignment": "bottom",
+   "spacing": 0,
+   "tilecount": 17,
+   "tileheight": 174,
+   "tiles": [
+    {
+     "id": 0,
+     "image": "../images/office/window.png",
+     "imageheight": 139,
+     "imagewidth": 86
+    },
+    {
+     "id": 1,
+     "image": "../images/office/whiteboard.png",
+     "imageheight": 138,
+     "imagewidth": 112
+    },
+    {
+     "id": 2,
+     "image": "../images/office/clock.png",
+     "imageheight": 78,
+     "imagewidth": 52
+    },
+    {
+     "id": 3,
+     "image": "../images/office/door.png",
+     "imageheight": 174,
+     "imagewidth": 67
+    },
+    {
+     "id": 4,
+     "image": "../images/office/sanitizer.png",
+     "imageheight": 65,
+     "imagewidth": 34
+    },
+    {
+     "id": 5,
+     "image": "../images/office/wall_phone.png",
+     "imageheight": 71,
+     "imagewidth": 33
+    },
+    {
+     "id": 6,
+     "image": "../images/office/desk.png",
+     "imageheight": 101,
+     "imagewidth": 121
+    },
+    {
+     "id": 7,
+     "image": "../images/office/chair.png",
+     "imageheight": 98,
+     "imagewidth": 61
+    },
+    {
+     "id": 8,
+     "image": "../images/office/coffee_counter.png",
+     "imageheight": 108,
+     "imagewidth": 90
+    },
+    {
+     "id": 9,
+     "image": "../images/office/fridge.png",
+     "imageheight": 111,
+     "imagewidth": 69
+    },
+    {
+     "id": 10,
+     "image": "../images/office/shred_bin.png",
+     "imageheight": 104,
+     "imagewidth": 69
+    },
+    {
+     "id": 11,
+     "image": "../images/office/printer.png",
+     "imageheight": 104,
+     "imagewidth": 76
+    },
+    {
+     "id": 12,
+     "image": "../images/office/couch.png",
+     "imageheight": 104,
+     "imagewidth": 116
+    },
+    {
+     "id": 13,
+     "image": "../images/office/lockers.png",
+     "imageheight": 122,
+     "imagewidth": 104
+    },
+    {
+     "id": 14,
+     "image": "../images/office/snake_plant.png",
+     "imageheight": 113,
+     "imagewidth": 47
+    },
+    {
+     "id": 15,
+     "image": "../images/office/wow.png",
+     "imageheight": 122,
+     "imagewidth": 73
+    },
+    {
+     "id": 16,
+     "image": "../images/office/team_table.png",
+     "imageheight": 99,
+     "imagewidth": 116
+    }
+   ],
+   "tilewidth": 121
+  }
+ ],
+ "tilewidth": 64,
+ "type": "map",
+ "version": "1.10",
+ "width": 8
 }

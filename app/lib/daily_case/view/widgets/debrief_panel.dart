@@ -1,20 +1,22 @@
+import 'dart:async';
+
 import 'package:app/career/models/locker.dart';
 import 'package:app/career/view/career_panel.dart';
 import 'package:app/career/view/locker_sheet.dart';
 import 'package:app/daily_case/bloc/case_bloc.dart';
 import 'package:app/daily_case/models/case_models.dart';
 import 'package:app/daily_case/share/share_grid.dart';
+import 'package:app/ui/share/native_share.dart';
 import 'package:app/ui/text_styles.dart';
 import 'package:app/ui/tokens.dart';
 import 'package:app/ui/widgets/pixel_box.dart';
 import 'package:app/ui/widgets/pixel_button.dart';
 import 'package:app/ui/widgets/pixel_icon.dart';
 import 'package:app/ui/widgets/pixel_toast.dart';
-import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The end of the case: result label, diagnosis, score and hearts lost,
-/// the share grid with a copy button (kept high, it is the growth loop),
+/// the share grid with a share button (kept high, it is the growth loop),
 /// XP earned and the rank (or a promotion), new stamps and achievements,
 /// then the teaching pearl.
 class DebriefPanel extends StatelessWidget {
@@ -243,18 +245,24 @@ class _ShareCard extends StatelessWidget {
   final Debrief debrief;
   final DateTime? today;
 
-  Future<void> _copy(BuildContext context) async {
-    await Clipboard.setData(
-      ClipboardData(
-        text: ShareGrid.text(state, debrief, today ?? DateTime.now()),
-      ),
+  /// Opens the phone's share sheet, or copies where there is none.
+  Future<void> _share(BuildContext context) async {
+    final outcome = await NativeShare.share(
+      ShareGrid.text(state, debrief, today ?? DateTime.now()),
+      withGameLink: true,
     );
-    if (context.mounted) {
-      PixelToast.show(
-        context,
-        'Copied. Paste it in your group chat.',
-        icon: 'check',
-      );
+    if (!context.mounted) return;
+    switch (outcome) {
+      case ShareOutcome.copied:
+        PixelToast.show(
+          context,
+          'Copied. Paste it in your group chat.',
+          icon: 'check',
+        );
+      case ShareOutcome.failed:
+        PixelToast.show(context, 'Sharing didn’t work. Try again.');
+      case ShareOutcome.shared || ShareOutcome.dismissed:
+        break;
     }
   }
 
@@ -275,7 +283,7 @@ class _ShareCard extends StatelessWidget {
           key: const Key('share-button'),
           label: 'Share',
           icon: 'share',
-          onPressed: () => _copy(context),
+          onPressed: () => unawaited(_share(context)),
         ),
       ],
     ),
