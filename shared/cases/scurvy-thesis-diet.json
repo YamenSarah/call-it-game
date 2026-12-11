@@ -1,6 +1,6 @@
 {
   "id": "scurvy-thesis-diet",
-  "version": 2,
+  "version": 3,
   "status": "in_review",
   "specialty": "internal medicine",
   "difficulty": "zebra",
@@ -12,7 +12,7 @@
   "symptoms": [
     "blood"
   ],
-  "chiefComplaint": "24-year-old grad student whose diet since starting his thesis has been instant noodles, energy drinks and vibes, now with bleeding gums",
+  "chiefComplaint": "24-year-old grad student with bleeding gums and bruises he can't explain",
   "vitals": {
     "HR": "88",
     "BP": "116/72",
@@ -25,7 +25,7 @@
     {
       "type": "history",
       "label": "History",
-      "finding": "No fruit or vegetables in six months. Bruises easily; an old scar on his knee has reopened.",
+      "finding": "Since starting his thesis he lives on instant noodles, energy drinks and vibes. No fruit or vegetables in six months. Bruises easily; an old scar on his knee has reopened.",
       "keyClue": "No fruit or vegetables in six months"
     },
     {

@@ -1,6 +1,6 @@
 {
   "id": "mono-amoxicillin-rash",
-  "version": 2,
+  "version": 3,
   "status": "in_review",
   "specialty": "infectious disease",
   "difficulty": "horse",
@@ -13,7 +13,7 @@
     "throat",
     "rash"
   ],
-  "chiefComplaint": "18-year-old college freshman with a week of sore throat and exhaustion, and now a rash everywhere since urgent care gave him amoxicillin",
+  "chiefComplaint": "18-year-old college freshman with a week of sore throat, fever and exhaustion, and now a rash all over",
   "vitals": {
     "HR": "102",
     "BP": "118/70",
@@ -26,7 +26,7 @@
     {
       "type": "history",
       "label": "History",
-      "finding": "Three weeks into college, \"a lot of welcome parties.\" Too tired to make his 9 a.m. class (or his 11 a.m.).",
+      "finding": "Urgent care gave him amoxicillin two days ago; the rash came the next day. Three weeks into college, \"a lot of welcome parties.\" Too tired to make his 9 a.m. class (or his 11 a.m.).",
       "keyClue": "a lot of welcome parties"
     },
     {

@@ -1,6 +1,6 @@
 {
   "id": "cat-scratch-disease-kitten",
-  "version": 2,
+  "version": 3,
   "status": "in_review",
   "specialty": "infectious disease",
   "difficulty": "zebra",
@@ -12,7 +12,7 @@
   "symptoms": [
     "fever"
   ],
-  "chiefComplaint": "27-year-old woman with a sore lump in her armpit a month after adopting a very enthusiastic kitten",
+  "chiefComplaint": "27-year-old woman with a sore lump in her armpit and low fevers for two weeks",
   "vitals": {
     "HR": "84",
     "BP": "116/72",
@@ -25,7 +25,7 @@
     {
       "type": "history",
       "label": "History",
-      "finding": "The kitten scratches her arms daily. A small bump came up on her right forearm two weeks ago. Low fevers and tired.",
+      "finding": "Adopted a very enthusiastic kitten a month ago; it scratches her arms daily. A small bump came up on her right forearm two weeks ago. Tired.",
       "keyClue": "scratches her arms daily"
     },
     {

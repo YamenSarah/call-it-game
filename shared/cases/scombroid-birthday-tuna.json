@@ -1,6 +1,6 @@
 {
   "id": "scombroid-birthday-tuna",
-  "version": 2,
+  "version": 3,
   "status": "in_review",
   "specialty": "emergency medicine",
   "difficulty": "zebra",
@@ -12,7 +12,7 @@
   "symptoms": [
     "rash"
   ],
-  "chiefComplaint": "30-year-old woman who, with three friends, turned bright red 20 minutes into her own birthday dinner",
+  "chiefComplaint": "30-year-old woman who turned bright red and itchy 20 minutes into her own birthday dinner",
   "vitals": {
     "HR": "112",
     "BP": "104/66",

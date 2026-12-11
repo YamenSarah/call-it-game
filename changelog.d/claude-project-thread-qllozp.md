@@ -18,3 +18,11 @@
   count.
 - **All 33 cases bumped a version** for the new `decidingChecks` field, which needs the
   physician reviewer's sign-off along with the rest of each case.
+- **Harder openers on 21 cases.** A physician tester named the first cases from the chief
+  complaint alone, so openers now give age, sex, the main symptom and timing, but no
+  pathognomonic detail. The giveaway clues moved onto the History or Exam card, where they cost a
+  card: rainbow halos (glaucoma), the tearing pain to the back and the arm blood-pressure gap
+  (aortic dissection), migrating pain (appendicitis), the cabin gas heater (carbon monoxide), the
+  kitten, the throat spray, amoxicillin before the rash, rusty sputum, the thunderclap onset and
+  others. A few symptom bubbles that pointed at the answer (eye, kidney) were changed. Each edited
+  case got a version bump and stays in physician review.

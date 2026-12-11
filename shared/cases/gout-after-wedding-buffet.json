@@ -1,6 +1,6 @@
 {
   "id": "gout-after-wedding-buffet",
-  "version": 2,
+  "version": 3,
   "status": "in_review",
   "specialty": "rheumatology",
   "difficulty": "horse",
@@ -12,7 +12,7 @@
   "symptoms": [
     "bone"
   ],
-  "chiefComplaint": "52-year-old man who woke at 3 a.m. after his nephew's wedding buffet because the bedsheet touching his big toe was unbearable",
+  "chiefComplaint": "52-year-old man who woke at 3 a.m. with a hot, swollen, painful foot the night after his nephew's wedding",
   "vitals": {
     "HR": "92",
     "BP": "148/92",

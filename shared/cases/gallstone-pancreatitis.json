@@ -1,6 +1,6 @@
 {
   "id": "gallstone-pancreatitis",
-  "version": 2,
+  "version": 3,
   "status": "in_review",
   "specialty": "gastroenterology",
   "difficulty": "horse",
@@ -12,7 +12,7 @@
   "symptoms": [
     "stomach"
   ],
-  "chiefComplaint": "48-year-old woman with severe upper belly pain boring through to her back since last night",
+  "chiefComplaint": "48-year-old woman with severe upper belly pain and vomiting since last night",
   "vitals": {
     "HR": "112",
     "BP": "124/80",
@@ -25,7 +25,7 @@
     {
       "type": "history",
       "label": "History",
-      "finding": "Several past bouts of right upper pain after fatty meals. Drinks alcohol rarely.",
+      "finding": "The pain bores through to her back. Several past bouts of right upper pain after fatty meals. Drinks alcohol rarely.",
       "keyClue": "right upper pain after fatty meals"
     },
     {

@@ -1,6 +1,6 @@
 {
   "id": "pheochromocytoma",
-  "version": 2,
+  "version": 3,
   "status": "in_review",
   "specialty": "endocrinology",
   "difficulty": "zebra",
@@ -9,11 +9,8 @@
     "sex": "male"
   },
   "patientLook": "man_glasses",
-  "symptoms": [
-    "headache",
-    "heart"
-  ],
-  "chiefComplaint": "41-year-old man with six months of spells of pounding headache, sweating and a racing heart",
+  "symptoms": ["heart"],
+  "chiefComplaint": "41-year-old man sent in by his GP because his blood pressure won't come down",
   "vitals": {
     "HR": "112",
     "BP": "214/118",
@@ -26,7 +23,7 @@
     {
       "type": "history",
       "label": "History",
-      "finding": "Spells last 10 to 20 minutes and can start when he bends or strains. Blood pressure still high on three medicines.",
+      "finding": "Six months of spells of pounding headache, sweating and a racing heart. Spells last 10 to 20 minutes and can start when he bends or strains. Blood pressure still high on three medicines.",
       "keyClue": "Spells last 10 to 20 minutes"
     },
     {
