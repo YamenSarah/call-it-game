@@ -181,7 +181,7 @@
     },
     {
      "gid": 8,
-     "height": 39.6666666666667,
+     "height": 71,
      "id": 6,
      "name": "wall_phone",
      "opacity": 1,
@@ -195,7 +195,7 @@
      "rotation": 0,
      "type": "wall_decor",
      "visible": true,
-     "width": 15.6666666666667,
+     "width": 33,
      "x": 100,
      "y": -62.6666666666667
     }
