@@ -1,5 +1,11 @@
 import { randomUUID } from 'node:crypto';
-import type { Case, CardType } from '../cases/caseSchema.js';
+import {
+  type Case,
+  type CardType,
+  modeOf,
+  type OrderResult,
+  orderResult,
+} from '../cases/caseSchema.js';
 import type { CaseStore } from '../cases/caseStore.js';
 import { variantOf } from '../cases/variant.js';
 import {
@@ -10,7 +16,10 @@ import {
   resultLabel,
   score,
   type Verdict,
+  withinBudget,
+  workupCost,
 } from '../cases/scoring.js';
+import { workupCatalog } from '../cases/workupCatalog.js';
 import type { PlayRecord, Store } from '../db/store.js';
 import { diagnoses } from '../diagnoses/diagnosisList.js';
 import { careerFor, xpOf, type Career } from './career.js';
@@ -27,8 +36,17 @@ export interface Debrief {
   solved: boolean;
   /** Solved before any deciding check was flipped: half points. */
   luckyGuess: boolean;
-  /** The cards that would have settled it, by their card labels ("ECG"). */
+  /**
+   * What would have settled it: card labels ("ECG") in flip mode, item
+   * labels ("CT abdomen") in pick mode.
+   */
   decidingChecks: { type: CardType; label: string }[];
+  /** Pick mode: differentials the player's workup didn't rule out. */
+  notRuledOut: string[];
+  /** Pick mode: labels of ordered items the case didn't need. */
+  notNeeded: string[];
+  /** Pick mode: workup minutes used. */
+  minutes?: number;
   /** XP this case added: its score. */
   xpGained: number;
   /** The career after this case. */
@@ -47,8 +65,10 @@ export interface CallOutcome {
 
 /** Where the player is in today's case, so a reload resumes instead of restarting. */
 export interface Progress {
-  /** Cards flipped so far, in the order they were flipped. */
+  /** Flip mode: cards flipped so far, in the order they were flipped. */
   flipped: CardType[];
+  /** Pick mode: items ordered so far, in order, with their results. */
+  orders: OrderResult[];
   wrong: number;
   nearMisses: number;
   finished: boolean;
@@ -135,14 +155,15 @@ export class PlayService {
     const caseData = await this.cases.get(play.caseId);
     if (!caseData) throw new PlayError(404, 'Unknown case');
     const debrief = await this.debriefOf(play, caseData);
-    return { caseData, play, progress: progressOf(play, debrief) };
+    return { caseData, play, progress: progressOf(play, caseData, debrief) };
   }
 
   async call(
     playerId: string | undefined,
     playId: string,
     answer: string,
-    flipped: CardType[],
+    /** Flip mode: cards flipped. Pick mode: item ids ordered. */
+    flipped: readonly string[],
   ): Promise<CallOutcome> {
     let play = await this.ownPlay(playerId, playId);
     for (let attempt = 0; ; attempt++) {
@@ -151,12 +172,15 @@ export class PlayService {
       if (!caseData) throw new PlayError(404, 'Unknown case');
 
       const verdict = judgeAnswer(caseData, answer, diagnoses);
-      // Only this case's cards, and no more than it has tokens for.
-      const allowed = new Set(caseData.cards.map((card) => card.type));
       const variant = variantOf(caseData, play.date);
-      const cards = union(play.cards, flipped)
-        .filter((card) => allowed.has(card))
-        .slice(0, variant.tokens);
+      // Only this case's cards or the catalog's items, and no more than its
+      // tokens or minutes allow.
+      const cards =
+        modeOf(caseData) === 'pick'
+          ? withinBudget(play.cards, flipped, variant.budget)
+          : union(play.cards, flipped)
+              .filter((card) => (caseData.cards ?? []).some(({ type }) => type === card))
+              .slice(0, variant.tokens);
       const next: PlayRecord = { ...play, cards };
       if (verdict === 'wrong') next.wrong += 1;
       if (verdict === 'nearMiss') next.nearMisses += 1;
@@ -167,14 +191,18 @@ export class PlayService {
         // A right call before any deciding check is a lucky guess.
         const luckyGuess = verdict === 'correct' && !isConfirmed(caseData, next.cards);
         const raw = score({
-          flipped: next.cards.length,
+          cost: workupCost(caseData, next.cards),
           wrong: next.wrong,
           nearMisses: next.nearMisses,
           confirmed: !luckyGuess,
         });
         next.finishedAt = this.now();
         next.solved = verdict === 'correct';
-        next.flipped = next.cards.length;
+        // Cards used: in pick mode, the cards anything was ordered from.
+        next.flipped =
+          modeOf(caseData) === 'pick'
+            ? new Set(next.cards.map((id) => workupCatalog.get(id)?.card)).size
+            : next.cards.length;
         // Zebra Friday pays 1.5x; the label still reads the raw score.
         next.score = Math.round(raw * variant.multiplier);
         next.label = resultLabel(raw, { luckyGuess });
@@ -205,13 +233,14 @@ export class PlayService {
     playerId: string | undefined,
     playId: string,
     card: CardType,
-  ): Promise<{ flipped: CardType[] }> {
+  ): Promise<{ flipped: string[] }> {
     for (let attempt = 0; attempt < 3; attempt++) {
       const play = await this.ownPlay(playerId, playId);
       if (play.finishedAt) throw new PlayError(409, 'This case is already over');
       if (play.cards.includes(card)) return { flipped: play.cards };
       const caseData = await this.cases.get(play.caseId);
       if (!caseData) throw new PlayError(404, 'Unknown case');
+      if (modeOf(caseData) === 'pick') throw new PlayError(409, 'This case has no cards to flip');
       if (play.cards.length >= variantOf(caseData, play.date).tokens) {
         throw new PlayError(409, 'No tokens left');
       }
@@ -219,6 +248,40 @@ export class PlayService {
       if (saved) return { flipped: saved.cards };
     }
     throw new PlayError(409, 'The case changed while flipping; try again');
+  }
+
+  /**
+   * Orders workup items in a pick-mode case and returns their results.
+   * Items already ordered are not charged again; an order that would pass
+   * the case's minutes is refused whole.
+   */
+  async order(
+    playerId: string | undefined,
+    playId: string,
+    items: readonly string[],
+  ): Promise<{ orders: OrderResult[]; minutes: number }> {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const play = await this.ownPlay(playerId, playId);
+      if (play.finishedAt) throw new PlayError(409, 'This case is already over');
+      const caseData = await this.cases.get(play.caseId);
+      if (!caseData) throw new PlayError(404, 'Unknown case');
+      if (modeOf(caseData) !== 'pick') throw new PlayError(409, 'This case has no orders');
+      const unknown = items.find((id) => !workupCatalog.has(id));
+      if (unknown) throw new PlayError(400, `Unknown workup item ${unknown}`);
+      const fresh = [...new Set(items)].filter((id) => !play.cards.includes(id));
+      const cards = [...play.cards, ...fresh];
+      if (workupCost(caseData, cards) > variantOf(caseData, play.date).budget) {
+        throw new PlayError(409, 'Not enough time left for that');
+      }
+      const saved = fresh.length === 0 ? play : await this.store.savePlay({ ...play, cards });
+      if (saved) {
+        return {
+          orders: orderedItems(saved.cards).map((id) => orderResult(caseData, id)),
+          minutes: workupCost(caseData, saved.cards),
+        };
+      }
+    }
+    throw new PlayError(409, 'The case changed while ordering; try again');
   }
 
   /** The player's own play; someone else's looks the same as a missing one. */
@@ -281,9 +344,7 @@ export class PlayService {
       label: play.label ?? resultLabel(points),
       solved: play.solved ?? false,
       luckyGuess: play.label === LUCKY_GUESS,
-      decidingChecks: caseData.cards
-        .filter((card) => caseData.decidingChecks.includes(card.type))
-        .map(({ type, label }) => ({ type, label })),
+      ...workupDebrief(caseData, play.cards),
       xpGained: Math.max(0, points),
       career: after,
       rankUp: after.rank.id !== careerFor(before).rank.id,
@@ -325,8 +386,13 @@ function isRealDate(date: string): boolean {
   return !Number.isNaN(day) && new Date(day * 86_400_000).toISOString().slice(0, 10) === date;
 }
 
+/** The catalog items among a play's cards; anything else (an old card type) is skipped. */
+function orderedItems(cards: readonly string[]): string[] {
+  return cards.filter((id) => workupCatalog.has(id));
+}
+
 /** [a] then whatever of [b] it lacks, in order. */
-function union(a: readonly CardType[], b: readonly CardType[]): CardType[] {
+function union(a: readonly string[], b: readonly string[]): string[] {
   return [...new Set([...a, ...b])];
 }
 
@@ -341,9 +407,42 @@ function bestStreakOf(plays: readonly PlayRecord[]): number {
     : 0;
 }
 
-function progressOf(play: PlayRecord, debrief: Debrief | undefined): Progress {
+/** The debrief's workup lines: what would have settled it, and what the workup missed or wasted. */
+function workupDebrief(
+  caseData: Case,
+  cards: readonly string[],
+): Pick<Debrief, 'decidingChecks' | 'notRuledOut' | 'notNeeded' | 'minutes'> {
+  const workup = caseData.workup;
+  if (!workup) {
+    const checks = caseData.decidingChecks ?? [];
+    return {
+      decidingChecks: (caseData.cards ?? [])
+        .filter((card) => checks.includes(card.type))
+        .map(({ type, label }) => ({ type, label })),
+      notRuledOut: [],
+      notNeeded: [],
+    };
+  }
+  const item = (id: string) => orderResult(caseData, id);
+  const ordered = orderedItems(cards);
   return {
-    flipped: play.cards,
+    decidingChecks: workup.decidingChecks.map((id) => ({
+      type: item(id).card,
+      label: item(id).label,
+    })),
+    notRuledOut: workup.differentials
+      .filter((differential) => !differential.ruledOutBy.some((id) => ordered.includes(id)))
+      .map((differential) => differential.name),
+    notNeeded: ordered.filter((id) => !workup.helpful.includes(id)).map((id) => item(id).label),
+    minutes: workupCost(caseData, ordered),
+  };
+}
+
+function progressOf(play: PlayRecord, caseData: Case, debrief: Debrief | undefined): Progress {
+  const pick = modeOf(caseData) === 'pick';
+  return {
+    flipped: pick ? [] : (play.cards as CardType[]),
+    orders: pick ? orderedItems(play.cards).map((id) => orderResult(caseData, id)) : [],
     wrong: play.wrong,
     nearMisses: play.nearMisses,
     finished: play.finishedAt !== null,

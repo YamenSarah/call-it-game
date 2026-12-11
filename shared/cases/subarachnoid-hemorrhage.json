@@ -1,6 +1,6 @@
 {
   "id": "subarachnoid-hemorrhage",
-  "version": 3,
+  "version": 4,
   "status": "in_review",
   "specialty": "neurology",
   "difficulty": "horse",
@@ -9,9 +9,7 @@
     "sex": "female"
   },
   "patientLook": "woman_bob",
-  "symptoms": [
-    "headache"
-  ],
+  "symptoms": ["headache"],
   "chiefComplaint": "45-year-old woman with a severe headache and vomiting that started while lifting a box",
   "vitals": {
     "HR": "88",
@@ -20,40 +18,53 @@
     "SpO2": "98%",
     "T": "37.0"
   },
-  "tokens": 5,
-  "cards": [
-    {
-      "type": "history",
-      "label": "History",
-      "finding": "Worst headache of her life, at full strength within a minute. Vomited twice. Smokes 20 a day. Her mother died of a 'bleed on the brain'.",
-      "keyClue": "Worst headache of her life"
+  "workup": {
+    "results": {
+      "history.onset": "Worst headache of her life, at full strength within a minute, while lifting a box.",
+      "history.symptoms": "Vomited twice. Light hurts her eyes. No fever.",
+      "history.previous": "Never had a headache like this.",
+      "history.social": "Smokes 20 a day. Drinks a little at weekends.",
+      "history.family": "Her mother died of a 'bleed on the brain'.",
+      "exam.general": "Drowsy but follows commands. Lies still with the lights off.",
+      "exam.neck": "Stiff neck: she can't bring her chin to her chest.",
+      "exam.neuro": "Drowsy but oriented. Pupils equal, normal speech, no weakness in the limbs.",
+      "imaging.ct_head": "Blood in the basal cisterns and both Sylvian fissures.",
+      "imaging.cta_head": "7 mm aneurysm at the anterior communicating artery.",
+      "imaging.mri_brain": "Blood in the basal cisterns and both Sylvian fissures.",
+      "test.lumbar_puncture": "Blood-stained fluid in all four tubes, still yellow after spinning (xanthochromia).",
+      "test.ecg": "Sinus rhythm at 88. No ST changes."
     },
-    {
-      "type": "exam",
-      "label": "Exam",
-      "finding": "Stiff neck. Drowsy but follows commands. No weakness in the limbs.",
-      "keyClue": "Stiff neck"
-    },
-    {
-      "type": "labs",
-      "label": "Labs",
-      "finding": "Blood count, clotting and electrolytes all normal.",
-      "keyClue": "clotting and electrolytes all normal"
-    },
-    {
-      "type": "imaging",
-      "label": "CT head",
-      "finding": "Blood in the basal cisterns and both Sylvian fissures.",
-      "keyClue": "Blood in the basal cisterns"
-    },
-    {
-      "type": "test",
-      "label": "CT angiogram",
-      "finding": "7 mm aneurysm at the anterior communicating artery.",
-      "keyClue": "7 mm aneurysm"
-    }
-  ],
-  "decidingChecks": ["imaging"],
+    "helpful": [
+      "history.onset",
+      "history.symptoms",
+      "history.previous",
+      "history.family",
+      "exam.general",
+      "exam.neck",
+      "exam.neuro",
+      "labs.cbc",
+      "labs.coags",
+      "imaging.ct_head",
+      "imaging.cta_head",
+      "test.lumbar_puncture",
+      "imaging.mri_brain"
+    ],
+    "decidingChecks": ["imaging.ct_head", "test.lumbar_puncture"],
+    "differentials": [
+      {
+        "name": "Meningitis",
+        "ruledOutBy": ["test.lumbar_puncture", "imaging.ct_head"]
+      },
+      {
+        "name": "Migraine",
+        "ruledOutBy": ["imaging.ct_head", "test.lumbar_puncture"]
+      },
+      {
+        "name": "Stroke",
+        "ruledOutBy": ["imaging.ct_head", "imaging.mri_brain"]
+      }
+    ]
+  },
   "answers": {
     "accepted": [
       "subarachnoid hemorrhage",

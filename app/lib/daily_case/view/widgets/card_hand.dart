@@ -2,6 +2,7 @@ import 'package:app/audio/sound_player.dart';
 import 'package:app/daily_case/bloc/case_bloc.dart';
 import 'package:app/daily_case/models/case_models.dart';
 import 'package:app/daily_case/view/widgets/card_art.dart';
+import 'package:app/daily_case/view/widgets/order_sheet.dart';
 import 'package:app/ui/text_styles.dart';
 import 'package:app/ui/tokens.dart';
 import 'package:app/ui/widgets/pixel_box.dart';
@@ -10,7 +11,8 @@ import 'package:app/ui/widgets/pixel_pressable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The hand of five workup cards. One gesture: tap a card.
+/// The hand of five workup cards. One gesture: tap a card. In flip mode it
+/// turns over; in pick mode it opens that card's order sheet.
 class CardHand extends StatelessWidget {
   const new({required this.state, super.key});
 
@@ -27,12 +29,21 @@ class CardHand extends StatelessWidget {
             Expanded(
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 3),
-                child: _WorkupCardButton(
-                  card: card,
-                  flipped: state.isFlipped(card.type),
-                  canPlay:
-                      state.tokens > 0 && state.status == CaseStatus.playing,
-                ),
+                child: state.isPick
+                    ? _WorkupCardButton(
+                        card: card,
+                        flipped: false,
+                        canPlay: state.status == CaseStatus.playing,
+                        orders: state.ordersFor(card.type).length,
+                        onPlay: () => OrderSheet.show(context, card),
+                      )
+                    : _WorkupCardButton(
+                        card: card,
+                        flipped: state.isFlipped(card.type),
+                        canPlay:
+                            state.tokens > 0 &&
+                            state.status == CaseStatus.playing,
+                      ),
               ),
             ),
         ],
@@ -42,11 +53,23 @@ class CardHand extends StatelessWidget {
 }
 
 class _WorkupCardButton extends StatelessWidget {
-  const new({required this.card, required this.flipped, required this.canPlay});
+  const new({
+    required this.card,
+    required this.flipped,
+    required this.canPlay,
+    this.orders,
+    this.onPlay,
+  });
 
   final WorkupCard card;
   final bool flipped;
   final bool canPlay;
+
+  /// Pick mode: how many items this card has ordered.
+  final int? orders;
+
+  /// Pick mode: opens the order sheet instead of flipping.
+  final VoidCallback? onPlay;
 
   static const int _depth = 2;
 
@@ -78,17 +101,29 @@ class _WorkupCardButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final playable = !flipped && canPlay;
     const lift = _depth * kPixel;
-    void play() => context.read<CaseBloc>().add(CardPlayed(card.type));
+    void play() {
+      if (onPlay case final open?) {
+        open();
+      } else {
+        context.read<CaseBloc>().add(CardPlayed(card.type));
+      }
+    }
+
+    final count = orders ?? 0;
     return Semantics(
       button: true,
       enabled: playable,
-      label: flipped ? '${card.label}, played' : 'Play ${card.label}',
+      label: flipped
+          ? '${card.label}, played'
+          : orders != null
+          ? 'Open ${card.label}${count > 0 ? ', $count ordered' : ''}'
+          : 'Play ${card.label}',
       excludeSemantics: true,
       onTap: playable ? play : null,
       child: PixelPressable(
         key: Key('card-${card.type.name}'),
         onTap: playable ? play : null,
-        sound: Sfx.cardFlip,
+        sound: onPlay != null ? Sfx.tap : Sfx.cardFlip,
         builder: (context, {required pressed}) {
           final down = flipped || pressed;
           return CustomPaint(
@@ -109,9 +144,22 @@ class _WorkupCardButton extends StatelessWidget {
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    PixelIcon(
-                      flipped ? 'check' : card.type.icon,
-                      opacity: flipped ? 0.7 : 1,
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        PixelIcon(
+                          flipped ? 'check' : card.type.icon,
+                          opacity: flipped ? 0.7 : 1,
+                        ),
+                        if (count > 0)
+                          Text(
+                            '$count',
+                            key: Key('card-${card.type.name}-count'),
+                            style: GameText.numberSmall.copyWith(
+                              color: Palette.ink,
+                            ),
+                          ),
+                      ],
                     ),
                     const SizedBox(height: 2),
                     Text(

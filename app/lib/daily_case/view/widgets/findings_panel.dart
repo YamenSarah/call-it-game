@@ -26,7 +26,8 @@ class _FindingsPanelState extends State<FindingsPanel> {
   void didUpdateWidget(FindingsPanel oldWidget) {
     super.didUpdateWidget(oldWidget);
     // A new finding goes at the bottom: bring it into view.
-    if (widget.state.flipped.length > oldWidget.state.flipped.length) {
+    if (widget.state.flipped.length > oldWidget.state.flipped.length ||
+        widget.state.orders.length > oldWidget.state.orders.length) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!_scroll.hasClients) return;
         final end = _scroll.position.maxScrollExtent;
@@ -77,50 +78,76 @@ class _FindingsPanelState extends State<FindingsPanel> {
                   PixelChip(label: entry.key, value: entry.value),
               ],
             ),
-            if (state.flipped.isEmpty)
+            if (state.isPick)
+              for (final order in state.orders)
+                _Finding(
+                  key: Key('finding-${order.item}'),
+                  icon: order.card.icon,
+                  label: order.label,
+                  text: order.result,
+                ),
+            if (state.isPick ? state.orders.isEmpty : state.flipped.isEmpty)
               Padding(
                 padding: const EdgeInsets.only(top: Space.m),
                 child: Text(
-                  'Play a card to start the workup, or call it now.',
+                  state.isPick
+                      ? 'Open a card to ask, examine or order tests, or call '
+                            'it now.'
+                      : 'Play a card to start the workup, or call it now.',
                   key: const Key('findings-hint'),
                   style: GameText.body.onPaperSoft,
                 ),
               ),
-            for (final type in state.flipped)
-              Padding(
-                padding: const EdgeInsets.only(top: Space.m),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    PixelIcon(type.icon, scale: 1),
-                    const SizedBox(width: Space.s),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            caseView.cards
-                                .firstWhere((card) => card.type == type)
-                                .label
-                                .toUpperCase(),
-                            style: GameText.label.onPaperSoft,
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            caseView.cards
-                                .firstWhere((card) => card.type == type)
-                                .finding,
-                            style: GameText.body.onPaper,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+            if (!state.isPick)
+              for (final type in state.flipped)
+                if (caseView.cards
+                        .where((card) => card.type == type)
+                        .firstOrNull
+                    case final card?)
+                  _Finding(
+                    icon: type.icon,
+                    label: card.label,
+                    text: card.finding,
+                  ),
           ],
         ),
       ),
     );
   }
+}
+
+/// One finding in the chart: its card icon, what it was, what it showed.
+class _Finding extends StatelessWidget {
+  const new({
+    required this.icon,
+    required this.label,
+    required this.text,
+    super.key,
+  });
+
+  final String icon;
+  final String label;
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: Space.m),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        PixelIcon(icon, scale: 1),
+        const SizedBox(width: Space.s),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(label.toUpperCase(), style: GameText.label.onPaperSoft),
+              const SizedBox(height: 2),
+              Text(text, style: GameText.body.onPaper),
+            ],
+          ),
+        ),
+      ],
+    ),
+  );
 }

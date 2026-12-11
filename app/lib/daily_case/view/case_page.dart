@@ -177,7 +177,13 @@ class _Controls extends StatelessWidget {
                 ),
               ),
               if (!over) ...[
-                TokenMeter(key: const Key('tokens'), tokens: state.tokens),
+                if (state.isPick)
+                  ClockMeter(
+                    key: const Key('clock'),
+                    minutes: state.minutesLeft,
+                  )
+                else
+                  TokenMeter(key: const Key('tokens'), tokens: state.tokens),
                 const SizedBox(width: Space.m),
               ],
               HeartMeter(

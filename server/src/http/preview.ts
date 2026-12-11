@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import express, { type NextFunction, type Request, type Response } from 'express';
 import { z } from 'zod';
-import { cardTypes, type Case, toCaseView } from '../cases/caseSchema.js';
+import { type Case, toCaseView } from '../cases/caseSchema.js';
 import type { CaseStore } from '../cases/caseStore.js';
 import { MemoryStore } from '../db/memoryStore.js';
 import { PlayError, PlayService, type Progress } from '../plays/playService.js';
@@ -15,6 +15,7 @@ import { PlayError, PlayService, type Progress } from '../plays/playService.js';
  * - GET  /preview                         an HTML index of the cases, each linking to /?case=<id>
  * - GET  /api/preview/cases/:id           a fresh play of that case (the app's fetchToday)
  * - POST /api/preview/plays/:playId/call  judges a call, exactly like the daily case
+ * - POST /api/preview/plays/:playId/order orders workup items in a pick-mode case
  *
  * Production never mounts this router, so unreviewed cases are never served there.
  */
@@ -26,8 +27,11 @@ const PREVIEW_PLAYER = 'preview';
 
 const callBody = z.object({
   answer: z.string().trim().min(1).max(200),
-  flipped: z.array(z.enum(cardTypes)).max(cardTypes.length),
+  /** Flip mode: card types flipped. Pick mode: catalog item ids ordered. */
+  flipped: z.array(z.string().max(40)).max(80),
 });
+
+const orderBody = z.object({ items: z.array(z.string().max(40)).min(1).max(20) });
 
 /** True when the environment turns the preview on. */
 export function previewEnabled(env: NodeJS.ProcessEnv = process.env): boolean {
@@ -95,7 +99,13 @@ export function previewRouter(all: Case[]): express.Router {
       res.json({
         // The play's "date" is its id, so a preview always plays the daily rules.
         ...toCaseView(caseData, id, id),
-        progress: { flipped: [], wrong: 0, nearMisses: 0, finished: false } satisfies Progress,
+        progress: {
+          flipped: [],
+          orders: [],
+          wrong: 0,
+          nearMisses: 0,
+          finished: false,
+        } satisfies Progress,
         preview: true,
       });
     })().catch(next);
@@ -110,6 +120,18 @@ export function previewRouter(all: Case[]): express.Router {
       }
       const playerId = player ? await player : PREVIEW_PLAYER;
       res.json(await plays.call(playerId, req.params.playId, body.data.answer, body.data.flipped));
+    })().catch(next);
+  });
+
+  router.post('/plays/:playId/order', (req, res, next) => {
+    void (async () => {
+      const body = orderBody.safeParse(req.body);
+      if (!body.success) {
+        res.status(400).json({ error: body.error.issues[0]?.message ?? 'Bad request' });
+        return;
+      }
+      const playerId = player ? await player : PREVIEW_PLAYER;
+      res.json(await plays.order(playerId, req.params.playId, body.data.items));
     })().catch(next);
   });
 

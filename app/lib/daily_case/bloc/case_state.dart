@@ -17,6 +17,9 @@ final class CaseState extends Equatable {
     this.calls = const [],
     this.debrief,
     this.earlierNearMisses = 0,
+    this.orders = const [],
+    this.ordering = false,
+    this.orderFailed = false,
   });
 
   final CaseStatus status;
@@ -35,6 +38,29 @@ final class CaseState extends Equatable {
 
   /// Near misses called before a reload, which [calls] no longer lists.
   final int earlierNearMisses;
+
+  /// Pick mode: items ordered so far, in order, with their results.
+  final List<OrderResult> orders;
+
+  /// Pick mode: an order is on its way to the server.
+  final bool ordering;
+
+  /// Pick mode: the last order didn't reach the server.
+  final bool orderFailed;
+
+  bool get isPick => caseView?.isPick ?? false;
+
+  /// Pick mode: minutes the orders took.
+  int get minutesUsed => orders.fold(0, (sum, order) => sum + order.minutes);
+
+  /// Pick mode: minutes left for more orders.
+  int get minutesLeft => math.max(0, (caseView?.budget ?? 0) - minutesUsed);
+
+  bool isOrdered(String item) => orders.any((order) => order.item == item);
+
+  /// The orders under one card, in order.
+  List<OrderResult> ordersFor(CardType card) =>
+      orders.where((order) => order.card == card).toList();
 
   bool isFlipped(CardType type) => flipped.contains(type);
 
@@ -57,6 +83,9 @@ final class CaseState extends Equatable {
     CallVerdict? lastVerdict,
     List<CallAttempt>? calls,
     Debrief? debrief,
+    List<OrderResult>? orders,
+    bool? ordering,
+    bool? orderFailed,
   }) => CaseState(
     status: status ?? this.status,
     caseView: caseView ?? this.caseView,
@@ -68,6 +97,9 @@ final class CaseState extends Equatable {
     calls: calls ?? this.calls,
     debrief: debrief ?? this.debrief,
     earlierNearMisses: earlierNearMisses,
+    orders: orders ?? this.orders,
+    ordering: ordering ?? this.ordering,
+    orderFailed: orderFailed ?? this.orderFailed,
   );
 
   @override
@@ -82,5 +114,8 @@ final class CaseState extends Equatable {
     calls,
     debrief,
     earlierNearMisses,
+    orders,
+    ordering,
+    orderFailed,
   ];
 }

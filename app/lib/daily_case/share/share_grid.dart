@@ -4,8 +4,10 @@ import 'package:app/daily_case/models/case_models.dart';
 
 /// The Wordle-style text grid a player pastes into a group chat (GDD
 /// "Sharing"): one square per workup card in the fixed [CardType] order,
-/// orange if flipped and dark if skipped, then hearts left, score and result
-/// label. It never names the diagnosis.
+/// orange if flipped (or, in pick mode, if anything was ordered from it)
+/// and dark if skipped, the workup minutes in pick mode, then hearts left,
+/// score and result label. It never names the diagnosis or what was
+/// ordered.
 abstract final class ShareGrid {
   static const String flippedSquare = '🟧';
   static const String skippedSquare = '⬛';
@@ -41,7 +43,8 @@ abstract final class ShareGrid {
 
   /// The grid without the header: what the debrief previews.
   static String grid(CaseState state, Debrief debrief) =>
-      '${cards(state.flipped)}\n'
+      '${cards(state.flipped)}'
+      '${debrief.minutes != null ? ' · ${debrief.minutes} min' : ''}\n'
       '${hearts(state.hearts)} ${debrief.score} · ${debrief.label}';
 
   /// The full text copied to the clipboard. [date] is the player's local
