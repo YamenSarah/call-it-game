@@ -49,5 +49,14 @@ void main() {
       expect(await NativeShare.share('grid'), ShareOutcome.copied);
       expect(copied, ['grid']);
     });
+
+    test('fails quietly when the clipboard is refused too', () async {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(
+            SystemChannels.platform,
+            (call) async => throw PlatformException(code: 'denied'),
+          );
+      expect(await NativeShare.share('grid'), ShareOutcome.failed);
+    });
   });
 }

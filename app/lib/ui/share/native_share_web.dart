@@ -47,7 +47,20 @@ Future<ShareOutcome?> shareSheet(
   } on Object catch (error) {
     // AbortError: the player closed the sheet. Anything else (no gesture,
     // permissions policy) falls back to the clipboard.
-    if ('$error'.contains('AbortError')) return ShareOutcome.dismissed;
-    return null;
+    return _isAbort(error) ? ShareOutcome.dismissed : null;
   }
+}
+
+/// Whether [error] is the DOMException for a closed share sheet. Reads its
+/// `name`, and falls back to the text for compilers that wrap JS errors.
+bool _isAbort(Object error) {
+  try {
+    final name = (error as JSObject).getProperty<JSAny?>('name'.toJS);
+    if (name.isA<JSString>() && (name! as JSString).toDart == 'AbortError') {
+      return true;
+    }
+  } on Object {
+    // Not a JS object here.
+  }
+  return '$error'.contains('AbortError');
 }

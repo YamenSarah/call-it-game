@@ -14,6 +14,9 @@ enum ShareOutcome {
 
   /// No share sheet here (desktop, tests): the text went to the clipboard.
   copied,
+
+  /// Neither worked (the browser refused the clipboard too).
+  failed,
 }
 
 /// Opens the device's own share sheet (Messages, WhatsApp, mail...) through
@@ -36,7 +39,13 @@ abstract final class NativeShare {
     final sheet = override ?? platform.shareSheet;
     final outcome = await sheet(text, withGameLink: withGameLink);
     if (outcome != null) return outcome;
-    await Clipboard.setData(ClipboardData(text: text));
-    return ShareOutcome.copied;
+    try {
+      await Clipboard.setData(ClipboardData(text: text));
+      return ShareOutcome.copied;
+    } on Object {
+      // After a refused share sheet the tap no longer counts as a user
+      // gesture, and some browsers then refuse the clipboard as well.
+      return ShareOutcome.failed;
+    }
   }
 }

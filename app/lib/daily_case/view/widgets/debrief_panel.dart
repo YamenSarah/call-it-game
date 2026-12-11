@@ -226,12 +226,18 @@ class _ShareCard extends StatelessWidget {
       ShareGrid.text(state, debrief, today ?? DateTime.now()),
       withGameLink: true,
     );
-    if (outcome == ShareOutcome.copied && context.mounted) {
-      PixelToast.show(
-        context,
-        'Copied. Paste it in your group chat.',
-        icon: 'check',
-      );
+    if (!context.mounted) return;
+    switch (outcome) {
+      case ShareOutcome.copied:
+        PixelToast.show(
+          context,
+          'Copied. Paste it in your group chat.',
+          icon: 'check',
+        );
+      case ShareOutcome.failed:
+        PixelToast.show(context, 'Sharing didn’t work. Try again.');
+      case ShareOutcome.shared || ShareOutcome.dismissed:
+        break;
     }
   }
 
