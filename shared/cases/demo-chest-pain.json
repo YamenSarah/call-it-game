@@ -1,30 +1,108 @@
 {
   "id": "demo-chest-pain",
-  "version": 2,
+  "version": 3,
   "status": "approved",
   "specialty": "emergency",
   "difficulty": "horse",
-  "patient": { "age": 62, "sex": "male" },
-  "patientLook": "older_man",
-  "symptoms": ["heart"],
-  "chiefComplaint": "62-year-old man with 40 minutes of crushing chest pain while shovelling snow",
-  "vitals": { "HR": "104", "BP": "152/94", "RR": "20", "SpO2": "95%", "T": "36.9" },
-  "tokens": 5,
-  "cards": [
-    { "type": "history", "label": "History", "finding": "Pain radiates to the left arm and jaw. Smoker, type 2 diabetes.", "keyClue": "radiates to the left arm and jaw" },
-    { "type": "exam", "label": "Exam", "finding": "Diaphoretic and anxious. Heart sounds normal, lungs clear.", "keyClue": "Diaphoretic" },
-    { "type": "labs", "label": "Labs", "finding": "High-sensitivity troponin 1,240 ng/L (normal under 20).", "keyClue": "troponin 1,240 ng/L" },
-    { "type": "imaging", "label": "Chest X-ray", "finding": "No widened mediastinum, no pneumothorax.", "keyClue": "No widened mediastinum" },
-    { "type": "test", "label": "ECG", "finding": "ST elevation in II, III and aVF with reciprocal depression in I and aVL.", "keyClue": "ST elevation in II, III and aVF" }
+  "patient": {
+    "age": 62,
+    "sex": "male"
+  },
+  "patientLook": "older_man_bald",
+  "symptoms": [
+    "heart"
   ],
-  "decidingChecks": ["test"],
+  "chiefComplaint": "62-year-old man with 40 minutes of crushing chest pain while shovelling snow",
+  "vitals": {
+    "HR": "104",
+    "BP": "152/94",
+    "RR": "20",
+    "SpO2": "95%",
+    "T": "36.9"
+  },
+  "workup": {
+    "results": {
+      "history.onset": "Crushing pain in the middle of his chest came on 40 minutes ago while he was shovelling snow. It hasn't eased since he stopped.",
+      "history.symptoms": "The pain spreads to his left arm and jaw. He feels sweaty and sick. No cough or fever.",
+      "history.previous": "A month of chest tightness walking uphill that settled with rest. Never this bad or this long.",
+      "history.past": "Type 2 diabetes, high blood pressure and high cholesterol.",
+      "history.meds": "Metformin, lisinopril and atorvastatin. No sildenafil or similar. No allergies.",
+      "history.social": "Smokes 20 a day and has for 40 years. A few beers at weekends. No drugs.",
+      "history.family": "His father had a heart attack at 58.",
+      "history.home": "Retired electrician. Lives with his wife.",
+      "exam.general": "Pale, sweaty and anxious, pressing a fist to his chest.",
+      "exam.heart": "Fast regular pulse. Normal heart sounds, no murmurs.",
+      "exam.lungs": "Breathing a little fast. Clear on both sides, no crackles.",
+      "exam.limbs": "Cool, clammy hands. Pulses equal in both arms and both legs. No leg swelling.",
+      "labs.troponin": "High-sensitivity troponin 1,240 ng/L (normal under 20).",
+      "labs.bmp": "Sodium 138, potassium 4.4, chloride 101, bicarbonate 23 mmol/L. Creatinine 1.0 mg/dL, BUN 18 mg/dL, glucose 212 mg/dL.",
+      "test.glucose": "Glucose 214 mg/dL (11.9 mmol/L).",
+      "test.ecg": "ST elevation in II, III and aVF with reciprocal depression in I and aVL.",
+      "imaging.cxr": "No widened mediastinum, no pneumothorax. Lungs clear, normal heart size.",
+      "imaging.echo": "The inferior wall barely moves; the rest of the heart squeezes well. No fluid around the heart."
+    },
+    "helpful": [
+      "history.onset",
+      "history.symptoms",
+      "history.past",
+      "history.meds",
+      "history.social",
+      "exam.general",
+      "exam.heart",
+      "exam.lungs",
+      "exam.limbs",
+      "labs.troponin",
+      "imaging.cxr",
+      "test.ecg"
+    ],
+    "decidingChecks": [
+      "test.ecg"
+    ],
+    "differentials": [
+      {
+        "name": "Aortic dissection",
+        "ruledOutBy": [
+          "imaging.cxr",
+          "exam.limbs"
+        ]
+      },
+      {
+        "name": "Pericarditis",
+        "ruledOutBy": [
+          "test.ecg"
+        ]
+      },
+      {
+        "name": "Pneumothorax",
+        "ruledOutBy": [
+          "imaging.cxr",
+          "exam.lungs"
+        ]
+      }
+    ]
+  },
   "answers": {
-    "accepted": ["inferior STEMI", "inferior ST-elevation myocardial infarction", "STEMI", "ST elevation myocardial infarction", "inferior MI", "inferior myocardial infarction"],
-    "nearMiss": ["acute coronary syndrome", "ACS", "myocardial infarction", "MI", "heart attack"]
+    "accepted": [
+      "inferior STEMI",
+      "inferior ST-elevation myocardial infarction",
+      "STEMI",
+      "ST elevation myocardial infarction",
+      "inferior MI",
+      "inferior myocardial infarction"
+    ],
+    "nearMiss": [
+      "acute coronary syndrome",
+      "ACS",
+      "myocardial infarction",
+      "MI",
+      "heart attack"
+    ]
   },
   "diagnosis": "Inferior STEMI",
   "pearl": "Inferior ST elevation with reciprocal changes in I and aVL is a STEMI until proven otherwise. Check right-sided leads before giving nitrates.",
   "author": "Demo case, not physician-reviewed",
   "reviewers": [],
-  "sources": ["2025 ACC/AHA/ACEP/NAEMSP/SCAI Guideline for the Management of Patients With Acute Coronary Syndromes"]
+  "sources": [
+    "2025 ACC/AHA/ACEP/NAEMSP/SCAI Guideline for the Management of Patients With Acute Coronary Syndromes"
+  ]
 }

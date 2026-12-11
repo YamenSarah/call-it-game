@@ -5,7 +5,7 @@ import 'package:app/ui/widgets/pixel_icon.dart';
 import 'package:app/ui/widgets/pixel_sheet.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The rules in four lines (GDD "One case"). Opens from the title menu and
+/// The rules in five lines (GDD "One case"). Opens from the title menu and
 /// the office's tab bar.
 class HowToPlaySheet extends StatelessWidget {
   const new({this.onTour, super.key});
@@ -25,13 +25,15 @@ class HowToPlaySheet extends StatelessWidget {
     (
       'calendar',
       'One patient a day',
-      'Everyone gets the same case. It starts with a complaint and vitals.',
+      'Everyone gets the same patient. You start with the complaint and '
+          'the vitals.',
     ),
     (
-      'card_back',
-      'Work them up',
-      'Play a card to see its finding: history, exam, labs, imaging or a '
-          'test. Each one costs a token.',
+      'clock',
+      'Order your workup',
+      'Ask history questions, examine, and order labs, scans and bedside '
+          'tests. Each takes minutes from a 60-minute clock, and every '
+          'minute costs a point.',
     ),
     (
       'heart_full',
@@ -41,17 +43,17 @@ class HowToPlaySheet extends StatelessWidget {
     ),
     (
       'star',
-      'Call it once it is settled',
-      'Fewer cards and fewer misses score higher, but a right call made '
-          'before the check that settles it is a lucky guess and scores a '
-          'quarter. '
-          'Then read the pearl and share your grid.',
+      'Find the deciding check',
+      'Every case has a check that settles it. A right call before you '
+          'order it is a lucky guess and scores a quarter. The debrief '
+          'shows what you didn’t rule out, then read the pearl and share '
+          'your grid.',
     ),
     (
       'search',
       'Zebra Friday',
-      'Fridays bring a rare diagnosis with only 3 tokens, and the score '
-          'counts one and a half times.',
+      'Fridays bring a rare diagnosis with only 40 minutes on the clock, '
+          'and the score counts one and a half times.',
     ),
   ];
 

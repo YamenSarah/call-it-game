@@ -9,10 +9,11 @@ import { MemoryStore } from '../db/memoryStore.js';
 import { PlayService } from '../plays/playService.js';
 import { apiRouter } from './api.js';
 
-const casesDir = path.resolve(
-  path.dirname(fileURLToPath(import.meta.url)),
-  '../../../shared/cases',
-);
+/**
+ * A frozen flip-mode copy of the demo case, so these tests keep covering
+ * flip mode now that the shared demo case is pick mode.
+ */
+const casesDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), 'testCases');
 
 const TODAY = '2026-12-02';
 let cases: CaseStore;

@@ -74,7 +74,7 @@ void main() {
       expect(find.text(office.state.scenario.caption), findsOneWidget);
     });
 
-    testWidgets('a new player gets the tour once, after the opening scene', (
+    testWidgets('a new player gets the tour once, before the opening scene', (
       tester,
     ) async {
       final office = OfficeCubit();
@@ -91,13 +91,11 @@ void main() {
         settings: settings,
       );
       await tester.pumpAndSettle();
-      // Never over the scene.
-      expect(find.byKey(const Key('tour-sheet')), findsNothing);
-
-      await tester.tap(find.byKey(const Key('skip-scene')));
-      await tester.pumpAndSettle();
+      // The scene waits for the tour.
       expect(find.byKey(const Key('tour-sheet')), findsOneWidget);
       expect(find.text('One patient a day'), findsOneWidget);
+      expect(office.state.phase, OfficePhase.closed);
+      expect(find.byKey(const Key('skip-scene')), findsNothing);
 
       await tester.tap(find.byKey(const Key('tour-next')));
       await tester.pumpAndSettle();
@@ -109,6 +107,10 @@ void main() {
       expect(find.byKey(const Key('tour-sheet')), findsNothing);
       expect(settings.state.tourSeen, isTrue);
       expect(repository.values[Setting.tourSeen], isTrue);
+      // Then the opening scene plays.
+      expect(office.state.phase, OfficePhase.intro);
+      await tester.tap(find.byKey(const Key('skip-scene')));
+      await tester.pumpAndSettle();
 
       // How to play brings it back.
       await tester.tap(find.byKey(const Key('tab-help')));
@@ -147,9 +149,9 @@ void main() {
 
     testWidgets('reduced motion skips the opening scene', (tester) async {
       final office = OfficeCubit();
-      final settings = SettingsCubit(
-        repository: MemorySettingsRepository(reducedMotion: true),
-      );
+      final repository = MemorySettingsRepository(reducedMotion: true);
+      await repository.save(Setting.tourSeen, value: true);
+      final settings = SettingsCubit(repository: repository);
       addTearDown(office.close);
       addTearDown(settings.close);
       await tester.runAsync(settings.load);

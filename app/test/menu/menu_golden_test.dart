@@ -10,6 +10,7 @@ import 'package:app/menu/view/how_to_play_sheet.dart';
 import 'package:app/menu/view/splash_page.dart';
 import 'package:app/menu/view/title_page.dart';
 import 'package:app/menu/view/tour_sheet.dart';
+import 'package:app/menu/view/welcome_sheet.dart';
 import 'package:app/settings/view/settings_sheet.dart';
 import 'package:app/stats/bloc/stats_cubit.dart';
 import 'package:app/stats/view/stats_sheet.dart';
@@ -31,6 +32,7 @@ void main() {
     'stats': StatsSheet.show,
     'locker': LockerSheet.show,
     'tour': TourSheet.show,
+    'welcome': WelcomeSheet.show,
     'settings': SettingsSheet.show,
     // Staging's build: the debug tools at the bottom, a patient picked.
     'settings_staging': SettingsSheet.show,

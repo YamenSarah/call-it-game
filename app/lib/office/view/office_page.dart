@@ -70,12 +70,23 @@ class _OfficePageState extends State<OfficePage> {
     super.didChangeDependencies();
     if (_entered) return;
     _entered = true;
-    context.read<OfficeCubit>().entered(reducedMotion: _reducedMotion(context));
+    final settings = context.read<SettingsCubit>().state;
+    final invited = context.read<LeagueCubit>().state.inviteCode != null;
+    if (settings.loaded && !settings.tourSeen && !invited) {
+      // A new player: the tour first, then the opening scene, so the scene
+      // plays to someone who knows what the office is for.
+      _tourHandled = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) unawaited(_tourThenScene());
+      });
+    } else {
+      _enterScene();
+    }
     unawaited(context.read<StatsCubit>().refresh());
     // The player tapped Start shift to get here, so browsers allow sound.
     SoundScope.of(context).startMusic();
     // Opened from an invite link: show the invite once the office is up.
-    if (context.read<LeagueCubit>().state.inviteCode != null) {
+    if (invited) {
       // Drop ?league= from the address bar so a reload is a normal visit.
       if (kIsWeb) {
         unawaited(
@@ -94,9 +105,19 @@ class _OfficePageState extends State<OfficePage> {
     WidgetsBinding.instance.addPostFrameCallback((_) => _maybeShowTour());
   }
 
-  /// A new player gets the first-shift tour once, after the opening scene
-  /// (so it never covers it) and once their saved settings say they
-  /// haven't seen it.
+  void _enterScene() => context.read<OfficeCubit>().entered(
+    reducedMotion: _reducedMotion(context),
+  );
+
+  Future<void> _tourThenScene() async {
+    await _showTour();
+    if (mounted) _enterScene();
+  }
+
+  /// A new player gets the first-shift tour before the opening scene (see
+  /// [didChangeDependencies]). This catches the rare one whose settings
+  /// were still loading then: the tour follows the scene instead of
+  /// covering it.
   void _maybeShowTour() {
     if (_tourHandled || !mounted) return;
     final settings = context.read<SettingsCubit>().state;
