@@ -9,15 +9,24 @@ import 'package:http/http.dart' as http;
 abstract interface class CaseRepository {
   Future<CaseView> fetchToday();
 
-  /// [flipped] lists the cards played so far, so the server can score.
+  /// [flipped] lists the cards played so far (flip mode) and [orders] the
+  /// item ids ordered (pick mode), so the server can score.
   Future<CallResult> call({
     required String playId,
     required String answer,
     required List<CardType> flipped,
+    List<String> orders = const [],
   });
 
   /// Tells the server a card was flipped, so a reload keeps it.
   Future<void> flip({required String playId, required CardType card});
+
+  /// Orders workup items in a pick-mode case. The server charges their
+  /// minutes and returns every order so far with its result.
+  Future<OrderUpdate> order({
+    required String playId,
+    required List<String> items,
+  });
 }
 
 class HttpCaseRepository implements CaseRepository {
@@ -61,6 +70,7 @@ class HttpCaseRepository implements CaseRepository {
     required String playId,
     required String answer,
     required List<CardType> flipped,
+    List<String> orders = const [],
   }) async {
     final response = await _client.post(
       _baseUri.resolve(
@@ -71,7 +81,9 @@ class HttpCaseRepository implements CaseRepository {
       headers: {'content-type': 'application/json'},
       body: jsonEncode({
         'answer': answer,
-        'flipped': [for (final type in flipped) type.name],
+        'flipped': orders.isNotEmpty
+            ? orders
+            : [for (final type in flipped) type.name],
       }),
     );
     _check(response);
@@ -90,6 +102,26 @@ class HttpCaseRepository implements CaseRepository {
       body: jsonEncode({'card': card.name}),
     );
     _check(response);
+  }
+
+  @override
+  Future<OrderUpdate> order({
+    required String playId,
+    required List<String> items,
+  }) async {
+    final response = await _client.post(
+      _baseUri.resolve(
+        previewCaseId != null
+            ? '/api/preview/plays/$playId/order'
+            : '/api/plays/$playId/order',
+      ),
+      headers: {'content-type': 'application/json'},
+      body: jsonEncode({'items': items}),
+    );
+    _check(response);
+    return OrderUpdate.fromJson(
+      jsonDecode(response.body) as Map<String, dynamic>,
+    );
   }
 
   void _check(http.Response response) {

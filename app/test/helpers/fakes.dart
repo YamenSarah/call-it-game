@@ -45,6 +45,137 @@ const CaseView kTestCase = CaseView(
   ],
 );
 
+/// A slice of the server's workup menu, a few items per card.
+const List<MenuItem> kTestMenu = [
+  MenuItem(
+    id: 'history.onset',
+    card: CardType.history,
+    label: 'How it started',
+    minutes: 2,
+  ),
+  MenuItem(
+    id: 'history.past',
+    card: CardType.history,
+    label: 'Past illnesses',
+    minutes: 2,
+  ),
+  MenuItem(
+    id: 'history.meds',
+    card: CardType.history,
+    label: 'Medicines, allergies',
+    minutes: 2,
+  ),
+  MenuItem(
+    id: 'exam.general',
+    card: CardType.exam,
+    label: 'General look',
+    minutes: 2,
+  ),
+  MenuItem(
+    id: 'exam.head',
+    card: CardType.exam,
+    label: 'Head, eyes, ears, throat',
+    minutes: 2,
+  ),
+  MenuItem(id: 'exam.neck', card: CardType.exam, label: 'Neck', minutes: 2),
+  MenuItem(id: 'exam.heart', card: CardType.exam, label: 'Heart', minutes: 2),
+  MenuItem(id: 'exam.lungs', card: CardType.exam, label: 'Lungs', minutes: 2),
+  MenuItem(
+    id: 'exam.abdomen',
+    card: CardType.exam,
+    label: 'Abdomen',
+    minutes: 2,
+  ),
+  MenuItem(
+    id: 'exam.limbs',
+    card: CardType.exam,
+    label: 'Limbs, pulses',
+    minutes: 2,
+  ),
+  MenuItem(id: 'exam.neuro', card: CardType.exam, label: 'Neuro', minutes: 2),
+  MenuItem(
+    id: 'labs.cbc',
+    card: CardType.labs,
+    label: 'Blood count',
+    minutes: 3,
+  ),
+  MenuItem(
+    id: 'labs.bmp',
+    card: CardType.labs,
+    label: 'Electrolytes, kidney',
+    minutes: 3,
+  ),
+  MenuItem(
+    id: 'labs.troponin',
+    card: CardType.labs,
+    label: 'Troponin',
+    minutes: 3,
+  ),
+  MenuItem(
+    id: 'labs.ddimer',
+    card: CardType.labs,
+    label: 'D-dimer',
+    minutes: 3,
+  ),
+  MenuItem(
+    id: 'imaging.cxr',
+    card: CardType.imaging,
+    label: 'Chest X-ray',
+    minutes: 6,
+  ),
+  MenuItem(
+    id: 'imaging.echo',
+    card: CardType.imaging,
+    label: 'Echo',
+    minutes: 12,
+  ),
+  MenuItem(
+    id: 'imaging.ct_chest',
+    card: CardType.imaging,
+    label: 'CT chest (PE study)',
+    minutes: 12,
+  ),
+  MenuItem(id: 'test.ecg', card: CardType.test, label: 'ECG', minutes: 4),
+  MenuItem(
+    id: 'test.glucose',
+    card: CardType.test,
+    label: 'Fingerstick glucose',
+    minutes: 4,
+  ),
+  MenuItem(
+    id: 'test.urine_dip',
+    card: CardType.test,
+    label: 'Urine dipstick',
+    minutes: 4,
+  ),
+];
+
+/// [kTestCase] played by ordering from [kTestMenu] with 30 minutes.
+const CaseView kTestPickCase = CaseView(
+  id: 'test-pick-case',
+  playId: 'test-play',
+  chiefComplaint: '62-year-old man with crushing chest pain',
+  vitals: {'HR': '104', 'BP': '152/94', 'SpO2': '95%'},
+  mode: CaseMode.pick,
+  budget: 30,
+  menu: kTestMenu,
+  cards: [
+    WorkupCard(type: CardType.history, label: 'History'),
+    WorkupCard(type: CardType.exam, label: 'Exam'),
+    WorkupCard(type: CardType.labs, label: 'Labs'),
+    WorkupCard(type: CardType.imaging, label: 'Imaging'),
+    WorkupCard(type: CardType.test, label: 'Tests'),
+  ],
+);
+
+/// Results [FakeCaseRepository] gives for [kTestPickCase].
+const Map<String, String> kTestResults = {
+  'history.onset': 'Crushing pain came on an hour ago while shovelling snow.',
+  'exam.general': 'Sweaty and anxious.',
+  'labs.troponin': 'High-sensitivity troponin 1,240 ng/L (normal under 20).',
+  'test.ecg': 'ST elevation in II, III and aVF.',
+};
+
 extension CaseViewProgress on CaseView {
   /// This case as a reload sees it, with saved [progress].
   CaseView copyWithProgress(
@@ -61,6 +192,9 @@ extension CaseViewProgress on CaseView {
     symptoms: symptoms,
     progress: progress,
     variant: variant,
+    mode: mode,
+    budget: budget,
+    menu: menu,
   );
 }
 
@@ -105,7 +239,14 @@ const Debrief kTransferredDebrief = Debrief(
 /// Answers "inferior stemi" as correct and "acs" as a near miss. Like the
 /// server, the third wrong call ends the case with a transferred debrief.
 class FakeCaseRepository implements CaseRepository {
-  new({this.caseView = kTestCase});
+  new({
+    this.caseView = kTestCase,
+    this.results = kTestResults,
+    this.correctDebrief = kTestDebrief,
+  });
+
+  /// What a correct call returns.
+  final Debrief correctDebrief;
 
   final CaseView caseView;
   final List<String> calls = [];
@@ -127,6 +268,39 @@ class FakeCaseRepository implements CaseRepository {
 
   int fetches = 0;
 
+  /// Items ordered, in order; results come from [results] or read normal.
+  final List<String> ordered = [];
+  final Map<String, String> results;
+  final List<List<String>> callOrders = [];
+
+  /// Fails the next order, like a dropped connection.
+  bool failOrders = false;
+
+  @override
+  Future<OrderUpdate> order({
+    required String playId,
+    required List<String> items,
+  }) async {
+    if (failOrders) throw Exception('offline');
+    ordered.addAll(items.where((id) => !ordered.contains(id)));
+    final orders = [
+      for (final id in ordered)
+        if (caseView.menu.where((item) => item.id == id).firstOrNull
+            case final item?)
+          OrderResult(
+            item: id,
+            card: item.card,
+            label: item.label,
+            minutes: item.minutes,
+            result: results[id] ?? 'Normal.',
+          ),
+    ];
+    return OrderUpdate(
+      orders: orders,
+      minutes: orders.fold(0, (sum, order) => sum + order.minutes),
+    );
+  }
+
   @override
   Future<CaseView> fetchToday() async {
     fetches += 1;
@@ -138,12 +312,14 @@ class FakeCaseRepository implements CaseRepository {
     required String playId,
     required String answer,
     required List<CardType> flipped,
+    List<String> orders = const [],
   }) async {
     calls.add(answer);
+    callOrders.add(orders);
     return switch (answer.toLowerCase()) {
-      'inferior stemi' => const CallResult(
+      'inferior stemi' => CallResult(
         verdict: CallVerdict.correct,
-        debrief: kTestDebrief,
+        debrief: correctDebrief,
       ),
       'acs' => const CallResult(verdict: CallVerdict.nearMiss),
       _ => CallResult(

@@ -31,3 +31,14 @@ final class DiagnosisCalled extends CaseEvent {
   @override
   List<Object?> get props => [answer];
 }
+
+/// Order workup items (pick mode). The server charges their minutes and
+/// sends back the results.
+final class ItemsOrdered extends CaseEvent {
+  const new(this.items);
+
+  final List<String> items;
+
+  @override
+  List<Object?> get props => [items];
+}

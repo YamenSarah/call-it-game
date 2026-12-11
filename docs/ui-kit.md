@@ -39,7 +39,10 @@ and update that golden.
 | `PixelPressable` | What makes a kit widget a control: tap, Tab focus, Enter or Space, focus ring. Build any new tappable widget on it, never on a bare `GestureDetector` |
 | `PixelChip` | A small labelled tag with an optional value: rank, vitals, streak |
 | `PixelIcon` | A 16x16 icon from `assets/images/icons/` by name, drawn at a whole-number scale |
-| `HeartMeter`, `TokenMeter` | Hearts and tokens in the case header |
+| `HeartMeter`, `TokenMeter`, `ClockMeter` | Hearts, tokens (flip mode) and workup minutes left (pick mode) in the case header |
+| `OrderOption` | One orderable item in a list (a question, a lab): label, minutes, and its `OrderStatus` (`open`, `selected`, `ordered` with its result, `tooLong`) |
+| `OrderTile` | The same as a square tile with an icon, for grids of scans and bedside tests |
+| `BodyMap` | A front-view pixel body; each `BodyZone` (head, neck, lungs, heart, abdomen, limbs) is its own button with an `OrderStatus` |
 | `XpMeter` | Progress through the current rank, with an optional caption; `onNight` for dark panels |
 | `PixelSegmented` | Equal tabs where one is chosen: the league board's Today / This week / All time |
 | `PixelTabBar` | The office's bottom bar |

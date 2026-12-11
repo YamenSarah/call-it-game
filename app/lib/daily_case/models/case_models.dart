@@ -33,14 +33,24 @@ enum CaseVariant {
       value == 'zebraFriday' ? zebraFriday : daily;
 }
 
-/// One face-down workup card. [finding] is shown once the card is played.
+/// How the workup plays: flip a card per type and read it, or order items
+/// from the shared menu card by card, each costing minutes.
+enum CaseMode {
+  flip,
+  pick;
+
+  static CaseMode fromJson(String? value) => value == 'pick' ? pick : flip;
+}
+
+/// One face-down workup card. In flip mode [finding] is shown once the card
+/// is played; in pick mode it is empty and the card opens its order sheet.
 class WorkupCard extends Equatable {
-  const new({required this.type, required this.label, required this.finding});
+  const new({required this.type, required this.label, this.finding = ''});
 
   factory fromJson(Map<String, dynamic> json) => WorkupCard(
     type: CardType.fromJson(json['type'] as String),
     label: json['label'] as String,
-    finding: json['finding'] as String,
+    finding: json['finding'] as String? ?? '',
   );
 
   final CardType type;
@@ -51,6 +61,81 @@ class WorkupCard extends Equatable {
 
   @override
   List<Object?> get props => [type, label, finding];
+}
+
+/// Something a player can order in a pick-mode case: a question, an exam,
+/// a lab, a scan or a bedside test. The menu is the same for every case.
+class MenuItem extends Equatable {
+  const new({
+    required this.id,
+    required this.card,
+    required this.label,
+    required this.minutes,
+  });
+
+  factory fromJson(Map<String, dynamic> json) => MenuItem(
+    id: json['id'] as String,
+    card: CardType.fromJson(json['card'] as String),
+    label: json['label'] as String,
+    minutes: json['minutes'] as int,
+  );
+
+  /// `<card>.<name>`, for example `labs.cbc`.
+  final String id;
+  final CardType card;
+  final String label;
+  final int minutes;
+
+  @override
+  List<Object?> get props => [id, card, label, minutes];
+}
+
+/// An ordered item and what it showed.
+class OrderResult extends Equatable {
+  const new({
+    required this.item,
+    required this.card,
+    required this.label,
+    required this.minutes,
+    required this.result,
+  });
+
+  factory fromJson(Map<String, dynamic> json) => OrderResult(
+    item: json['item'] as String,
+    card: CardType.fromJson(json['card'] as String),
+    label: json['label'] as String,
+    minutes: json['minutes'] as int,
+    result: json['result'] as String,
+  );
+
+  final String item;
+  final CardType card;
+  final String label;
+  final int minutes;
+  final String result;
+
+  @override
+  List<Object?> get props => [item, card, label, minutes, result];
+}
+
+/// The server's answer to an order: every order so far and the minutes
+/// they took.
+class OrderUpdate extends Equatable {
+  const new({required this.orders, required this.minutes});
+
+  factory fromJson(Map<String, dynamic> json) => OrderUpdate(
+    orders: [
+      for (final order in json['orders'] as List<dynamic>)
+        OrderResult.fromJson(order as Map<String, dynamic>),
+    ],
+    minutes: json['minutes'] as int,
+  );
+
+  final List<OrderResult> orders;
+  final int minutes;
+
+  @override
+  List<Object?> get props => [orders, minutes];
 }
 
 /// A case as the device sees it: never the answer or accepted synonyms.
@@ -67,10 +152,19 @@ class CaseView extends Equatable {
     this.symptoms = const [],
     this.progress,
     this.variant = CaseVariant.daily,
+    this.mode = CaseMode.flip,
+    this.budget = 0,
+    this.menu = const [],
   });
 
   factory fromJson(Map<String, dynamic> json) => CaseView(
     variant: CaseVariant.fromJson(json['variant'] as String?),
+    mode: CaseMode.fromJson(json['mode'] as String?),
+    budget: json['budget'] as int? ?? 0,
+    menu: [
+      for (final item in json['menu'] as List<dynamic>? ?? const [])
+        MenuItem.fromJson(item as Map<String, dynamic>),
+    ],
     progress: json['progress'] == null
         ? null
         : CaseProgress.fromJson(json['progress'] as Map<String, dynamic>),
@@ -116,8 +210,26 @@ class CaseView extends Equatable {
 
   bool get isZebraFriday => variant == CaseVariant.zebraFriday;
 
+  /// Flip a card, or order from the menu.
+  final CaseMode mode;
+
+  bool get isPick => mode == CaseMode.pick;
+
+  /// Pick mode: minutes the workup may take.
+  final int budget;
+
+  /// Pick mode: everything that can be ordered, in menu order.
+  final List<MenuItem> menu;
+
+  /// The menu items under one card.
+  List<MenuItem> menuFor(CardType card) =>
+      menu.where((item) => item.card == card).toList();
+
   @override
   List<Object?> get props => [
+    mode,
+    budget,
+    menu,
     id,
     playId,
     chiefComplaint,
@@ -135,12 +247,17 @@ class CaseView extends Equatable {
 class CaseProgress extends Equatable {
   const new({
     this.flipped = const [],
+    this.orders = const [],
     this.wrong = 0,
     this.nearMisses = 0,
     this.debrief,
   });
 
   factory fromJson(Map<String, dynamic> json) => CaseProgress(
+    orders: [
+      for (final order in json['orders'] as List<dynamic>? ?? const [])
+        OrderResult.fromJson(order as Map<String, dynamic>),
+    ],
     flipped: [
       for (final name in json['flipped'] as List<dynamic>? ?? const [])
         ?CardType.tryParse(name as String),
@@ -154,6 +271,9 @@ class CaseProgress extends Equatable {
 
   /// Cards flipped, in order.
   final List<CardType> flipped;
+
+  /// Pick mode: items ordered, in order, with their results.
+  final List<OrderResult> orders;
   final int wrong;
   final int nearMisses;
 
@@ -161,7 +281,7 @@ class CaseProgress extends Equatable {
   final Debrief? debrief;
 
   @override
-  List<Object?> get props => [flipped, wrong, nearMisses, debrief];
+  List<Object?> get props => [flipped, orders, wrong, nearMisses, debrief];
 }
 
 /// Symptom bubbles the bedside can show. The name is the JSON value and the
@@ -241,6 +361,9 @@ class Debrief extends Equatable {
     this.solved,
     this.luckyGuess = false,
     this.decidingChecks = const [],
+    this.notRuledOut = const [],
+    this.notNeeded = const [],
+    this.minutes,
     this.xpGained = 0,
     this.career,
     this.rankUp = false,
@@ -259,6 +382,14 @@ class Debrief extends Equatable {
       for (final check in json['decidingChecks'] as List? ?? const [])
         (check as Map<String, dynamic>)['label'] as String,
     ],
+    notRuledOut: [
+      for (final name in json['notRuledOut'] as List? ?? const [])
+        name as String,
+    ],
+    notNeeded: [
+      for (final name in json['notNeeded'] as List? ?? const []) name as String,
+    ],
+    minutes: json['minutes'] as int?,
     xpGained: json['xpGained'] as int? ?? 0,
     career: json['career'] == null
         ? null
@@ -288,6 +419,16 @@ class Debrief extends Equatable {
   /// confirms it. Empty from an older server.
   final List<String> decidingChecks;
 
+  /// Pick mode: what else it could have been that the workup didn't rule
+  /// out.
+  final List<String> notRuledOut;
+
+  /// Pick mode: orders this case didn't need.
+  final List<String> notNeeded;
+
+  /// Pick mode: minutes the workup took. Null in flip mode.
+  final int? minutes;
+
   /// XP this case added (its score).
   final int xpGained;
 
@@ -311,6 +452,9 @@ class Debrief extends Equatable {
     solved,
     luckyGuess,
     decidingChecks,
+    notRuledOut,
+    notNeeded,
+    minutes,
     xpGained,
     career,
     rankUp,

@@ -1,7 +1,10 @@
 import 'package:app/ui/text_styles.dart';
 import 'package:app/ui/tokens.dart';
+import 'package:app/ui/widgets/body_map.dart';
 import 'package:app/ui/widgets/game_logo.dart';
 import 'package:app/ui/widgets/meters.dart';
+import 'package:app/ui/widgets/order_option.dart';
+import 'package:app/ui/widgets/order_tile.dart';
 import 'package:app/ui/widgets/pixel_box.dart';
 import 'package:app/ui/widgets/pixel_button.dart';
 import 'package:app/ui/widgets/pixel_chip.dart';
@@ -139,11 +142,82 @@ class UiKitPage extends StatelessWidget {
                   ),
                   HeartMeter(hearts: 2, max: 3),
                   TokenMeter(tokens: 3),
+                  ClockMeter(minutes: 42),
                   PulseLine(width: 72, animate: false),
                 ],
               ),
               const SizedBox(height: Space.s),
               const XpMeter(progress: 0.64, caption: '360 XP to Intern'),
+              const _Heading('Orders'),
+              const OrderOption(
+                label: 'Troponin',
+                minutes: 3,
+                status: OrderStatus.open,
+              ),
+              const SizedBox(height: Space.xs),
+              const OrderOption(
+                label: 'Blood count',
+                minutes: 3,
+                status: OrderStatus.selected,
+              ),
+              const SizedBox(height: Space.xs),
+              const OrderOption(
+                label: 'Lipase',
+                minutes: 3,
+                status: OrderStatus.ordered,
+                result: 'Lipase 2,450 U/L (normal under 60).',
+              ),
+              const SizedBox(height: Space.xs),
+              const OrderOption(
+                label: 'CT abdomen',
+                minutes: 12,
+                status: OrderStatus.tooLong,
+              ),
+              const SizedBox(height: Space.s),
+              const Row(
+                children: [
+                  Expanded(
+                    child: OrderTile(
+                      label: 'Chest X-ray',
+                      minutes: 6,
+                      status: OrderStatus.open,
+                      icon: 'lungs',
+                    ),
+                  ),
+                  SizedBox(width: Space.s),
+                  Expanded(
+                    child: OrderTile(
+                      label: 'CT head',
+                      minutes: 12,
+                      status: OrderStatus.ordered,
+                      icon: 'brain',
+                    ),
+                  ),
+                  SizedBox(width: Space.s),
+                  Expanded(
+                    child: OrderTile(
+                      label: 'MRI spine',
+                      minutes: 12,
+                      status: OrderStatus.tooLong,
+                      icon: 'bone',
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: Space.s),
+              PixelPanel(
+                child: Center(
+                  child: BodyMap(
+                    height: 160,
+                    statusOf: (zone) => switch (zone) {
+                      BodyZone.abdomen => OrderStatus.ordered,
+                      BodyZone.limbs => OrderStatus.tooLong,
+                      _ => OrderStatus.open,
+                    },
+                    onTap: (_) {},
+                  ),
+                ),
+              ),
               const _Heading('Toggle'),
               PixelPanel(
                 child: Column(

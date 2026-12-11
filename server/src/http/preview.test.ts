@@ -29,6 +29,25 @@ beforeAll(async () => {
 });
 
 describe('case preview', () => {
+  it('plays a pick-mode case: orders, results, then a scored call', async () => {
+    const agent = request.agent(app);
+    const view = await agent.get('/api/preview/cases/appendicitis-migrating-pain').expect(200);
+    const body = view.body as { playId: string; mode: string; budget: number; cards: object[] };
+    expect(body).toMatchObject({ mode: 'pick', budget: 60 });
+    expect(JSON.stringify(body)).not.toContain('McBurney');
+    const order = await agent
+      .post(`/api/preview/plays/${body.playId}/order`)
+      .send({ items: ['exam.abdomen', 'imaging.ct_abdomen'] })
+      .expect(200);
+    expect(order.body).toMatchObject({ minutes: 14 });
+    expect(JSON.stringify(order.body)).toContain('McBurney');
+    const call = await agent
+      .post(`/api/preview/plays/${body.playId}/call`)
+      .send({ answer: 'appendicitis', flipped: [] })
+      .expect(200);
+    expect(call.body).toMatchObject({ debrief: { score: 96, minutes: 14, luckyGuess: false } });
+  });
+
   it('finds patient sprites in a hashed or plain web build', () => {
     const urls = patientImageUrls(['man_beard.1a2b3c4d.png', 'older_man.png', 'notes.txt']);
     expect(urls.get('man_beard')).toBe(
