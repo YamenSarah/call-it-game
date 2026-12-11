@@ -361,7 +361,7 @@ void main() {
       expect(copied, contains('https://call-it.test/?league=K7QM2X'));
       expect(find.text('Link copied'), findsOneWidget);
       await tester.pump(const Duration(seconds: 4));
-      expect(find.text('Copy invite link'), findsOneWidget);
+      expect(find.text('Share invite link'), findsOneWidget);
     });
 
     testWidgets('leaving takes a second tap', (tester) async {
