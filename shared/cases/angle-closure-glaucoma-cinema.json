@@ -1,6 +1,6 @@
 {
   "id": "angle-closure-glaucoma-cinema",
-  "version": 2,
+  "version": 3,
   "status": "in_review",
   "specialty": "emergency medicine",
   "difficulty": "horse",
@@ -9,10 +9,8 @@
     "sex": "female"
   },
   "patientLook": "older_woman",
-  "symptoms": [
-    "eye"
-  ],
-  "chiefComplaint": "64-year-old woman who walked out of a three-hour superhero movie with a pounding right eye, rainbow halos around lights and vomiting",
+  "symptoms": ["headache", "stomach"],
+  "chiefComplaint": "64-year-old woman with a pounding headache and vomiting that started at the cinema this evening",
   "vitals": {
     "HR": "96",
     "BP": "162/94",
@@ -25,7 +23,7 @@
     {
       "type": "history",
       "label": "History",
-      "finding": "Long-sighted, wears reading glasses. Pain started midway through the film, in the dark.",
+      "finding": "The pain is around her right eye, and lights have rainbow halos. Long-sighted, wears reading glasses. It started midway through the film, in the dark.",
       "keyClue": "Long-sighted"
     },
     {

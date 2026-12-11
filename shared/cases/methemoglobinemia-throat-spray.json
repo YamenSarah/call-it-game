@@ -1,6 +1,6 @@
 {
   "id": "methemoglobinemia-throat-spray",
-  "version": 2,
+  "version": 3,
   "status": "in_review",
   "specialty": "emergency medicine",
   "difficulty": "zebra",
@@ -12,7 +12,7 @@
   "symptoms": [
     "lungs"
   ],
-  "chiefComplaint": "35-year-old woman whose lips turned grey-blue after she used half a bottle of numbing throat spray for a sore throat",
+  "chiefComplaint": "35-year-old woman whose lips turned grey-blue this evening, with a headache and mild breathlessness",
   "vitals": {
     "HR": "108",
     "BP": "124/78",
@@ -25,7 +25,7 @@
     {
       "type": "history",
       "label": "History",
-      "finding": "Used a benzocaine spray many times today. No heart or lung disease.",
+      "finding": "Used half a bottle of benzocaine spray for a sore throat today. No heart or lung disease.",
       "keyClue": "benzocaine spray"
     },
     {

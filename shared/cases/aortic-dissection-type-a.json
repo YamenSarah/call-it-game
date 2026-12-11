@@ -1,6 +1,6 @@
 {
   "id": "aortic-dissection-type-a",
-  "version": 2,
+  "version": 3,
   "status": "in_review",
   "specialty": "cardiology",
   "difficulty": "horse",
@@ -12,10 +12,10 @@
   "symptoms": [
     "heart"
   ],
-  "chiefComplaint": "58-year-old man with sudden tearing chest pain that moved through to his back",
+  "chiefComplaint": "58-year-old man with sudden severe chest pain an hour ago",
   "vitals": {
     "HR": "96",
-    "BP": "178/96 right arm, 138/82 left arm",
+    "BP": "178/96",
     "RR": "20",
     "SpO2": "97%",
     "T": "36.8"
@@ -25,13 +25,13 @@
     {
       "type": "history",
       "label": "History",
-      "finding": "Long-standing high blood pressure, often skips his tablets. The pain was at its worst the moment it started.",
+      "finding": "The pain tore through to his back and was at its worst the moment it started. Long-standing high blood pressure, often skips his tablets.",
       "keyClue": "at its worst the moment it started"
     },
     {
       "type": "exam",
       "label": "Exam",
-      "finding": "New early diastolic murmur at the left sternal edge. Left radial pulse weaker than the right.",
+      "finding": "New early diastolic murmur at the left sternal edge. Left radial pulse weaker than the right; blood pressure 138/82 in the left arm.",
       "keyClue": "early diastolic murmur"
     },
     {

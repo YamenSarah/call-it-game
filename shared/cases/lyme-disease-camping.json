@@ -1,6 +1,6 @@
 {
   "id": "lyme-disease-camping",
-  "version": 2,
+  "version": 3,
   "status": "in_review",
   "specialty": "infectious disease",
   "difficulty": "horse",
@@ -13,7 +13,7 @@
     "rash",
     "fever"
   ],
-  "chiefComplaint": "34-year-old man with aches, fever and a spreading rash ten days after a weekend of \"roughing it\" in the Connecticut woods",
+  "chiefComplaint": "34-year-old man with three days of aches, fever and a spreading rash",
   "vitals": {
     "HR": "94",
     "BP": "122/76",
@@ -26,7 +26,7 @@
     {
       "type": "history",
       "label": "History",
-      "finding": "Camped and hiked; pulled \"a speck\" off the back of his knee. Proudly used no bug spray.",
+      "finding": "\"Roughed it\" in the Connecticut woods ten days ago; pulled \"a speck\" off the back of his knee. Proudly used no bug spray.",
       "keyClue": "pulled \"a speck\" off the back of his knee"
     },
     {

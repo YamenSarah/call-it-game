@@ -1,6 +1,6 @@
 {
   "id": "rhabdomyolysis-spin-class",
-  "version": 2,
+  "version": 3,
   "status": "in_review",
   "specialty": "nephrology",
   "difficulty": "horse",
@@ -9,10 +9,7 @@
     "sex": "male"
   },
   "patientLook": "young_man_curly",
-  "symptoms": [
-    "bone",
-    "kidney"
-  ],
+  "symptoms": ["bone"],
   "chiefComplaint": "28-year-old man two days after his first-ever spin class, which he did \"at the instructor's level.\"",
   "vitals": {
     "HR": "96",

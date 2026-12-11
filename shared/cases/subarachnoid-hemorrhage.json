@@ -1,6 +1,6 @@
 {
   "id": "subarachnoid-hemorrhage",
-  "version": 2,
+  "version": 3,
   "status": "in_review",
   "specialty": "neurology",
   "difficulty": "horse",
@@ -12,7 +12,7 @@
   "symptoms": [
     "headache"
   ],
-  "chiefComplaint": "45-year-old woman with a sudden severe headache that peaked within a minute while lifting a box",
+  "chiefComplaint": "45-year-old woman with a severe headache and vomiting that started while lifting a box",
   "vitals": {
     "HR": "88",
     "BP": "182/100",
@@ -25,7 +25,7 @@
     {
       "type": "history",
       "label": "History",
-      "finding": "Worst headache of her life. Vomited twice. Smokes 20 a day. Her mother died of a 'bleed on the brain'.",
+      "finding": "Worst headache of her life, at full strength within a minute. Vomited twice. Smokes 20 a day. Her mother died of a 'bleed on the brain'.",
       "keyClue": "Worst headache of her life"
     },
     {

@@ -1,6 +1,6 @@
 {
   "id": "carbon-monoxide-cabin-heater",
-  "version": 2,
+  "version": 3,
   "status": "in_review",
   "specialty": "emergency medicine",
   "difficulty": "horse",
@@ -12,7 +12,7 @@
   "symptoms": [
     "headache"
   ],
-  "chiefComplaint": "41-year-old man whose whole family has had morning headaches since they rented a \"rustic, charming\" cabin with a vintage gas heater",
+  "chiefComplaint": "41-year-old man with a week of headaches, nausea and feeling foggy",
   "vitals": {
     "HR": "98",
     "BP": "132/80",
@@ -25,7 +25,7 @@
     {
       "type": "history",
       "label": "History",
-      "finding": "Headaches ease after he leaves for work and come back at night. His wife and both kids have them too.",
+      "finding": "Headaches ease after he leaves for work and come back at night. His wife and both kids have them too, since they rented a \"rustic, charming\" cabin with a vintage gas heater.",
       "keyClue": "ease after he leaves for work"
     },
     {

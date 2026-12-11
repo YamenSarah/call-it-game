@@ -1,6 +1,6 @@
 {
   "id": "bppv-rolling-over",
-  "version": 2,
+  "version": 3,
   "status": "in_review",
   "specialty": "neurology",
   "difficulty": "horse",
@@ -12,7 +12,7 @@
   "symptoms": [
     "dizzy"
   ],
-  "chiefComplaint": "67-year-old woman whose bedroom spins for 30 seconds every time she rolls over to check her phone at night",
+  "chiefComplaint": "67-year-old woman with a week of spinning dizziness and nausea",
   "vitals": {
     "HR": "72",
     "BP": "134/80",
@@ -25,7 +25,7 @@
     {
       "type": "history",
       "label": "History",
-      "finding": "Spinning lasts under a minute, only with head movement. No hearing loss, no ringing, no headache.",
+      "finding": "Spinning comes on when she rolls over in bed and lasts under a minute, only with head movement. No hearing loss, no ringing, no headache.",
       "keyClue": "under a minute, only with head movement"
     },
     {

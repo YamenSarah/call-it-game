@@ -1,6 +1,6 @@
 {
   "id": "kidney-stone-after-half-marathon",
-  "version": 2,
+  "version": 3,
   "status": "in_review",
   "specialty": "emergency medicine",
   "difficulty": "horse",
@@ -12,7 +12,7 @@
   "symptoms": [
     "kidney"
   ],
-  "chiefComplaint": "38-year-old man who has paced the waiting room 40 times with right-sided pain that comes in waves",
+  "chiefComplaint": "38-year-old man with severe right-sided belly and back pain since this morning",
   "vitals": {
     "HR": "104",
     "BP": "150/88",
@@ -25,7 +25,7 @@
     {
       "type": "history",
       "label": "History",
-      "finding": "Pain runs from his right flank to his groin. Ran a half-marathon in the heat yesterday; \"hydrates\" with espresso. One stone before.",
+      "finding": "Pain comes in waves and runs from his right flank to his groin. Ran a half-marathon in the heat yesterday; \"hydrates\" with espresso. One stone before.",
       "keyClue": "to his groin"
     },
     {

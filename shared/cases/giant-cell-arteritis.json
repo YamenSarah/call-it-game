@@ -1,6 +1,6 @@
 {
   "id": "giant-cell-arteritis",
-  "version": 2,
+  "version": 3,
   "status": "in_review",
   "specialty": "rheumatology",
   "difficulty": "horse",
@@ -9,11 +9,8 @@
     "sex": "female"
   },
   "patientLook": "older_woman_glasses",
-  "symptoms": [
-    "headache",
-    "eye"
-  ],
-  "chiefComplaint": "74-year-old woman with a new headache and jaw pain when chewing for two weeks",
+  "symptoms": ["headache"],
+  "chiefComplaint": "74-year-old woman with a new headache for two weeks",
   "vitals": {
     "HR": "84",
     "BP": "146/82",
@@ -26,7 +23,7 @@
     {
       "type": "history",
       "label": "History",
-      "finding": "Stiff, aching shoulders every morning for months. Lost the sight in her right eye for five minutes yesterday.",
+      "finding": "Her jaw aches when she chews. Stiff, aching shoulders every morning for months. Lost the sight in her right eye for five minutes yesterday.",
       "keyClue": "Lost the sight in her right eye for five minutes"
     },
     {

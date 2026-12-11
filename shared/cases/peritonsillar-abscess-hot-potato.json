@@ -1,6 +1,6 @@
 {
   "id": "peritonsillar-abscess-hot-potato",
-  "version": 2,
+  "version": 3,
   "status": "in_review",
   "specialty": "emergency medicine",
   "difficulty": "horse",
@@ -13,7 +13,7 @@
     "throat",
     "fever"
   ],
-  "chiefComplaint": "22-year-old man who has sounded like he has a hot potato in his mouth since his tonsillitis got worse instead of better",
+  "chiefComplaint": "22-year-old man whose sore throat has got worse instead of better over five days",
   "vitals": {
     "HR": "106",
     "BP": "126/78",
@@ -32,7 +32,7 @@
     {
       "type": "exam",
       "label": "Exam",
-      "finding": "Left soft palate bulging, uvula pushed to the right; can only open his mouth two fingers wide.",
+      "finding": "Muffled \"hot potato\" voice. Left soft palate bulging, uvula pushed to the right; can only open his mouth two fingers wide.",
       "keyClue": "uvula pushed to the right"
     },
     {

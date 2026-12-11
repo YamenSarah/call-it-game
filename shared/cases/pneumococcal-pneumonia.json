@@ -1,6 +1,6 @@
 {
   "id": "pneumococcal-pneumonia",
-  "version": 2,
+  "version": 3,
   "status": "in_review",
   "specialty": "internal medicine",
   "difficulty": "horse",
@@ -13,7 +13,7 @@
     "fever",
     "lungs"
   ],
-  "chiefComplaint": "71-year-old man with three days of fever, cough with rusty sputum and right-sided chest pain",
+  "chiefComplaint": "71-year-old man with three days of fever, cough and right-sided chest pain",
   "vitals": {
     "HR": "108",
     "BP": "112/70",
@@ -26,7 +26,7 @@
     {
       "type": "history",
       "label": "History",
-      "finding": "Shaking chills on the first day. Lives at home, no hospital stay or antibiotics in the last three months.",
+      "finding": "Coughing up rusty sputum. Shaking chills on the first day. Lives at home, no hospital stay or antibiotics in the last three months.",
       "keyClue": "Shaking chills"
     },
     {

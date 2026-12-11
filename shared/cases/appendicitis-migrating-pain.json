@@ -1,6 +1,6 @@
 {
   "id": "appendicitis-migrating-pain",
-  "version": 2,
+  "version": 3,
   "status": "in_review",
   "specialty": "surgery",
   "difficulty": "horse",
@@ -13,7 +13,7 @@
     "stomach",
     "fever"
   ],
-  "chiefComplaint": "22-year-old man with belly pain that started around the navel yesterday and moved to the lower right side",
+  "chiefComplaint": "22-year-old man with a day of belly pain and a fever",
   "vitals": {
     "HR": "98",
     "BP": "128/78",
@@ -26,7 +26,7 @@
     {
       "type": "history",
       "label": "History",
-      "finding": "Went off his food before the pain started. Vomited once. No diarrhea, no urinary symptoms.",
+      "finding": "Pain began around the navel yesterday and moved to the lower right side. Went off his food before the pain started. Vomited once. No diarrhea, no urinary symptoms.",
       "keyClue": "Went off his food before the pain started"
     },
     {
