@@ -1,5 +1,6 @@
 import 'package:app/daily_case/bloc/case_bloc.dart';
 import 'package:app/daily_case/view/case_page.dart';
+import 'package:app/ui/share/native_share.dart';
 import 'package:app/ui/widgets/meters.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -190,6 +191,27 @@ void main() {
       expect(copied.single, startsWith('Call It · '));
       expect(copied.single, endsWith('⬛⬛⬛⬛⬛\n❤️❤️❤️ 85 · Sharp call'));
       expect(find.text('Copied. Paste it in your group chat.'), findsOneWidget);
+    });
+
+    testWidgets('share opens the share sheet with the game link on phones', (
+      tester,
+    ) async {
+      final shared = <(String, bool)>[];
+      NativeShare.override = (text, {withGameLink = false}) async {
+        shared.add((text, withGameLink));
+        return ShareOutcome.shared;
+      };
+      addTearDown(() => NativeShare.override = null);
+      await pumpCase(tester);
+      await call(tester, 'inferior stemi');
+
+      await tester.tap(find.byKey(const Key('share-button')));
+      await tester.pumpAndSettle();
+
+      expect(shared, hasLength(1));
+      expect(shared.single.$1, endsWith('⬛⬛⬛⬛⬛\n❤️❤️❤️ 85 · Sharp call'));
+      expect(shared.single.$2, isTrue);
+      expect(find.text('Copied. Paste it in your group chat.'), findsNothing);
     });
   });
 }
