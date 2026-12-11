@@ -26,7 +26,13 @@ function pickCase(overrides: Partial<Case> = {}): Case {
         'labs.cbc': 'White cells 14.8.',
         'imaging.ct_abdomen': 'Dilated appendix.',
       },
-      helpful: ['history.onset', 'exam.abdomen', 'labs.cbc', 'imaging.ct_abdomen'],
+      helpful: [
+        'history.onset',
+        'exam.abdomen',
+        'labs.cbc',
+        'test.urine_dip',
+        'imaging.ct_abdomen',
+      ],
       decidingChecks: ['imaging.ct_abdomen'],
       differentials: [
         { name: 'Kidney stone', ruledOutBy: ['test.urine_dip', 'imaging.ct_abdomen'] },
@@ -74,6 +80,11 @@ describe('pick-mode cases', () => {
       /must be helpful/,
     );
     expect(() => caseSchema.parse({ ...base, decidingChecks: ['test'] })).toThrow(/pick-mode/);
+    expect(() =>
+      caseSchema.parse(
+        withWorkup({ differentials: [{ name: 'Gout', ruledOutBy: ['test.joint_aspirate'] }] }),
+      ),
+    ).toThrow(/rules out Gout/);
   });
 
   it('sends the menu and the budget but no results', () => {
@@ -150,6 +161,20 @@ describe('pick-mode cases', () => {
       notRuledOut: ['Testicular torsion'],
       notNeeded: ['Troponin'],
     });
+  });
+
+  it('refuses a card flip, so a play never holds a bare card type', async () => {
+    const { plays, player, playId } = await started();
+    await expect(plays.flip(player, playId, 'history')).rejects.toThrow(/no cards to flip/);
+  });
+
+  it('counts the cards used, not the items, for the locker', async () => {
+    const { plays, store } = service();
+    const player = await store.createPlayer();
+    const { play } = await plays.start(player, TODAY);
+    await plays.order(player, play.id, ['imaging.ct_abdomen', 'imaging.us_abdomen']);
+    await plays.call(player, play.id, 'appendicitis', []);
+    expect((await store.getPlay(play.id))?.flipped).toBe(1);
   });
 
   it('counts a right call before any deciding check as a lucky guess', async () => {

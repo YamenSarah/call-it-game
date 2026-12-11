@@ -89,6 +89,11 @@ class CaseBloc extends Bloc<CaseEvent, CaseState> {
         playId: caseView.playId,
         items: fresh,
       );
+      // A call that ended the case while this was on its way wins.
+      if (state.status != CaseStatus.playing) {
+        emit(state.copyWith(ordering: false));
+        return;
+      }
       emit(
         state.copyWith(
           ordering: false,

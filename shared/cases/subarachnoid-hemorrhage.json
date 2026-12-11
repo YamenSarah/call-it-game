@@ -46,7 +46,8 @@
       "labs.coags",
       "imaging.ct_head",
       "imaging.cta_head",
-      "test.lumbar_puncture"
+      "test.lumbar_puncture",
+      "imaging.mri_brain"
     ],
     "decidingChecks": ["imaging.ct_head", "test.lumbar_puncture"],
     "differentials": [

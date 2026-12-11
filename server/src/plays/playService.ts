@@ -198,7 +198,11 @@ export class PlayService {
         });
         next.finishedAt = this.now();
         next.solved = verdict === 'correct';
-        next.flipped = next.cards.length;
+        // Cards used: in pick mode, the cards anything was ordered from.
+        next.flipped =
+          modeOf(caseData) === 'pick'
+            ? new Set(next.cards.map((id) => workupCatalog.get(id)?.card)).size
+            : next.cards.length;
         // Zebra Friday pays 1.5x; the label still reads the raw score.
         next.score = Math.round(raw * variant.multiplier);
         next.label = resultLabel(raw, { luckyGuess });
@@ -236,6 +240,7 @@ export class PlayService {
       if (play.cards.includes(card)) return { flipped: play.cards };
       const caseData = await this.cases.get(play.caseId);
       if (!caseData) throw new PlayError(404, 'Unknown case');
+      if (modeOf(caseData) === 'pick') throw new PlayError(409, 'This case has no cards to flip');
       if (play.cards.length >= variantOf(caseData, play.date).tokens) {
         throw new PlayError(409, 'No tokens left');
       }
@@ -271,7 +276,7 @@ export class PlayService {
       const saved = fresh.length === 0 ? play : await this.store.savePlay({ ...play, cards });
       if (saved) {
         return {
-          orders: saved.cards.map((id) => orderResult(caseData, id)),
+          orders: orderedItems(saved.cards).map((id) => orderResult(caseData, id)),
           minutes: workupCost(caseData, saved.cards),
         };
       }
@@ -381,6 +386,11 @@ function isRealDate(date: string): boolean {
   return !Number.isNaN(day) && new Date(day * 86_400_000).toISOString().slice(0, 10) === date;
 }
 
+/** The catalog items among a play's cards; anything else (an old card type) is skipped. */
+function orderedItems(cards: readonly string[]): string[] {
+  return cards.filter((id) => workupCatalog.has(id));
+}
+
 /** [a] then whatever of [b] it lacks, in order. */
 function union(a: readonly string[], b: readonly string[]): string[] {
   return [...new Set([...a, ...b])];
@@ -414,16 +424,17 @@ function workupDebrief(
     };
   }
   const item = (id: string) => orderResult(caseData, id);
+  const ordered = orderedItems(cards);
   return {
     decidingChecks: workup.decidingChecks.map((id) => ({
       type: item(id).card,
       label: item(id).label,
     })),
     notRuledOut: workup.differentials
-      .filter((differential) => !differential.ruledOutBy.some((id) => cards.includes(id)))
+      .filter((differential) => !differential.ruledOutBy.some((id) => ordered.includes(id)))
       .map((differential) => differential.name),
-    notNeeded: cards.filter((id) => !workup.helpful.includes(id)).map((id) => item(id).label),
-    minutes: workupCost(caseData, cards),
+    notNeeded: ordered.filter((id) => !workup.helpful.includes(id)).map((id) => item(id).label),
+    minutes: workupCost(caseData, ordered),
   };
 }
 
@@ -431,7 +442,7 @@ function progressOf(play: PlayRecord, caseData: Case, debrief: Debrief | undefin
   const pick = modeOf(caseData) === 'pick';
   return {
     flipped: pick ? [] : (play.cards as CardType[]),
-    orders: pick ? play.cards.map((id) => orderResult(caseData, id)) : [],
+    orders: pick ? orderedItems(play.cards).map((id) => orderResult(caseData, id)) : [],
     wrong: play.wrong,
     nearMisses: play.nearMisses,
     finished: play.finishedAt !== null,

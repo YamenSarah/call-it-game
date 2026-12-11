@@ -79,11 +79,15 @@ class _OrderSheetState extends State<OrderSheet> {
 
   void _order(List<String> items) {
     context.read<CaseBloc>().add(ItemsOrdered(items));
-    setState(_selected.clear);
   }
 
   @override
-  Widget build(BuildContext context) => BlocBuilder<CaseBloc, CaseState>(
+  Widget build(BuildContext context) => BlocConsumer<CaseBloc, CaseState>(
+    // Picks stay ticked until the server takes them, so a failed order
+    // can be sent again.
+    listenWhen: (before, after) => after.orders.length > before.orders.length,
+    listener: (context, state) =>
+        setState(() => _selected.removeWhere(state.isOrdered)),
     builder: (context, state) {
       final caseView = state.caseView!;
       final menu = caseView.menuFor(widget.card);
@@ -138,6 +142,7 @@ class _OrderSheetState extends State<OrderSheet> {
           onTap: toggle,
         ),
         CardType.imaging || CardType.test => _TileOrders(
+          card: widget.card,
           menu: menu,
           state: state,
           statusOf: statusOf,
@@ -392,12 +397,14 @@ class _LabOrders extends StatelessWidget {
 /// under them.
 class _TileOrders extends StatelessWidget {
   const new({
+    required this.card,
     required this.menu,
     required this.state,
     required this.statusOf,
     required this.onTap,
   });
 
+  final CardType card;
   final List<MenuItem> menu;
   final CaseState state;
   final _StatusOf statusOf;
@@ -405,7 +412,7 @@ class _TileOrders extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final reports = state.ordersFor(menu.first.card);
+    final reports = state.ordersFor(card);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

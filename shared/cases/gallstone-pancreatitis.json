@@ -51,7 +51,8 @@
       "labs.troponin",
       "imaging.us_abdomen",
       "imaging.ct_abdomen",
-      "test.ecg"
+      "test.ecg",
+      "imaging.cxr"
     ],
     "decidingChecks": ["labs.lipase", "imaging.ct_abdomen"],
     "differentials": [

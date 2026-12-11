@@ -219,6 +219,18 @@ function checkWorkup(workup: Workup, ctx: z.RefinementCtx): void {
       });
     }
   }
+  // An item that rules out a differential is never "not needed".
+  for (const differential of workup.differentials) {
+    for (const id of differential.ruledOutBy) {
+      if (!workup.helpful.includes(id)) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['workup', 'helpful'],
+          message: `${id} rules out ${differential.name}, so it must be helpful too`,
+        });
+      }
+    }
+  }
 }
 
 export type Case = z.infer<typeof caseSchema>;
@@ -298,7 +310,8 @@ export function toCaseView(caseData: Case, playId: string, date: string): CaseVi
       ? {
           mode: 'pick' as const,
           budget: variant.budget,
-          cards: cardTypes.map((type) => ({ type, label: pickCardLabels[type] })),
+          // An empty finding keeps clients from before pick mode loading.
+          cards: cardTypes.map((type) => ({ type, label: pickCardLabels[type], finding: '' })),
           menu: workupCatalog.menu(),
         }
       : {
