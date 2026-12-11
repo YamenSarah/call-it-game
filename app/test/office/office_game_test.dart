@@ -6,6 +6,7 @@ import 'package:app/office/components/bubble.dart';
 import 'package:app/office/components/office_character.dart';
 import 'package:app/office/components/office_floor.dart';
 import 'package:app/office/components/office_piece_sprite.dart';
+import 'package:app/office/models/character_sheet.dart';
 import 'package:app/office/models/facing.dart';
 import 'package:app/office/models/intro_scenario.dart';
 import 'package:app/office/models/office_grid.dart';
@@ -15,6 +16,8 @@ import 'package:app/office/models/tile.dart';
 import 'package:app/office/office_game.dart';
 import 'package:flame_test/flame_test.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../helpers/pump_app.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -133,6 +136,18 @@ void main() {
         expect(intern.facing, facing);
         // Visitors keep their own sheets.
         expect(game.imageFor(Actor.nurse), 'office/characters/nurse.png');
+
+        // Quick picks one after another: the last one wins, and the
+        // image and layout stay the same doctor's.
+        final slow = game.setDoctor(Doctor.doctor2);
+        await game.setDoctor(Doctor.doctor4);
+        await slow;
+        expect(game.doctor, Doctor.doctor4);
+        expect(game.imageFor(Actor.intern), Doctor.doctor4.sheetImage);
+        final doctor4 = CharacterSheet.fromJson(
+          await loadJsonAsset('assets/${Doctor.doctor4.sheetLayout}'),
+        );
+        expect(game.sheets[Actor.intern]!.cell, doctor4.cell);
       },
     );
 

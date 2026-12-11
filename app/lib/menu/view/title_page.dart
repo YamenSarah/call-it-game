@@ -35,8 +35,9 @@ class TitlePage extends StatelessWidget {
     final navigator = Navigator.of(context);
     final avatar = context.read<AvatarCubit>();
     if (!avatar.state.loaded) {
+      // Gives up on a timeout, or when the cubit closes first.
       await avatar.stream
-          .firstWhere((state) => state.loaded)
+          .firstWhere((state) => state.loaded, orElse: () => avatar.state)
           .timeout(avatarWait, onTimeout: () => avatar.state);
     }
     if (!navigator.mounted) return;
@@ -51,7 +52,7 @@ class TitlePage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final menu = _Menu(onStart: () => unawaited(_start(context)));
+    final menu = _Menu(onStart: () => _start(context));
     return Scaffold(
       backgroundColor: Palette.sky,
       body: SafeArea(
@@ -144,10 +145,27 @@ class _KeyArt extends StatelessWidget {
   );
 }
 
-class _Menu extends StatelessWidget {
+class _Menu extends StatefulWidget {
   const new({required this.onStart});
 
-  final VoidCallback onStart;
+  final Future<void> Function() onStart;
+
+  @override
+  State<_Menu> createState() => _MenuState();
+}
+
+class _MenuState extends State<_Menu> {
+  /// Start shift was pressed and is waiting to leave: one press only.
+  bool _starting = false;
+
+  Future<void> _start() async {
+    setState(() => _starting = true);
+    try {
+      await widget.onStart();
+    } finally {
+      if (mounted) setState(() => _starting = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) => Column(
@@ -159,7 +177,7 @@ class _Menu extends StatelessWidget {
         label: 'Start shift',
         expand: true,
         sound: Sfx.startShift,
-        onPressed: onStart,
+        onPressed: _starting ? null : _start,
       ),
       const SizedBox(height: Space.s),
       Row(

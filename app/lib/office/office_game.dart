@@ -67,42 +67,49 @@ class OfficeGame extends FlameGame {
   /// Picks the idle activities; tests pass a seeded one.
   final math.Random? random;
 
-  /// Who the intern is: the doctor the player picked.
+  /// Who the intern is: the doctor the player picked. The intern is
+  /// drawn as them once their sheet has loaded.
   Doctor get doctor => _doctor;
   Doctor _doctor;
 
-  /// The sprite sheet image of [actor], under `assets/images/`.
-  String imageFor(Actor actor) => actor == Actor.intern
-      ? _doctor.sheetImage
-      : 'office/characters/${actor.sheet}.png';
+  /// The doctor the intern is drawn as now: [sheets] and [imageFor] always
+  /// agree on them. Null until [onLoad] has loaded the first one.
+  Doctor? _shown;
 
-  String _layoutFor(Actor actor) => actor == Actor.intern
-      ? _doctor.sheetLayout
-      : 'images/office/characters/${actor.sheet}.json';
+  /// Layouts of the doctors loaded so far (their images are in [images]).
+  final Map<Doctor, CharacterSheet> _doctorSheets = {};
 
-  /// Swaps the intern for [doctor], where they stand and mid-whatever they
-  /// were doing. Before the scene has loaded it only changes who loads.
-  Future<void> setDoctor(Doctor doctor) async {
-    if (doctor == _doctor) return;
-    _doctor = doctor;
-    if (!isLoaded) return;
-    await _loadSheet(Actor.intern);
-    // A newer pick may have landed while this one loaded.
-    if (_doctor != doctor) return;
-    cast[Actor.intern]?.reskin();
+  Future<void> _load(Doctor doctor) async {
+    if (_doctorSheets.containsKey(doctor)) return;
+    await images.load(doctor.sheetImage);
+    _doctorSheets[doctor] = CharacterSheet.fromJson(
+      jsonDecode(await assets.readFile(doctor.sheetLayout))
+          as Map<String, dynamic>,
+    );
   }
 
-  /// The doctor whose sheet is loaded for the intern.
-  Doctor? _sheetDoctor;
+  /// The sprite sheet image of [actor], under `assets/images/`.
+  String imageFor(Actor actor) => actor == Actor.intern
+      ? (_shown ?? _doctor).sheetImage
+      : 'office/characters/${actor.sheet}.png';
 
-  Future<void> _loadSheet(Actor actor) async {
-    if (actor == Actor.intern) _sheetDoctor = _doctor;
-    final image = imageFor(actor);
-    final layout = _layoutFor(actor);
-    await images.load(image);
-    sheets[actor] = CharacterSheet.fromJson(
-      jsonDecode(await assets.readFile(layout)) as Map<String, dynamic>,
-    );
+  /// Swaps the intern for [doctor], where they stand and mid-whatever they
+  /// were doing, once their sheet has loaded. Before the first sheet has
+  /// loaded it only changes who [onLoad] loads.
+  Future<void> setDoctor(Doctor doctor) async {
+    _doctor = doctor;
+    if (_shown == null) return;
+    await _show(doctor);
+  }
+
+  /// Loads [doctor]'s sheet and draws the intern as them, unless a newer
+  /// pick has landed meanwhile.
+  Future<void> _show(Doctor doctor) async {
+    await _load(doctor);
+    if (_doctor != doctor || _shown == doctor) return;
+    _shown = doctor;
+    sheets[Actor.intern] = _doctorSheets[doctor]!;
+    cast[Actor.intern]?.reskin();
   }
 
   /// Sprite sheet layouts by actor, loaded with the images.
@@ -140,10 +147,25 @@ class OfficeGame extends FlameGame {
       for (final name in iconNames) 'icons/$name.png',
     ]);
     for (final actor in Actor.values) {
-      await _loadSheet(actor);
+      if (actor == Actor.intern) continue;
+      final image = imageFor(actor);
+      await images.load(image);
+      sheets[actor] = CharacterSheet.fromJson(
+        jsonDecode(
+          await assets.readFile('images/office/characters/${actor.sheet}.json'),
+        ) as Map<String, dynamic>,
+      );
     }
-    // Picked again while the first one loaded.
-    if (_sheetDoctor != _doctor) await _loadSheet(Actor.intern);
+    // The intern: whoever is picked by the time their sheet is in. From
+    // here on a new pick loads itself ([setDoctor]).
+    var first = _doctor;
+    await _load(first);
+    while (_doctor != first) {
+      first = _doctor;
+      await _load(first);
+    }
+    _shown = first;
+    sheets[Actor.intern] = _doctorSheets[first]!;
     camera.viewfinder.anchor = Anchor.topLeft;
     for (final piece in map.pieces) {
       _pieces[piece.name] = OfficePieceSprite(piece);

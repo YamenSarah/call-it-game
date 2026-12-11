@@ -28,7 +28,7 @@ void main() {
       await cubit.load();
       expect(
         cubit.state,
-        const AvatarState(doctor: Doctor.doctor4, loaded: true),
+        const AvatarState(doctor: Doctor.doctor4, loaded: true, answered: true),
       );
     });
 
@@ -39,6 +39,15 @@ void main() {
       await cubit.load();
       expect(cubit.state.doctor, Doctor.doctor6);
       expect(cubit.state.needsPick, isFalse);
+    });
+
+    test('no picker when neither the server nor the device can tell', () async {
+      final cubit = cubitOn(FakeAvatarRepository(failFetch: true));
+      await cubit.load();
+      expect(cubit.state.loaded, isTrue);
+      expect(cubit.state.doctor, isNull);
+      expect(cubit.state.needsPick, isFalse);
+      expect(cubit.state.shown, Doctor.fallback);
     });
 
     test('a device pick the server lacks is sent up', () async {
@@ -56,7 +65,7 @@ void main() {
       await cubit.pick(Doctor.doctor5);
       expect(
         cubit.state,
-        const AvatarState(doctor: Doctor.doctor5, loaded: true),
+        const AvatarState(doctor: Doctor.doctor5, loaded: true, answered: true),
       );
       expect(repository.saved, [Doctor.doctor5]);
     });

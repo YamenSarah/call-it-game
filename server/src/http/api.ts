@@ -92,18 +92,23 @@ export function apiRouter(plays: PlayService, store: Store): express.Router {
   );
 
   // Picking a doctor can be the very first thing a new visitor does, so it
-  // makes a guest player.
+  // makes a guest player, but only for a valid pick.
   router.put(
     '/me/avatar',
-    newOrKnownPlayer,
-    handle(async (req, res) => {
+    (req, res, next) => {
       const body = avatarBody.safeParse(req.body);
       if (!body.success) {
         res.status(400).json({ error: 'Unknown avatar' });
         return;
       }
-      await store.setAvatar(playerOf(req), body.data.avatar);
-      res.json({ avatar: body.data.avatar });
+      res.locals.avatar = body.data.avatar;
+      next();
+    },
+    newOrKnownPlayer,
+    handle(async (req, res) => {
+      const avatar = res.locals.avatar as (typeof avatars)[number];
+      await store.setAvatar(playerOf(req), avatar);
+      res.json({ avatar });
     }),
   );
 

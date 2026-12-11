@@ -400,8 +400,9 @@ describe('the player avatar', () => {
     expect((await agent.get('/api/me/profile').expect(200)).body).toEqual({ avatar: 'doctor_1' });
   });
 
-  it('refuses a doctor that does not exist', async () => {
-    await guest().put('/api/me/avatar').send({ avatar: 'doctor_7' }).expect(400);
+  it('refuses a doctor that does not exist, without making a player', async () => {
+    const bad = await guest().put('/api/me/avatar').send({ avatar: 'doctor_7' }).expect(400);
+    expect(bad.headers['set-cookie']).toBeUndefined();
     await guest().put('/api/me/avatar').send({}).expect(400);
   });
 });

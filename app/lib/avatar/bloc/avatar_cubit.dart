@@ -4,23 +4,27 @@ import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 
 final class AvatarState extends Equatable {
-  const new({this.doctor, this.loaded = false});
+  const new({this.doctor, this.loaded = false, this.answered = false});
 
   /// The doctor the player picked; null until they do.
   final Doctor? doctor;
 
-  /// The device copy and the server have both answered (or failed to), so
-  /// a null [doctor] really means "never picked".
+  /// The device copy and the server have both been asked (or failed to
+  /// answer), so nothing will change [doctor] by itself any more.
   final bool loaded;
+
+  /// The server (or the device copy) answered, so a null [doctor] really
+  /// means "never picked" and not "couldn't tell".
+  final bool answered;
 
   /// Who stands in the office: the pick, or the original intern.
   Doctor get shown => doctor ?? Doctor.fallback;
 
   /// A first visit: ask the player to pick before the office.
-  bool get needsPick => loaded && doctor == null;
+  bool get needsPick => loaded && answered && doctor == null;
 
   @override
-  List<Object?> get props => [doctor, loaded];
+  List<Object?> get props => [doctor, loaded, answered];
 }
 
 /// The player's doctor. Loads from the device first, then the server, which
@@ -42,12 +46,16 @@ class AvatarCubit extends Cubit<AvatarState> {
       // No storage: the server decides.
     }
     if (isClosed || _picked) return;
-    if (local != null) emit(AvatarState(doctor: local));
+    if (local != null) emit(AvatarState(doctor: local, answered: true));
     Doctor? remote;
+    var answered = true;
     try {
       remote = await _repository.fetch();
     } on Object {
+      // Server down: the device copy if there is one, and no picker without
+      // one (the player may well have picked before). Next visit asks again.
       remote = local;
+      answered = local != null;
     }
     if (isClosed || _picked) return;
     if (remote == null && local != null) {
@@ -60,12 +68,12 @@ class AvatarCubit extends Cubit<AvatarState> {
       }
       if (isClosed || _picked) return;
     }
-    emit(AvatarState(doctor: remote, loaded: true));
+    emit(AvatarState(doctor: remote, loaded: true, answered: answered));
   }
 
   Future<void> pick(Doctor doctor) async {
     _picked = true;
-    emit(AvatarState(doctor: doctor, loaded: true));
+    emit(AvatarState(doctor: doctor, loaded: true, answered: true));
     try {
       await _repository.save(doctor);
     } on Object {

@@ -41,7 +41,13 @@ class HttpAvatarRepository implements AvatarRepository {
     }
     final json = jsonDecode(response.body) as Map<String, dynamic>;
     final doctor = Doctor.byId(json['avatar'] as String?);
-    if (doctor != null) await _cache(doctor);
+    if (doctor != null) {
+      try {
+        await _cache(doctor);
+      } on Object {
+        // Storage refused: the server's answer still counts.
+      }
+    }
     return doctor;
   }
 
