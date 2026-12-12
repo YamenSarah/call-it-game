@@ -17,3 +17,10 @@
   case, so every new player got flip cards, tokens and an older patient sprite. Its results,
   helpful items, deciding check (ECG) and differentials need physician review before release.
   The API tests keep a frozen flip-mode copy in `server/src/http/testCases/`.
+- **Every case uses pick-your-own workup.** The 27 cases that still flipped cards now have order
+  results, helpful orders, item-level deciding checks and differentials, all for physician review
+  (none is served yet). Flip mode still works in the server for old plays.
+- **Ten general items on the order menu.** Uric acid, cortisol and metanephrines, vitamins and
+  iron, infection serology, urine lab tests, ultrasound of a lump, head artery ultrasound, CT neck,
+  CT aortogram and swab PCR (catalog version 2). The menu is still the same for every case; their
+  normal values need physician review.

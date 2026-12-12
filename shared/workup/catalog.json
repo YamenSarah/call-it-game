@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "budgetMinutes": 60,
   "items": [
     {
@@ -76,7 +76,6 @@
       "minutes": 2,
       "normal": "Works full time and lives with family. Managing fine at home."
     },
-
     {
       "id": "exam.general",
       "card": "exam",
@@ -140,7 +139,6 @@
       "minutes": 2,
       "normal": "Alert and oriented. Normal speech, cranial nerves, power, feeling, reflexes and walking."
     },
-
     {
       "id": "labs.cbc",
       "card": "labs",
@@ -249,7 +247,41 @@
       "minutes": 3,
       "normal": "No growth so far."
     },
-
+    {
+      "id": "labs.urate",
+      "card": "labs",
+      "label": "Uric acid",
+      "minutes": 3,
+      "normal": "Uric acid 5.2 mg/dL."
+    },
+    {
+      "id": "labs.endocrine",
+      "card": "labs",
+      "label": "Cortisol, metanephrines",
+      "minutes": 3,
+      "normal": "Random cortisol 14 µg/dL, ACTH 25 pg/mL. Plasma free metanephrines normal."
+    },
+    {
+      "id": "labs.vitamins",
+      "card": "labs",
+      "label": "Vitamins and iron",
+      "minutes": 3,
+      "normal": "Vitamin B12, folate, vitamin C, vitamin D and ferritin all normal."
+    },
+    {
+      "id": "labs.serology",
+      "card": "labs",
+      "label": "Infection serology",
+      "minutes": 3,
+      "normal": "Antibodies to HIV, hepatitis B and C, EBV (Monospot negative), CMV, Lyme and Bartonella all negative."
+    },
+    {
+      "id": "labs.urine",
+      "card": "labs",
+      "label": "Urine lab tests",
+      "minutes": 3,
+      "normal": "Urine microscopy bland. Porphobilinogen, myoglobin, pneumococcal and Legionella antigens, and drug screen all negative."
+    },
     {
       "id": "imaging.cxr",
       "card": "imaging",
@@ -337,7 +369,34 @@
       "minutes": 12,
       "normal": "No cord or nerve root compression."
     },
-
+    {
+      "id": "imaging.us_lump",
+      "card": "imaging",
+      "label": "Ultrasound of a lump",
+      "minutes": 8,
+      "normal": "No lump, collection or enlarged lymph nodes."
+    },
+    {
+      "id": "imaging.us_arteries",
+      "card": "imaging",
+      "label": "Artery ultrasound (head)",
+      "minutes": 8,
+      "normal": "Temporal and carotid arteries look normal: no wall thickening or narrowing."
+    },
+    {
+      "id": "imaging.ct_neck",
+      "card": "imaging",
+      "label": "CT neck",
+      "minutes": 12,
+      "normal": "No collection or mass. Airway open; tonsils, glands and vessels normal."
+    },
+    {
+      "id": "imaging.ct_aorta",
+      "card": "imaging",
+      "label": "CT aortogram",
+      "minutes": 12,
+      "normal": "Normal aorta from the root to the iliac arteries. No flap, no aneurysm."
+    },
     {
       "id": "test.ecg",
       "card": "test",
@@ -428,6 +487,13 @@
       "label": "Joint aspirate",
       "minutes": 10,
       "normal": "No joint fluid to draw off."
+    },
+    {
+      "id": "test.swab",
+      "card": "test",
+      "label": "Swab PCR (throat, sore)",
+      "minutes": 4,
+      "normal": "No viruses or bacteria detected, including group A strep, flu, herpes simplex and varicella zoster."
     }
   ]
 }

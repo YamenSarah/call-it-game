@@ -1,6 +1,6 @@
 {
   "id": "mono-amoxicillin-rash",
-  "version": 3,
+  "version": 4,
   "status": "in_review",
   "specialty": "infectious disease",
   "difficulty": "horse",
@@ -9,10 +9,7 @@
     "sex": "male"
   },
   "patientLook": "young_man_curly",
-  "symptoms": [
-    "throat",
-    "rash"
-  ],
+  "symptoms": ["throat", "rash"],
   "chiefComplaint": "18-year-old college freshman with a week of sore throat, fever and exhaustion, and now a rash all over",
   "vitals": {
     "HR": "102",
@@ -21,40 +18,49 @@
     "SpO2": "99%",
     "T": "38.4"
   },
-  "tokens": 5,
-  "cards": [
-    {
-      "type": "history",
-      "label": "History",
-      "finding": "Urgent care gave him amoxicillin two days ago; the rash came the next day. Three weeks into college, \"a lot of welcome parties.\" Too tired to make his 9 a.m. class (or his 11 a.m.).",
-      "keyClue": "a lot of welcome parties"
+  "workup": {
+    "results": {
+      "history.onset": "Sore throat, fever and exhaustion for a week. A rash all over came up yesterday.",
+      "history.meds": "Urgent care gave him amoxicillin two days ago; the rash came the next day. No known allergies.",
+      "history.home": "Three weeks into college, \"a lot of welcome parties.\" Too tired to make his 9 a.m. class (or his 11 a.m.).",
+      "exam.head": "Big tonsils with white exudate; small red spots on the palate.",
+      "exam.neck": "Tender swollen nodes at the back of the neck.",
+      "exam.abdomen": "Spleen tip felt under the left ribs. Liver edge a little tender.",
+      "exam.skin": "A widespread flat, red, itchy rash on the trunk and limbs.",
+      "labs.cbc": "Hemoglobin 14.6 g/dL, white cells 13.8 x10^9/L with 62% lymphocytes, many atypical. Platelets 140 x10^9/L.",
+      "labs.lft": "ALT 140 U/L, alkaline phosphatase 110 U/L, bilirubin 1.1 mg/dL, albumin 4.0 g/dL.",
+      "labs.serology": "Monospot positive; EBV VCA IgM positive. HIV negative.",
+      "imaging.us_abdomen": "Spleen 15 cm. Liver normal.",
+      "test.swab": "Throat swab: no group A strep, no flu."
     },
-    {
-      "type": "exam",
-      "label": "Exam",
-      "finding": "Big tonsils with white exudate, tender nodes at the back of the neck, spleen tip palpable.",
-      "keyClue": "spleen tip palpable"
-    },
-    {
-      "type": "labs",
-      "label": "Labs",
-      "finding": "Lymphocytes 62% with many atypical lymphocytes. ALT 140 U/L.",
-      "keyClue": "many atypical lymphocytes"
-    },
-    {
-      "type": "imaging",
-      "label": "Abdominal ultrasound",
-      "finding": "Spleen 15 cm.",
-      "keyClue": "Spleen 15 cm"
-    },
-    {
-      "type": "test",
-      "label": "Monospot",
-      "finding": "Monospot positive.",
-      "keyClue": "Monospot positive"
-    }
-  ],
-  "decidingChecks": ["test"],
+    "helpful": [
+      "history.onset",
+      "history.meds",
+      "exam.head",
+      "exam.neck",
+      "exam.abdomen",
+      "exam.skin",
+      "labs.cbc",
+      "labs.lft",
+      "labs.serology",
+      "test.swab"
+    ],
+    "decidingChecks": ["labs.serology"],
+    "differentials": [
+      {
+        "name": "Strep throat",
+        "ruledOutBy": ["test.swab"]
+      },
+      {
+        "name": "Acute HIV",
+        "ruledOutBy": ["labs.serology"]
+      },
+      {
+        "name": "Peritonsillar abscess",
+        "ruledOutBy": ["exam.head"]
+      }
+    ]
+  },
   "answers": {
     "accepted": [
       "infectious mononucleosis",
@@ -65,12 +71,7 @@
       "Epstein-Barr virus infection",
       "EBV mononucleosis"
     ],
-    "nearMiss": [
-      "viral pharyngitis",
-      "pharyngitis",
-      "tonsillitis",
-      "drug rash"
-    ]
+    "nearMiss": ["viral pharyngitis", "pharyngitis", "tonsillitis", "drug rash"]
   },
   "diagnosis": "Epstein-Barr virus infection",
   "pearl": "A rash after amoxicillin is a classic clue to EBV, and usually not a true penicillin allergy. No contact sports for at least three weeks because the big spleen can rupture.",

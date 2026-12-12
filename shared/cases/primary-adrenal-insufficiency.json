@@ -1,6 +1,6 @@
 {
   "id": "primary-adrenal-insufficiency",
-  "version": 2,
+  "version": 3,
   "status": "in_review",
   "specialty": "endocrinology",
   "difficulty": "zebra",
@@ -9,10 +9,7 @@
     "sex": "female"
   },
   "patientLook": "woman_hijab",
-  "symptoms": [
-    "dizzy",
-    "stomach"
-  ],
+  "symptoms": ["dizzy", "stomach"],
   "chiefComplaint": "36-year-old woman with weeks of tiredness, now vomiting and dizzy on standing after a stomach bug",
   "vitals": {
     "HR": "116",
@@ -21,40 +18,48 @@
     "SpO2": "98%",
     "T": "37.9"
   },
-  "tokens": 5,
-  "cards": [
-    {
-      "type": "history",
-      "label": "History",
-      "finding": "Lost 6 kg over three months and craves salt. Has vitiligo and takes levothyroxine for an underactive thyroid.",
-      "keyClue": "craves salt"
+  "workup": {
+    "results": {
+      "history.onset": "Weeks of tiredness, then two days of vomiting and dizziness on standing after a stomach bug.",
+      "history.symptoms": "Lost 6 kg over three months and craves salt. Her belly aches.",
+      "history.past": "Vitiligo and an underactive thyroid.",
+      "history.meds": "Levothyroxine. Never taken steroids. No allergies.",
+      "exam.general": "Drowsy, with cool hands and a dry mouth.",
+      "exam.head": "Dark patches inside the cheeks. Dry mouth.",
+      "exam.skin": "Dark creases in the palms; patches of vitiligo on the hands.",
+      "labs.bmp": "Sodium 124, potassium 6.1, chloride 92, bicarbonate 18 mmol/L. Creatinine 1.4 mg/dL, BUN 32 mg/dL, glucose 58 mg/dL.",
+      "labs.endocrine": "Random cortisol 2.1 µg/dL with ACTH 890 pg/mL.",
+      "test.glucose": "Glucose 58 mg/dL (3.2 mmol/L).",
+      "test.orthostatic": "Blood pressure falls to 68/40 on sitting up and the pulse rises to 132."
     },
-    {
-      "type": "exam",
-      "label": "Exam",
-      "finding": "Dark creases in the palms and dark patches inside the cheeks.",
-      "keyClue": "Dark creases in the palms"
-    },
-    {
-      "type": "labs",
-      "label": "Labs",
-      "finding": "Sodium 124 mmol/L, potassium 6.1 mmol/L, glucose 58 mg/dL.",
-      "keyClue": "potassium 6.1 mmol/L"
-    },
-    {
-      "type": "imaging",
-      "label": "Chest X-ray",
-      "finding": "Normal heart size. Clear lungs.",
-      "keyClue": "Clear lungs"
-    },
-    {
-      "type": "test",
-      "label": "Cortisol and ACTH",
-      "finding": "Random cortisol 2.1 µg/dL with ACTH 890 pg/mL.",
-      "keyClue": "cortisol 2.1 µg/dL"
-    }
-  ],
-  "decidingChecks": ["test"],
+    "helpful": [
+      "history.onset",
+      "history.symptoms",
+      "history.past",
+      "history.meds",
+      "exam.head",
+      "exam.skin",
+      "labs.bmp",
+      "labs.endocrine",
+      "test.glucose",
+      "test.urine_hcg"
+    ],
+    "decidingChecks": ["labs.endocrine"],
+    "differentials": [
+      {
+        "name": "Gastroenteritis with dehydration",
+        "ruledOutBy": ["labs.endocrine"]
+      },
+      {
+        "name": "Steroid withdrawal",
+        "ruledOutBy": ["history.meds"]
+      },
+      {
+        "name": "Pregnancy with vomiting",
+        "ruledOutBy": ["test.urine_hcg"]
+      }
+    ]
+  },
   "answers": {
     "accepted": [
       "adrenal crisis",

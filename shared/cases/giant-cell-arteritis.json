@@ -1,6 +1,6 @@
 {
   "id": "giant-cell-arteritis",
-  "version": 3,
+  "version": 4,
   "status": "in_review",
   "specialty": "rheumatology",
   "difficulty": "horse",
@@ -18,40 +18,39 @@
     "SpO2": "97%",
     "T": "37.6"
   },
-  "tokens": 5,
-  "cards": [
-    {
-      "type": "history",
-      "label": "History",
-      "finding": "Her jaw aches when she chews. Stiff, aching shoulders every morning for months. Lost the sight in her right eye for five minutes yesterday.",
-      "keyClue": "Lost the sight in her right eye for five minutes"
+  "workup": {
+    "results": {
+      "history.onset": "A new headache over her right temple for two weeks, worse at night. She never used to get headaches.",
+      "history.symptoms": "Her jaw aches when she chews. Lost the sight in her right eye for five minutes yesterday. Tired and feverish.",
+      "history.past": "Stiff, aching shoulders and hips every morning for months.",
+      "exam.general": "Looks tired.",
+      "exam.head": "Tender, thickened right temporal artery with a weak pulse. Pupils and eye movements normal.",
+      "labs.cbc": "Hemoglobin 11.4 g/dL, white cells 9.8 x10^9/L, platelets 520 x10^9/L.",
+      "labs.crp": "CRP 78 mg/L, ESR 92 mm/h.",
+      "imaging.us_arteries": "A dark halo around both temporal arteries that stays when the probe presses on them. Carotids normal."
     },
-    {
-      "type": "exam",
-      "label": "Exam",
-      "finding": "Tender, thickened right temporal artery with a weak pulse.",
-      "keyClue": "thickened right temporal artery"
-    },
-    {
-      "type": "labs",
-      "label": "Labs",
-      "finding": "ESR 92 mm/h, CRP 78 mg/L, platelets 520 x10^9/L.",
-      "keyClue": "ESR 92 mm/h"
-    },
-    {
-      "type": "imaging",
-      "label": "Temporal ultrasound",
-      "finding": "Dark halo around both temporal arteries that stays when the probe presses on them.",
-      "keyClue": "Dark halo around both temporal arteries"
-    },
-    {
-      "type": "test",
-      "label": "Temporal biopsy",
-      "finding": "Granulomatous inflammation with giant cells in the artery wall.",
-      "keyClue": "giant cells"
-    }
-  ],
-  "decidingChecks": ["imaging", "test"],
+    "helpful": [
+      "history.onset",
+      "history.symptoms",
+      "history.past",
+      "exam.head",
+      "labs.cbc",
+      "labs.crp",
+      "imaging.us_arteries",
+      "imaging.ct_head"
+    ],
+    "decidingChecks": ["imaging.us_arteries"],
+    "differentials": [
+      {
+        "name": "Migraine or tension headache",
+        "ruledOutBy": ["labs.crp"]
+      },
+      {
+        "name": "Brain tumour or bleed",
+        "ruledOutBy": ["imaging.ct_head"]
+      }
+    ]
+  },
   "answers": {
     "accepted": [
       "giant cell arteritis",

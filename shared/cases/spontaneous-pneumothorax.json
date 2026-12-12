@@ -1,6 +1,6 @@
 {
   "id": "spontaneous-pneumothorax",
-  "version": 2,
+  "version": 3,
   "status": "in_review",
   "specialty": "pulmonology",
   "difficulty": "horse",
@@ -9,9 +9,7 @@
     "sex": "male"
   },
   "patientLook": "man_dark_hair",
-  "symptoms": [
-    "lungs"
-  ],
+  "symptoms": ["lungs"],
   "chiefComplaint": "21-year-old man with sudden sharp left chest pain and breathlessness while sitting in class",
   "vitals": {
     "HR": "104",
@@ -20,40 +18,43 @@
     "SpO2": "94%",
     "T": "36.7"
   },
-  "tokens": 5,
-  "cards": [
-    {
-      "type": "history",
-      "label": "History",
-      "finding": "Tall and thin. Smokes tobacco and cannabis. No lung problems before.",
-      "keyClue": "Tall and thin"
+  "workup": {
+    "results": {
+      "history.onset": "Sudden sharp left chest pain and breathlessness while sitting in class an hour ago.",
+      "history.symptoms": "The pain is worse when he breathes in. No cough or fever.",
+      "history.social": "Smokes tobacco and cannabis.",
+      "exam.general": "Tall and thin, breathing fast, talking in full sentences.",
+      "exam.lungs": "Quiet breath sounds and a drum-like note on the left. Trachea in the midline.",
+      "labs.ddimer": "D-dimer 310 ng/mL FEU (normal under 500).",
+      "imaging.cxr": "A visible left lung edge with no lung markings beyond it, 3 cm from the chest wall at the hilum.",
+      "imaging.ct_chest": "No pulmonary embolism. Large left pneumothorax.",
+      "test.ecg": "Sinus tachycardia. Normal axis, no ST changes."
     },
-    {
-      "type": "exam",
-      "label": "Exam",
-      "finding": "Quiet breath sounds and a drum-like note on the left. Trachea in the midline.",
-      "keyClue": "drum-like note on the left"
-    },
-    {
-      "type": "labs",
-      "label": "Labs",
-      "finding": "D-dimer 310 ng/mL FEU (normal under 500).",
-      "keyClue": "D-dimer 310"
-    },
-    {
-      "type": "imaging",
-      "label": "Chest X-ray",
-      "finding": "A visible left lung edge with no lung markings beyond it, 3 cm from the chest wall at the hilum.",
-      "keyClue": "A visible left lung edge"
-    },
-    {
-      "type": "test",
-      "label": "ECG",
-      "finding": "Sinus tachycardia. Normal axis, no ST changes.",
-      "keyClue": "no ST changes"
-    }
-  ],
-  "decidingChecks": ["imaging"],
+    "helpful": [
+      "history.onset",
+      "history.social",
+      "exam.lungs",
+      "imaging.cxr",
+      "imaging.ct_chest",
+      "test.ecg",
+      "labs.ddimer"
+    ],
+    "decidingChecks": ["imaging.cxr", "imaging.ct_chest"],
+    "differentials": [
+      {
+        "name": "Pulmonary embolism",
+        "ruledOutBy": ["labs.ddimer", "imaging.ct_chest"]
+      },
+      {
+        "name": "Heart attack",
+        "ruledOutBy": ["test.ecg"]
+      },
+      {
+        "name": "Pneumonia",
+        "ruledOutBy": ["imaging.cxr"]
+      }
+    ]
+  },
   "answers": {
     "accepted": [
       "primary spontaneous pneumothorax",

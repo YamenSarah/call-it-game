@@ -1,6 +1,6 @@
 {
   "id": "gout-after-wedding-buffet",
-  "version": 3,
+  "version": 4,
   "status": "in_review",
   "specialty": "rheumatology",
   "difficulty": "horse",
@@ -9,9 +9,7 @@
     "sex": "male"
   },
   "patientLook": "man_beard",
-  "symptoms": [
-    "bone"
-  ],
+  "symptoms": ["bone"],
   "chiefComplaint": "52-year-old man who woke at 3 a.m. with a hot, swollen, painful foot the night after his nephew's wedding",
   "vitals": {
     "HR": "92",
@@ -20,40 +18,46 @@
     "SpO2": "98%",
     "T": "37.8"
   },
-  "tokens": 5,
-  "cards": [
-    {
-      "type": "history",
-      "label": "History",
-      "finding": "Three plates of shrimp, two steaks and \"a respectable amount\" of beer. Takes hydrochlorothiazide for blood pressure.",
-      "keyClue": "Takes hydrochlorothiazide"
+  "workup": {
+    "results": {
+      "history.onset": "Woke at 3 a.m. with a hot, swollen, very painful right big toe, the night after his nephew's wedding.",
+      "history.symptoms": "Feels feverish. No injury.",
+      "history.meds": "Hydrochlorothiazide for blood pressure. No allergies.",
+      "history.social": "At the wedding: three plates of shrimp, two steaks and \"a respectable amount\" of beer.",
+      "exam.general": "Uncomfortable, limping.",
+      "exam.limbs": "Right big-toe joint red, hot and swollen; he flinches when the sheet brushes it. Other joints normal.",
+      "labs.cbc": "Hemoglobin 15.0 g/dL, white cells 11.2 x10^9/L, platelets 280 x10^9/L.",
+      "labs.crp": "CRP 64 mg/L, ESR 40 mm/h.",
+      "labs.urate": "Uric acid 9.1 mg/dL.",
+      "imaging.xray_limb": "Soft-tissue swelling around the big-toe joint. No fracture.",
+      "test.joint_aspirate": "Needle-shaped, negatively birefringent crystals. Gram stain negative."
     },
-    {
-      "type": "exam",
-      "label": "Exam",
-      "finding": "Right big-toe joint red, hot and swollen; he flinches when the sheet brushes it.",
-      "keyClue": "red, hot and swollen"
-    },
-    {
-      "type": "labs",
-      "label": "Labs",
-      "finding": "Uric acid 9.1 mg/dL, CRP 64 mg/L, white cells 11.2 x10^9/L.",
-      "keyClue": "Uric acid 9.1 mg/dL"
-    },
-    {
-      "type": "imaging",
-      "label": "Foot X-ray",
-      "finding": "Soft-tissue swelling, no fracture.",
-      "keyClue": "no fracture"
-    },
-    {
-      "type": "test",
-      "label": "Joint aspirate",
-      "finding": "Needle-shaped, negatively birefringent crystals. Gram stain negative.",
-      "keyClue": "Needle-shaped, negatively birefringent crystals"
-    }
-  ],
-  "decidingChecks": ["test"],
+    "helpful": [
+      "history.onset",
+      "history.meds",
+      "history.social",
+      "exam.limbs",
+      "labs.urate",
+      "labs.crp",
+      "test.joint_aspirate",
+      "imaging.xray_limb"
+    ],
+    "decidingChecks": ["test.joint_aspirate"],
+    "differentials": [
+      {
+        "name": "Septic arthritis",
+        "ruledOutBy": ["test.joint_aspirate"]
+      },
+      {
+        "name": "Pseudogout",
+        "ruledOutBy": ["test.joint_aspirate"]
+      },
+      {
+        "name": "Fracture",
+        "ruledOutBy": ["imaging.xray_limb"]
+      }
+    ]
+  },
   "answers": {
     "accepted": [
       "gout",

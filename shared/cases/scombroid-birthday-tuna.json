@@ -1,6 +1,6 @@
 {
   "id": "scombroid-birthday-tuna",
-  "version": 3,
+  "version": 4,
   "status": "in_review",
   "specialty": "emergency medicine",
   "difficulty": "zebra",
@@ -9,9 +9,7 @@
     "sex": "female"
   },
   "patientLook": "woman_hijab",
-  "symptoms": [
-    "rash"
-  ],
+  "symptoms": ["rash"],
   "chiefComplaint": "30-year-old woman who turned bright red and itchy 20 minutes into her own birthday dinner",
   "vitals": {
     "HR": "112",
@@ -20,40 +18,36 @@
     "SpO2": "98%",
     "T": "37.1"
   },
-  "tokens": 5,
-  "cards": [
-    {
-      "type": "history",
-      "label": "History",
-      "finding": "The tuna steak tasted peppery and metallic. Everyone who ate the tuna is flushed; the friend who ordered chicken is fine. No known allergies.",
-      "keyClue": "peppery and metallic"
+  "workup": {
+    "results": {
+      "history.onset": "Turned bright red and itchy 20 minutes into her own birthday dinner, with a headache and a pounding heart.",
+      "history.symptoms": "Mild belly cramps. No trouble breathing or swallowing, no tight throat.",
+      "history.exposures": "The tuna steak tasted peppery and metallic. Everyone who ate the tuna is flushed; the friend who ordered chicken is fine.",
+      "exam.general": "Bright red flushing of the face and chest, a few hives.",
+      "exam.head": "No swelling of the lips, tongue or throat.",
+      "exam.lungs": "No wheeze. Clear on both sides.",
+      "test.ecg": "Sinus tachycardia at 112."
     },
-    {
-      "type": "exam",
-      "label": "Exam",
-      "finding": "Bright red flushing of face and chest, a few hives. No wheeze, no lip or tongue swelling.",
-      "keyClue": "No wheeze, no lip or tongue swelling"
-    },
-    {
-      "type": "labs",
-      "label": "Labs",
-      "finding": "Serum tryptase normal.",
-      "keyClue": "Serum tryptase normal"
-    },
-    {
-      "type": "imaging",
-      "label": "Chest X-ray",
-      "finding": "Normal.",
-      "keyClue": "Normal"
-    },
-    {
-      "type": "test",
-      "label": "Fish histamine",
-      "finding": "Histamine level very high.",
-      "keyClue": "Histamine level very high"
-    }
-  ],
-  "decidingChecks": ["history"],
+    "helpful": [
+      "history.onset",
+      "history.symptoms",
+      "history.exposures",
+      "exam.general",
+      "exam.head",
+      "exam.lungs"
+    ],
+    "decidingChecks": ["history.exposures"],
+    "differentials": [
+      {
+        "name": "Anaphylaxis",
+        "ruledOutBy": ["exam.head", "exam.lungs"]
+      },
+      {
+        "name": "Fish allergy",
+        "ruledOutBy": ["history.exposures"]
+      }
+    ]
+  },
   "answers": {
     "accepted": [
       "scombroid poisoning",

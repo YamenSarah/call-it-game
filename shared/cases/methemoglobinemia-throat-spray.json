@@ -1,6 +1,6 @@
 {
   "id": "methemoglobinemia-throat-spray",
-  "version": 3,
+  "version": 4,
   "status": "in_review",
   "specialty": "emergency medicine",
   "difficulty": "zebra",
@@ -9,9 +9,7 @@
     "sex": "female"
   },
   "patientLook": "woman_curly",
-  "symptoms": [
-    "lungs"
-  ],
+  "symptoms": ["lungs"],
   "chiefComplaint": "35-year-old woman whose lips turned grey-blue this evening, with a headache and mild breathlessness",
   "vitals": {
     "HR": "108",
@@ -20,40 +18,44 @@
     "SpO2": "85% on 6 L oxygen",
     "T": "36.9"
   },
-  "tokens": 5,
-  "cards": [
-    {
-      "type": "history",
-      "label": "History",
-      "finding": "Used half a bottle of benzocaine spray for a sore throat today. No heart or lung disease.",
-      "keyClue": "benzocaine spray"
+  "workup": {
+    "results": {
+      "history.onset": "Her lips turned grey-blue this evening, with a headache and mild breathlessness.",
+      "history.symptoms": "No chest pain, cough or fever.",
+      "history.past": "No heart or lung disease.",
+      "history.meds": "Used half a bottle of benzocaine spray for a sore throat today. No regular medicines.",
+      "exam.general": "Grey-blue lips and fingertips, yet only mildly breathless and talking in full sentences.",
+      "exam.lungs": "Breathing a little fast. Clear on both sides.",
+      "labs.gas": "Arterial pH 7.40, PaO2 210 mmHg on oxygen, pCO2 36 mmHg. The sample is chocolate-brown.",
+      "test.co_oximetry": "Methemoglobin 28%. Carboxyhemoglobin 1%.",
+      "test.ecg": "Sinus tachycardia at 108.",
+      "exam.head": "Grey-blue lips. Throat a little red, no swelling."
     },
-    {
-      "type": "exam",
-      "label": "Exam",
-      "finding": "Grey-blue lips and fingertips. Lungs clear, only mildly breathless.",
-      "keyClue": "Lungs clear"
-    },
-    {
-      "type": "labs",
-      "label": "Blood gas",
-      "finding": "PaO2 210 mmHg on oxygen; the sample is chocolate-brown.",
-      "keyClue": "PaO2 210 mmHg"
-    },
-    {
-      "type": "imaging",
-      "label": "Chest X-ray",
-      "finding": "Clear.",
-      "keyClue": "Clear"
-    },
-    {
-      "type": "test",
-      "label": "Co-oximetry",
-      "finding": "Methemoglobin 28%.",
-      "keyClue": "Methemoglobin 28%"
-    }
-  ],
-  "decidingChecks": ["labs", "test"],
+    "helpful": [
+      "history.onset",
+      "history.meds",
+      "exam.general",
+      "exam.lungs",
+      "labs.gas",
+      "test.co_oximetry",
+      "imaging.cxr"
+    ],
+    "decidingChecks": ["labs.gas", "test.co_oximetry"],
+    "differentials": [
+      {
+        "name": "Pneumonia or a collapsed lung",
+        "ruledOutBy": ["imaging.cxr"]
+      },
+      {
+        "name": "Pulmonary embolism",
+        "ruledOutBy": ["labs.gas"]
+      },
+      {
+        "name": "Carbon monoxide poisoning",
+        "ruledOutBy": ["test.co_oximetry"]
+      }
+    ]
+  },
   "answers": {
     "accepted": [
       "methemoglobinemia",
@@ -62,11 +64,7 @@
       "benzocaine-induced methemoglobinemia",
       "drug-induced methemoglobinemia"
     ],
-    "nearMiss": [
-      "cyanosis",
-      "hypoxia",
-      "drug reaction"
-    ]
+    "nearMiss": ["cyanosis", "hypoxia", "drug reaction"]
   },
   "diagnosis": "Methemoglobinemia",
   "pearl": "A pulse oximeter stuck near 85% despite oxygen and a high PaO2 points to methemoglobinemia. Give IV methylene blue for symptoms or levels over about 20–30%, but not in G6PD deficiency.",

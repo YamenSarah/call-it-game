@@ -1,6 +1,6 @@
 {
   "id": "graves-disease-open-windows",
-  "version": 2,
+  "version": 3,
   "status": "in_review",
   "specialty": "endocrinology",
   "difficulty": "horse",
@@ -9,9 +9,7 @@
     "sex": "female"
   },
   "patientLook": "young_woman",
-  "symptoms": [
-    "heart"
-  ],
+  "symptoms": ["heart"],
   "chiefComplaint": "31-year-old woman who keeps opening the office windows in December while her coworkers wear their coats",
   "vitals": {
     "HR": "118",
@@ -20,40 +18,43 @@
     "SpO2": "99%",
     "T": "37.4"
   },
-  "tokens": 5,
-  "cards": [
-    {
-      "type": "history",
-      "label": "History",
-      "finding": "Lost 5 kg while eating more than ever. Heart races, hands shake. Coworkers say she \"stares.\"",
-      "keyClue": "Lost 5 kg while eating more than ever"
+  "workup": {
+    "results": {
+      "history.onset": "For three months she has felt hot all the time.",
+      "history.symptoms": "Lost 5 kg while eating more than ever. Heart races, hands shake, loose stools. Coworkers say she \"stares.\"",
+      "exam.general": "Restless, with warm, sweaty skin and a fine tremor of her outstretched hands.",
+      "exam.head": "Eyes protrude a little, with lid lag.",
+      "exam.neck": "Smooth, diffusely enlarged thyroid with a bruit. No nodules.",
+      "exam.heart": "Fast regular pulse. Normal heart sounds.",
+      "labs.thyroid": "TSH under 0.01 mIU/L, free T4 4.2 ng/dL (normal 0.8 to 1.8). TSH receptor antibodies positive.",
+      "test.ecg": "Sinus tachycardia at 118."
     },
-    {
-      "type": "exam",
-      "label": "Exam",
-      "finding": "Smooth, diffusely enlarged thyroid with a bruit. Eyes protrude a little with lid lag. Fine tremor.",
-      "keyClue": "thyroid with a bruit"
-    },
-    {
-      "type": "labs",
-      "label": "Labs",
-      "finding": "TSH under 0.01 mIU/L, free T4 4.2 ng/dL (normal 0.8 to 1.8).",
-      "keyClue": "TSH under 0.01 mIU/L"
-    },
-    {
-      "type": "imaging",
-      "label": "Thyroid uptake scan",
-      "finding": "Diffusely high uptake, 62% at 24 hours.",
-      "keyClue": "Diffusely high uptake"
-    },
-    {
-      "type": "test",
-      "label": "TSH receptor Ab",
-      "finding": "Positive.",
-      "keyClue": "Positive"
-    }
-  ],
-  "decidingChecks": ["exam", "imaging", "test"],
+    "helpful": [
+      "history.onset",
+      "history.symptoms",
+      "exam.general",
+      "exam.head",
+      "exam.neck",
+      "labs.thyroid",
+      "test.ecg",
+      "test.urine_hcg"
+    ],
+    "decidingChecks": ["labs.thyroid", "exam.head"],
+    "differentials": [
+      {
+        "name": "Toxic nodular goitre",
+        "ruledOutBy": ["exam.neck", "labs.thyroid"]
+      },
+      {
+        "name": "Thyroiditis",
+        "ruledOutBy": ["labs.thyroid"]
+      },
+      {
+        "name": "Anxiety",
+        "ruledOutBy": ["labs.thyroid"]
+      }
+    ]
+  },
   "answers": {
     "accepted": [
       "Graves' disease",
@@ -63,11 +64,7 @@
       "autoimmune hyperthyroidism",
       "diffuse toxic goiter"
     ],
-    "nearMiss": [
-      "hyperthyroidism",
-      "thyrotoxicosis",
-      "overactive thyroid"
-    ]
+    "nearMiss": ["hyperthyroidism", "thyrotoxicosis", "overactive thyroid"]
   },
   "diagnosis": "Graves disease",
   "pearl": "Hyperthyroidism plus eye signs and a diffuse goiter with a bruit is Graves'. A beta-blocker eases symptoms now; antithyroid drugs, radioiodine or surgery treat the cause.",

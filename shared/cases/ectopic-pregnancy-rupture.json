@@ -1,6 +1,6 @@
 {
   "id": "ectopic-pregnancy-rupture",
-  "version": 2,
+  "version": 3,
   "status": "in_review",
   "specialty": "obstetrics and gynecology",
   "difficulty": "horse",
@@ -9,10 +9,7 @@
     "sex": "female"
   },
   "patientLook": "young_woman",
-  "symptoms": [
-    "stomach",
-    "dizzy"
-  ],
+  "symptoms": ["stomach", "dizzy"],
   "chiefComplaint": "27-year-old woman with sudden lower left belly pain who nearly fainted at work",
   "vitals": {
     "HR": "124",
@@ -21,40 +18,41 @@
     "SpO2": "98%",
     "T": "36.8"
   },
-  "tokens": 5,
-  "cards": [
-    {
-      "type": "history",
-      "label": "History",
-      "finding": "Last period seven weeks ago. Light vaginal spotting for two days. Treated for chlamydia three years ago.",
-      "keyClue": "Last period seven weeks ago"
+  "workup": {
+    "results": {
+      "history.onset": "Sudden sharp pain low on the left side of her belly this morning. She nearly fainted at work.",
+      "history.symptoms": "Light vaginal spotting for two days. The tip of her right shoulder hurts when she lies flat.",
+      "history.sexual": "Last period seven weeks ago. No contraception. Treated for chlamydia three years ago.",
+      "exam.general": "Pale and clammy.",
+      "exam.abdomen": "Tender with guarding, worst low on the left.",
+      "labs.cbc": "Hemoglobin 9.1 g/dL, down from 13.0 at a clinic visit last month. White cells 11.0 x10^9/L, platelets 260 x10^9/L. Blood group O negative.",
+      "test.urine_hcg": "Positive within a minute.",
+      "imaging.us_pelvis": "Empty uterus. Left adnexal mass and a large amount of free fluid in the pouch of Douglas.",
+      "imaging.us_abdomen": "Free fluid around the liver and in the pelvis.",
+      "test.urine_dip": "Blood 1+. No protein, glucose, ketones, nitrites or leukocytes."
     },
-    {
-      "type": "exam",
-      "label": "Exam",
-      "finding": "Pale and clammy. Belly tender with guarding, worst on the left. Pain in the right shoulder tip when lying flat.",
-      "keyClue": "Pain in the right shoulder tip"
-    },
-    {
-      "type": "labs",
-      "label": "Labs",
-      "finding": "Hemoglobin 9.1 g/dL, down from 13.0 at a clinic visit last month. Blood group O negative.",
-      "keyClue": "Hemoglobin 9.1 g/dL"
-    },
-    {
-      "type": "imaging",
-      "label": "Pelvic ultrasound",
-      "finding": "Empty uterus. Left adnexal mass and a large amount of free fluid in the pouch of Douglas.",
-      "keyClue": "Empty uterus"
-    },
-    {
-      "type": "test",
-      "label": "Urine pregnancy test",
-      "finding": "Positive within a minute.",
-      "keyClue": "Positive"
-    }
-  ],
-  "decidingChecks": ["imaging"],
+    "helpful": [
+      "history.onset",
+      "history.symptoms",
+      "history.sexual",
+      "exam.general",
+      "exam.abdomen",
+      "labs.cbc",
+      "test.urine_hcg",
+      "imaging.us_pelvis"
+    ],
+    "decidingChecks": ["imaging.us_pelvis"],
+    "differentials": [
+      {
+        "name": "Ovarian torsion or cyst rupture",
+        "ruledOutBy": ["imaging.us_pelvis"]
+      },
+      {
+        "name": "Miscarriage",
+        "ruledOutBy": ["imaging.us_pelvis"]
+      }
+    ]
+  },
   "answers": {
     "accepted": [
       "ruptured ectopic pregnancy",

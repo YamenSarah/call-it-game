@@ -1,6 +1,6 @@
 {
   "id": "angle-closure-glaucoma-cinema",
-  "version": 3,
+  "version": 4,
   "status": "in_review",
   "specialty": "emergency medicine",
   "difficulty": "horse",
@@ -18,40 +18,41 @@
     "SpO2": "98%",
     "T": "36.8"
   },
-  "tokens": 5,
-  "cards": [
-    {
-      "type": "history",
-      "label": "History",
-      "finding": "The pain is around her right eye, and lights have rainbow halos. Long-sighted, wears reading glasses. It started midway through the film, in the dark.",
-      "keyClue": "Long-sighted"
+  "workup": {
+    "results": {
+      "history.onset": "Started midway through a film at the cinema this evening, in the dark: severe pain around her right eye and forehead, then vomiting.",
+      "history.symptoms": "The right eye is blurred and lights have rainbow halos. No weakness, numbness or neck stiffness.",
+      "history.past": "Long-sighted, wears reading glasses. High blood pressure.",
+      "history.meds": "Amlodipine. No allergies.",
+      "exam.general": "Holding her head, nauseated and retching.",
+      "exam.head": "Red right eye, hazy cornea, mid-dilated pupil that doesn't react to light. The eye feels rock-hard. Left eye normal.",
+      "test.tonometry": "Eye pressure 58 mmHg on the right, 16 mmHg on the left."
     },
-    {
-      "type": "exam",
-      "label": "Exam",
-      "finding": "Red right eye, hazy cornea, mid-dilated pupil that doesn't react to light. The eye feels rock-hard.",
-      "keyClue": "mid-dilated pupil that doesn't react"
-    },
-    {
-      "type": "labs",
-      "label": "Labs",
-      "finding": "Blood count and glucose normal.",
-      "keyClue": "Blood count and glucose normal"
-    },
-    {
-      "type": "imaging",
-      "label": "CT head",
-      "finding": "Normal.",
-      "keyClue": "Normal"
-    },
-    {
-      "type": "test",
-      "label": "Tonometry",
-      "finding": "Eye pressure 58 mmHg on the right, 16 mmHg on the left.",
-      "keyClue": "Eye pressure 58 mmHg on the right"
-    }
-  ],
-  "decidingChecks": ["exam", "test"],
+    "helpful": [
+      "history.onset",
+      "history.symptoms",
+      "exam.head",
+      "exam.neck",
+      "exam.neuro",
+      "test.tonometry",
+      "imaging.ct_head"
+    ],
+    "decidingChecks": ["exam.head", "test.tonometry"],
+    "differentials": [
+      {
+        "name": "Subarachnoid hemorrhage",
+        "ruledOutBy": ["imaging.ct_head", "exam.neck"]
+      },
+      {
+        "name": "Migraine",
+        "ruledOutBy": ["exam.head", "test.tonometry"]
+      },
+      {
+        "name": "Stroke",
+        "ruledOutBy": ["exam.neuro", "imaging.ct_head"]
+      }
+    ]
+  },
   "answers": {
     "accepted": [
       "acute angle-closure glaucoma",
@@ -62,11 +63,7 @@
       "AACG",
       "narrow-angle glaucoma"
     ],
-    "nearMiss": [
-      "glaucoma",
-      "acute glaucoma",
-      "raised intraocular pressure"
-    ]
+    "nearMiss": ["glaucoma", "acute glaucoma", "raised intraocular pressure"]
   },
   "diagnosis": "Acute angle-closure glaucoma",
   "pearl": "Darkness dilates the pupil and can shut a narrow drainage angle in a long-sighted older adult. Lower the pressure with drops and get urgent ophthalmology; laser iridotomy protects both eyes. The sequel can wait.",

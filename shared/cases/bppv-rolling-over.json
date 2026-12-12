@@ -1,6 +1,6 @@
 {
   "id": "bppv-rolling-over",
-  "version": 3,
+  "version": 4,
   "status": "in_review",
   "specialty": "neurology",
   "difficulty": "horse",
@@ -9,9 +9,7 @@
     "sex": "female"
   },
   "patientLook": "older_woman_glasses",
-  "symptoms": [
-    "dizzy"
-  ],
+  "symptoms": ["dizzy"],
   "chiefComplaint": "67-year-old woman with a week of spinning dizziness and nausea",
   "vitals": {
     "HR": "72",
@@ -20,40 +18,39 @@
     "SpO2": "98%",
     "T": "36.6"
   },
-  "tokens": 5,
-  "cards": [
-    {
-      "type": "history",
-      "label": "History",
-      "finding": "Spinning comes on when she rolls over in bed and lasts under a minute, only with head movement. No hearing loss, no ringing, no headache.",
-      "keyClue": "under a minute, only with head movement"
+  "workup": {
+    "results": {
+      "history.onset": "A week ago she rolled over in bed and the room spun. It happens whenever she turns over or looks up, and lasts under a minute.",
+      "history.symptoms": "Nauseated during spells, fine between them. No hearing loss, ringing, headache, double vision or weakness.",
+      "history.past": "High blood pressure, well controlled.",
+      "history.meds": "Amlodipine for years. No allergies.",
+      "exam.neuro": "Walks normally. Normal neurological exam between spells, no nystagmus at rest.",
+      "test.dix_hallpike": "Head turned right and lowered brings on 20 seconds of vertigo with upbeating, torsional nystagmus toward the right ear."
     },
-    {
-      "type": "exam",
-      "label": "Exam",
-      "finding": "Walks normally; normal neurological exam between spells.",
-      "keyClue": "normal neurological exam"
-    },
-    {
-      "type": "labs",
-      "label": "Labs",
-      "finding": "Blood count and glucose normal.",
-      "keyClue": "Blood count and glucose normal"
-    },
-    {
-      "type": "imaging",
-      "label": "MRI brain",
-      "finding": "Normal.",
-      "keyClue": "Normal"
-    },
-    {
-      "type": "test",
-      "label": "Dix-Hallpike",
-      "finding": "Head turned right and lowered brings on 20 seconds of upbeating, torsional nystagmus toward the right ear.",
-      "keyClue": "upbeating, torsional nystagmus"
-    }
-  ],
-  "decidingChecks": ["test"],
+    "helpful": [
+      "history.onset",
+      "history.symptoms",
+      "exam.neuro",
+      "test.dix_hallpike",
+      "test.otoscopy",
+      "test.orthostatic"
+    ],
+    "decidingChecks": ["test.dix_hallpike"],
+    "differentials": [
+      {
+        "name": "Stroke in the back of the brain",
+        "ruledOutBy": ["exam.neuro"]
+      },
+      {
+        "name": "Meniere disease",
+        "ruledOutBy": ["history.symptoms"]
+      },
+      {
+        "name": "Low blood pressure on standing",
+        "ruledOutBy": ["test.orthostatic"]
+      }
+    ]
+  },
   "answers": {
     "accepted": [
       "BPPV",
@@ -62,11 +59,7 @@
       "right posterior canal BPPV",
       "canalithiasis"
     ],
-    "nearMiss": [
-      "vertigo",
-      "positional vertigo",
-      "peripheral vertigo"
-    ]
+    "nearMiss": ["vertigo", "positional vertigo", "peripheral vertigo"]
   },
   "diagnosis": "Benign paroxysmal positional vertigo",
   "pearl": "Short spins set off by rolling over, plus a positive Dix-Hallpike, are BPPV. An Epley manoeuvre in clinic fixes most cases; sedating \"vertigo pills\" don't help. The phone can stay.",

@@ -1,6 +1,6 @@
 {
   "id": "meningococcal-meningitis",
-  "version": 2,
+  "version": 3,
   "status": "in_review",
   "specialty": "infectious disease",
   "difficulty": "horse",
@@ -9,10 +9,7 @@
     "sex": "male"
   },
   "patientLook": "man_dark_hair",
-  "symptoms": [
-    "headache",
-    "fever"
-  ],
+  "symptoms": ["headache", "fever"],
   "chiefComplaint": "19-year-old college student with headache, fever and vomiting since this afternoon",
   "vitals": {
     "HR": "120",
@@ -21,40 +18,51 @@
     "SpO2": "98%",
     "T": "39.6"
   },
-  "tokens": 5,
-  "cards": [
-    {
-      "type": "history",
-      "label": "History",
-      "finding": "Lives in a dorm. His roommate says he has become confused over the last hour.",
-      "keyClue": "become confused over the last hour"
+  "workup": {
+    "results": {
+      "history.onset": "Headache, fever and vomiting started this afternoon and have got worse fast.",
+      "history.symptoms": "Light hurts his eyes. His roommate says he has become confused over the last hour.",
+      "history.home": "Lives in a college dorm.",
+      "exam.general": "Drowsy and confused, hot, with mottled hands and feet.",
+      "exam.neck": "Stiff neck; bending his chin to his chest hurts.",
+      "exam.skin": "Purple spots on both legs that don't fade when pressed with a glass.",
+      "exam.neuro": "Confused, but no focal weakness. Pupils equal.",
+      "labs.cbc": "Hemoglobin 14.2 g/dL, white cells 21 x10^9/L, platelets 88 x10^9/L.",
+      "labs.crp": "CRP 210 mg/L, ESR 30 mm/h.",
+      "labs.lactate": "Lactate 4.1 mmol/L.",
+      "labs.coags": "INR 1.6, aPTT 42 s, fibrinogen 1.4 g/L.",
+      "labs.cultures": "Gram-negative diplococci growing.",
+      "imaging.ct_head": "No mass, no bleed, no midline shift.",
+      "test.lumbar_puncture": "Cloudy CSF. 2,400 white cells/µL, mostly neutrophils. Glucose 18 mg/dL, protein 280 mg/dL. Gram-negative diplococci."
     },
-    {
-      "type": "exam",
-      "label": "Exam",
-      "finding": "Stiff neck. Purple spots on both legs that don't fade when pressed with a glass.",
-      "keyClue": "Purple spots on both legs that don't fade"
-    },
-    {
-      "type": "labs",
-      "label": "Labs",
-      "finding": "White cell count 21 x10^9/L, platelets 88 x10^9/L, lactate 4.1 mmol/L.",
-      "keyClue": "platelets 88"
-    },
-    {
-      "type": "imaging",
-      "label": "CT head",
-      "finding": "No mass, no bleed, no midline shift.",
-      "keyClue": "No mass"
-    },
-    {
-      "type": "test",
-      "label": "Lumbar puncture",
-      "finding": "Cloudy CSF. 2,400 white cells/µL, mostly neutrophils. Glucose 18 mg/dL, protein 280 mg/dL. Gram-negative diplococci.",
-      "keyClue": "Gram-negative diplococci"
-    }
-  ],
-  "decidingChecks": ["exam", "test"],
+    "helpful": [
+      "history.onset",
+      "history.symptoms",
+      "exam.general",
+      "exam.neck",
+      "exam.skin",
+      "labs.cbc",
+      "labs.lactate",
+      "labs.cultures",
+      "imaging.ct_head",
+      "test.lumbar_puncture"
+    ],
+    "decidingChecks": ["exam.skin", "test.lumbar_puncture", "labs.cultures"],
+    "differentials": [
+      {
+        "name": "Subarachnoid hemorrhage",
+        "ruledOutBy": ["imaging.ct_head", "test.lumbar_puncture"]
+      },
+      {
+        "name": "Viral meningitis",
+        "ruledOutBy": ["test.lumbar_puncture"]
+      },
+      {
+        "name": "Flu or another viral illness",
+        "ruledOutBy": ["exam.skin"]
+      }
+    ]
+  },
   "answers": {
     "accepted": [
       "meningococcal meningitis",
@@ -68,12 +76,7 @@
       "meningococcemia",
       "meningococcaemia"
     ],
-    "nearMiss": [
-      "meningitis",
-      "sepsis",
-      "septic shock",
-      "purpura fulminans"
-    ]
+    "nearMiss": ["meningitis", "sepsis", "septic shock", "purpura fulminans"]
   },
   "diagnosis": "Meningococcal meningitis",
   "pearl": "Fever, a stiff neck and a non-blanching rash are meningococcal disease until proven otherwise. Give antibiotics at once, without waiting for CT or LP, and arrange prophylaxis for close contacts.",

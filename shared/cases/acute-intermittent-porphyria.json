@@ -1,6 +1,6 @@
 {
   "id": "acute-intermittent-porphyria",
-  "version": 3,
+  "version": 4,
   "status": "in_review",
   "specialty": "gastroenterology",
   "difficulty": "zebra",
@@ -9,9 +9,7 @@
     "sex": "female"
   },
   "patientLook": "young_woman",
-  "symptoms": [
-    "stomach"
-  ],
+  "symptoms": ["stomach"],
   "chiefComplaint": "26-year-old woman with two days of severe belly pain and vomiting",
   "vitals": {
     "HR": "124",
@@ -20,40 +18,48 @@
     "SpO2": "99%",
     "T": "37.0"
   },
-  "tokens": 5,
-  "cards": [
-    {
-      "type": "history",
-      "label": "History",
-      "finding": "Constipated for three days. Two milder attacks before her periods last year. Started a crash diet last week.",
-      "keyClue": "Started a crash diet"
+  "workup": {
+    "results": {
+      "history.onset": "Severe belly pain she can't pin down started two days ago and keeps building. Vomiting since yesterday.",
+      "history.symptoms": "Constipated for three days. Her arms feel weak and her urine looks dark. No fever, no diarrhea.",
+      "history.previous": "Two milder attacks before her periods last year that settled on their own.",
+      "history.social": "Started a crash diet last week. Doesn't smoke or drink.",
+      "history.sexual": "Periods regular, next one due in two days. Uses condoms with one partner.",
+      "exam.general": "Writhing in pain, sweaty and anxious.",
+      "exam.abdomen": "Soft and barely tender, despite how much pain she is in. Bowel sounds quiet.",
+      "exam.neuro": "Weak when lifting her arms against resistance; reflexes reduced. Feeling normal.",
+      "labs.bmp": "Sodium 122, potassium 3.8, chloride 90, bicarbonate 24 mmol/L. Creatinine 0.7 mg/dL, BUN 10 mg/dL, glucose 92 mg/dL.",
+      "labs.urine": "Porphobilinogen 48 mg/g creatinine (normal under 2). The sample darkens on standing. Microscopy bland.",
+      "imaging.ct_abdomen": "No obstruction, no appendicitis, normal pancreas."
     },
-    {
-      "type": "exam",
-      "label": "Exam",
-      "finding": "Writhing in pain, yet the belly is soft and barely tender. Weak when lifting her arms.",
-      "keyClue": "the belly is soft and barely tender"
-    },
-    {
-      "type": "labs",
-      "label": "Labs",
-      "finding": "Sodium 122 mmol/L. Lipase, liver tests and pregnancy test normal.",
-      "keyClue": "Sodium 122 mmol/L"
-    },
-    {
-      "type": "imaging",
-      "label": "CT abdomen",
-      "finding": "No obstruction, no appendicitis, normal pancreas.",
-      "keyClue": "No obstruction"
-    },
-    {
-      "type": "test",
-      "label": "Urine porphobilinogen",
-      "finding": "Porphobilinogen 48 mg/g creatinine (normal under 2). Urine darkens on standing.",
-      "keyClue": "Porphobilinogen 48 mg/g creatinine"
-    }
-  ],
-  "decidingChecks": ["test"],
+    "helpful": [
+      "history.onset",
+      "history.symptoms",
+      "history.previous",
+      "exam.abdomen",
+      "exam.neuro",
+      "labs.bmp",
+      "labs.lipase",
+      "labs.urine",
+      "test.urine_hcg",
+      "imaging.ct_abdomen"
+    ],
+    "decidingChecks": ["labs.urine"],
+    "differentials": [
+      {
+        "name": "Ectopic pregnancy",
+        "ruledOutBy": ["test.urine_hcg"]
+      },
+      {
+        "name": "Pancreatitis",
+        "ruledOutBy": ["labs.lipase"]
+      },
+      {
+        "name": "Bowel obstruction or appendicitis",
+        "ruledOutBy": ["imaging.ct_abdomen"]
+      }
+    ]
+  },
   "answers": {
     "accepted": [
       "acute intermittent porphyria",
@@ -62,11 +68,7 @@
       "acute porphyria",
       "porphyria"
     ],
-    "nearMiss": [
-      "SIADH",
-      "hyponatremia",
-      "hyponatraemia"
-    ]
+    "nearMiss": ["SIADH", "hyponatremia", "hyponatraemia"]
   },
   "diagnosis": "Acute intermittent porphyria",
   "pearl": "Severe belly pain with a soft abdomen, low sodium, high blood pressure and dark urine in a young woman should prompt a urine porphobilinogen. Treat attacks with IV hemin and glucose, and stop triggers such as fasting and certain drugs.",

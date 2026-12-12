@@ -1,6 +1,6 @@
 {
   "id": "peritonsillar-abscess-hot-potato",
-  "version": 3,
+  "version": 4,
   "status": "in_review",
   "specialty": "emergency medicine",
   "difficulty": "horse",
@@ -9,10 +9,7 @@
     "sex": "male"
   },
   "patientLook": "man_dark_hair",
-  "symptoms": [
-    "throat",
-    "fever"
-  ],
+  "symptoms": ["throat", "fever"],
   "chiefComplaint": "22-year-old man whose sore throat has got worse instead of better over five days",
   "vitals": {
     "HR": "106",
@@ -21,40 +18,42 @@
     "SpO2": "98%",
     "T": "38.6"
   },
-  "tokens": 5,
-  "cards": [
-    {
-      "type": "history",
-      "label": "History",
-      "finding": "Sore throat five days, now much worse on the left, can't swallow his own spit, pain into the left ear.",
-      "keyClue": "much worse on the left"
+  "workup": {
+    "results": {
+      "history.onset": "A sore throat five days ago that has got worse instead of better.",
+      "history.symptoms": "Now much worse on the left; he can't swallow his own spit and the pain goes into his left ear. Feverish.",
+      "exam.general": "Hot, drooling into a tissue.",
+      "exam.head": "Muffled \"hot potato\" voice. Left soft palate bulging, uvula pushed to the right; he can only open his mouth two fingers wide.",
+      "exam.neck": "Tender swollen nodes on the left of the neck. Moves his neck freely.",
+      "labs.cbc": "Hemoglobin 15.0 g/dL, white cells 16.4 x10^9/L, platelets 300 x10^9/L.",
+      "labs.crp": "CRP 120 mg/L, ESR 35 mm/h.",
+      "imaging.ct_neck": "A 2.5 cm rim-enhancing collection above the left tonsil. Airway open."
     },
-    {
-      "type": "exam",
-      "label": "Exam",
-      "finding": "Muffled \"hot potato\" voice. Left soft palate bulging, uvula pushed to the right; can only open his mouth two fingers wide.",
-      "keyClue": "uvula pushed to the right"
-    },
-    {
-      "type": "labs",
-      "label": "Labs",
-      "finding": "White cells 16.4 x10^9/L, CRP 120 mg/L.",
-      "keyClue": "White cells 16.4 x10^9/L"
-    },
-    {
-      "type": "imaging",
-      "label": "CT neck",
-      "finding": "2.5 cm rim-enhancing collection above the left tonsil.",
-      "keyClue": "2.5 cm rim-enhancing collection"
-    },
-    {
-      "type": "test",
-      "label": "Needle aspiration",
-      "finding": "3 mL of pus from the left peritonsillar space.",
-      "keyClue": "3 mL of pus"
-    }
-  ],
-  "decidingChecks": ["imaging", "test"],
+    "helpful": [
+      "history.onset",
+      "history.symptoms",
+      "exam.head",
+      "exam.neck",
+      "labs.cbc",
+      "labs.serology",
+      "imaging.ct_neck"
+    ],
+    "decidingChecks": ["imaging.ct_neck"],
+    "differentials": [
+      {
+        "name": "Tonsillitis alone",
+        "ruledOutBy": ["imaging.ct_neck"]
+      },
+      {
+        "name": "Mono",
+        "ruledOutBy": ["labs.serology"]
+      },
+      {
+        "name": "Epiglottitis",
+        "ruledOutBy": ["imaging.ct_neck"]
+      }
+    ]
+  },
   "answers": {
     "accepted": [
       "peritonsillar abscess",
@@ -73,7 +72,5 @@
   "pearl": "A hot-potato voice, trouble opening the mouth and a shifted uvula separate an abscess from plain tonsillitis. Drain it and give antibiotics; any airway trouble needs ENT now.",
   "author": "Call It case team",
   "reviewers": [],
-  "sources": [
-    "Galioto NJ. Peritonsillar Abscess. Am Fam Physician 2017"
-  ]
+  "sources": ["Galioto NJ. Peritonsillar Abscess. Am Fam Physician 2017"]
 }

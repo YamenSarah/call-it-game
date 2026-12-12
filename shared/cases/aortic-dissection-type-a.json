@@ -1,6 +1,6 @@
 {
   "id": "aortic-dissection-type-a",
-  "version": 3,
+  "version": 4,
   "status": "in_review",
   "specialty": "cardiology",
   "difficulty": "horse",
@@ -9,9 +9,7 @@
     "sex": "male"
   },
   "patientLook": "man_beard",
-  "symptoms": [
-    "heart"
-  ],
+  "symptoms": ["heart"],
   "chiefComplaint": "58-year-old man with sudden severe chest pain an hour ago",
   "vitals": {
     "HR": "96",
@@ -20,40 +18,52 @@
     "SpO2": "97%",
     "T": "36.8"
   },
-  "tokens": 5,
-  "cards": [
-    {
-      "type": "history",
-      "label": "History",
-      "finding": "The pain tore through to his back and was at its worst the moment it started. Long-standing high blood pressure, often skips his tablets.",
-      "keyClue": "at its worst the moment it started"
+  "workup": {
+    "results": {
+      "history.onset": "Sudden severe chest pain an hour ago that tore through to his back. It was at its worst the moment it started.",
+      "history.symptoms": "Felt faint when it started. No cough or fever.",
+      "history.past": "High blood pressure for years.",
+      "history.meds": "Amlodipine and ramipril, but he often skips them. No allergies.",
+      "exam.general": "Pale, sweaty and restless with pain.",
+      "exam.heart": "Regular pulse. New early diastolic murmur at the left sternal edge.",
+      "exam.limbs": "Left radial pulse weaker than the right; blood pressure 138/82 in the left arm.",
+      "labs.troponin": "High-sensitivity troponin 14 ng/L (normal under 20).",
+      "labs.ddimer": "D-dimer 3,900 ng/mL FEU (normal under 500).",
+      "imaging.cxr": "Widened mediastinum. Lungs clear, no pneumothorax.",
+      "imaging.ct_aorta": "Intimal flap from the aortic root through the arch into the descending aorta.",
+      "imaging.ct_chest": "No pulmonary embolism. An intimal flap runs through the ascending aorta and arch.",
+      "imaging.echo": "Dilated aortic root with a flap in it and moderate aortic regurgitation. No fluid around the heart.",
+      "test.ecg": "Left ventricular hypertrophy. No ST elevation."
     },
-    {
-      "type": "exam",
-      "label": "Exam",
-      "finding": "New early diastolic murmur at the left sternal edge. Left radial pulse weaker than the right; blood pressure 138/82 in the left arm.",
-      "keyClue": "early diastolic murmur"
-    },
-    {
-      "type": "labs",
-      "label": "Labs",
-      "finding": "Troponin 14 ng/L (normal under 20). D-dimer 3,900 ng/mL FEU. Creatinine normal.",
-      "keyClue": "Troponin 14 ng/L"
-    },
-    {
-      "type": "imaging",
-      "label": "CT aortogram",
-      "finding": "Intimal flap from the aortic root through the arch into the descending aorta.",
-      "keyClue": "Intimal flap from the aortic root"
-    },
-    {
-      "type": "test",
-      "label": "ECG",
-      "finding": "Left ventricular hypertrophy. No ST elevation.",
-      "keyClue": "No ST elevation"
-    }
-  ],
-  "decidingChecks": ["imaging"],
+    "helpful": [
+      "history.onset",
+      "history.past",
+      "exam.heart",
+      "exam.limbs",
+      "labs.troponin",
+      "labs.ddimer",
+      "imaging.cxr",
+      "imaging.ct_aorta",
+      "imaging.ct_chest",
+      "imaging.echo",
+      "test.ecg"
+    ],
+    "decidingChecks": ["imaging.ct_aorta", "imaging.ct_chest"],
+    "differentials": [
+      {
+        "name": "STEMI",
+        "ruledOutBy": ["test.ecg", "labs.troponin"]
+      },
+      {
+        "name": "Pulmonary embolism",
+        "ruledOutBy": ["imaging.ct_chest"]
+      },
+      {
+        "name": "Pneumothorax",
+        "ruledOutBy": ["imaging.cxr"]
+      }
+    ]
+  },
   "answers": {
     "accepted": [
       "type A aortic dissection",

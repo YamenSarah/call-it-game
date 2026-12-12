@@ -1,6 +1,6 @@
 {
   "id": "cat-scratch-disease-kitten",
-  "version": 3,
+  "version": 4,
   "status": "in_review",
   "specialty": "infectious disease",
   "difficulty": "zebra",
@@ -9,9 +9,7 @@
     "sex": "female"
   },
   "patientLook": "woman_ponytail",
-  "symptoms": [
-    "fever"
-  ],
+  "symptoms": ["fever"],
   "chiefComplaint": "27-year-old woman with a sore lump in her armpit and low fevers for two weeks",
   "vitals": {
     "HR": "84",
@@ -20,40 +18,39 @@
     "SpO2": "99%",
     "T": "37.8"
   },
-  "tokens": 5,
-  "cards": [
-    {
-      "type": "history",
-      "label": "History",
-      "finding": "Adopted a very enthusiastic kitten a month ago; it scratches her arms daily. A small bump came up on her right forearm two weeks ago. Tired.",
-      "keyClue": "scratches her arms daily"
+  "workup": {
+    "results": {
+      "history.onset": "A sore lump came up in her right armpit two weeks ago, with low fevers since.",
+      "history.symptoms": "Tired, and sweaty at night once or twice. No weight loss, cough or sore throat.",
+      "history.exposures": "Adopted a very enthusiastic kitten a month ago; it scratches her arms daily. A small bump came up on her right forearm a week before the lump.",
+      "exam.general": "Well, a little warm.",
+      "exam.skin": "A healing red papule on the right forearm among old cat scratches.",
+      "exam.limbs": "A single tender 3 cm lymph node in the right armpit. No other enlarged nodes.",
+      "labs.crp": "CRP 18 mg/L, ESR 34 mm/h.",
+      "labs.serology": "Bartonella henselae IgG 1:512. HIV, EBV (Monospot negative) and CMV negative.",
+      "imaging.us_lump": "Enlarged 3 cm lymph node in the right armpit. No abscess."
     },
-    {
-      "type": "exam",
-      "label": "Exam",
-      "finding": "Healing papule on the right forearm; single tender 3 cm lymph node in the right armpit.",
-      "keyClue": "single tender 3 cm lymph node"
-    },
-    {
-      "type": "labs",
-      "label": "Labs",
-      "finding": "Blood count normal, ESR 34 mm/h.",
-      "keyClue": "Blood count normal"
-    },
-    {
-      "type": "imaging",
-      "label": "Armpit ultrasound",
-      "finding": "Enlarged node, no abscess.",
-      "keyClue": "no abscess"
-    },
-    {
-      "type": "test",
-      "label": "Bartonella serology",
-      "finding": "Bartonella henselae IgG 1:512.",
-      "keyClue": "Bartonella henselae IgG 1:512"
-    }
-  ],
-  "decidingChecks": ["test"],
+    "helpful": [
+      "history.onset",
+      "history.exposures",
+      "exam.skin",
+      "exam.limbs",
+      "labs.cbc",
+      "labs.serology",
+      "imaging.us_lump"
+    ],
+    "decidingChecks": ["labs.serology"],
+    "differentials": [
+      {
+        "name": "Abscess",
+        "ruledOutBy": ["imaging.us_lump"]
+      },
+      {
+        "name": "Mono or HIV",
+        "ruledOutBy": ["labs.serology"]
+      }
+    ]
+  },
   "answers": {
     "accepted": [
       "cat-scratch disease",
@@ -62,11 +59,7 @@
       "Bartonella henselae infection",
       "bartonellosis"
     ],
-    "nearMiss": [
-      "lymphadenitis",
-      "lymphadenopathy",
-      "regional lymphadenitis"
-    ]
+    "nearMiss": ["lymphadenitis", "lymphadenopathy", "regional lymphadenitis"]
   },
   "diagnosis": "Cat-scratch disease",
   "pearl": "One swollen node draining a scratch weeks after kitten contact is cat-scratch disease; kittens carry Bartonella more than adult cats. It usually settles alone; azithromycin can shrink the node faster. The kitten can stay.",
