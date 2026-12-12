@@ -33,7 +33,8 @@
       "labs.gas": "Venous pH 7.08, pCO2 18 mmHg, bicarbonate 8 mmol/L.",
       "test.glucose": "The meter reads HIGH (over 500 mg/dL).",
       "test.urine_dip": "Glucose 4+, ketones 3+. No blood, nitrites or leukocytes.",
-      "test.ecg": "Sinus tachycardia at 122. No other changes."
+      "test.ecg": "Sinus tachycardia at 122. No other changes.",
+      "test.orthostatic": "Too dizzy to stand. Sitting up, her blood pressure falls to 84/50 and her pulse rises to 138."
     },
     "helpful": [
       "history.onset",

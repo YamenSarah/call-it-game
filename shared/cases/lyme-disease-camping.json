@@ -1,6 +1,6 @@
 {
   "id": "lyme-disease-camping",
-  "version": 3,
+  "version": 4,
   "status": "in_review",
   "specialty": "infectious disease",
   "difficulty": "horse",
@@ -9,10 +9,7 @@
     "sex": "male"
   },
   "patientLook": "man_dark_hair",
-  "symptoms": [
-    "rash",
-    "fever"
-  ],
+  "symptoms": ["rash", "fever"],
   "chiefComplaint": "34-year-old man with three days of aches, fever and a spreading rash",
   "vitals": {
     "HR": "94",
@@ -21,40 +18,35 @@
     "SpO2": "99%",
     "T": "37.9"
   },
-  "tokens": 5,
-  "cards": [
-    {
-      "type": "history",
-      "label": "History",
-      "finding": "\"Roughed it\" in the Connecticut woods ten days ago; pulled \"a speck\" off the back of his knee. Proudly used no bug spray.",
-      "keyClue": "pulled \"a speck\" off the back of his knee"
+  "workup": {
+    "results": {
+      "history.onset": "Aches and fever for three days, then a red patch behind his knee that keeps spreading.",
+      "history.symptoms": "Tired, headachy, achy joints. No stiff neck, face weakness or palpitations.",
+      "history.exposures": "\"Roughed it\" in the Connecticut woods ten days ago and pulled \"a speck\" off the back of his knee. Proudly used no bug spray.",
+      "exam.general": "A little warm, looks tired.",
+      "exam.skin": "An 18 cm red ring with a clearer centre behind the right knee.",
+      "labs.serology": "Lyme antibodies negative. HIV, EBV and CMV negative.",
+      "test.ecg": "PR interval 180 ms, no heart block."
     },
-    {
-      "type": "exam",
-      "label": "Exam",
-      "finding": "18 cm red ring with a clearer centre behind the right knee.",
-      "keyClue": "18 cm red ring with a clearer centre"
-    },
-    {
-      "type": "labs",
-      "label": "Labs",
-      "finding": "Lyme antibody test negative. Blood count normal.",
-      "keyClue": "Lyme antibody test negative"
-    },
-    {
-      "type": "imaging",
-      "label": "Chest X-ray",
-      "finding": "Normal.",
-      "keyClue": "Normal"
-    },
-    {
-      "type": "test",
-      "label": "ECG",
-      "finding": "PR interval 180 ms, no heart block.",
-      "keyClue": "no heart block"
-    }
-  ],
-  "decidingChecks": ["exam"],
+    "helpful": [
+      "history.onset",
+      "history.exposures",
+      "exam.skin",
+      "exam.neuro",
+      "test.ecg"
+    ],
+    "decidingChecks": ["exam.skin"],
+    "differentials": [
+      {
+        "name": "Cellulitis",
+        "ruledOutBy": ["exam.skin"]
+      },
+      {
+        "name": "Ringworm",
+        "ruledOutBy": ["exam.skin"]
+      }
+    ]
+  },
   "answers": {
     "accepted": [
       "Lyme disease",
@@ -64,10 +56,7 @@
       "erythema migrans",
       "Borrelia burgdorferi infection"
     ],
-    "nearMiss": [
-      "tick bite",
-      "tick-borne illness"
-    ]
+    "nearMiss": ["tick bite", "tick-borne illness"]
   },
   "diagnosis": "Lyme disease",
   "pearl": "Erythema migrans after a tick bite in an endemic area is enough to treat; antibody tests are often negative in the first weeks. Ten days of doxycycline treats early localized disease.",

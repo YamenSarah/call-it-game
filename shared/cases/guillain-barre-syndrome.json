@@ -1,6 +1,6 @@
 {
   "id": "guillain-barre-syndrome",
-  "version": 2,
+  "version": 3,
   "status": "in_review",
   "specialty": "neurology",
   "difficulty": "zebra",
@@ -18,40 +18,41 @@
     "T": "36.9",
     "FVC": "2.9 L"
   },
-  "tokens": 5,
-  "cards": [
-    {
-      "type": "history",
-      "label": "History",
-      "finding": "Had diarrhea after a barbecue three weeks ago. Now struggles to climb stairs.",
-      "keyClue": "diarrhea after a barbecue three weeks ago"
+  "workup": {
+    "results": {
+      "history.onset": "Tingling started in his feet four days ago; now his legs are weak and he struggles to climb stairs.",
+      "history.symptoms": "The tingling has reached his hands, and his back aches. No bladder or bowel trouble, no fever.",
+      "history.exposures": "Had diarrhea after a barbecue three weeks ago.",
+      "exam.neuro": "Both legs weaker than the arms, equally on each side. Absent knee and ankle reflexes. Feeling only mildly reduced, with no level on the trunk.",
+      "imaging.mri_spine": "No cord compression. Enhancement of the cauda equina nerve roots.",
+      "test.lumbar_puncture": "Clear fluid. Protein 140 mg/dL (1.4 g/L) with 2 white cells/µL. Glucose normal, no organisms."
     },
-    {
-      "type": "exam",
-      "label": "Exam",
-      "finding": "Both legs weaker than the arms, equally on each side. Absent knee and ankle reflexes. Feeling only mildly reduced.",
-      "keyClue": "Absent knee and ankle reflexes"
-    },
-    {
-      "type": "labs",
-      "label": "Labs",
-      "finding": "Electrolytes, CK and glucose normal.",
-      "keyClue": "CK and glucose normal"
-    },
-    {
-      "type": "imaging",
-      "label": "MRI spine",
-      "finding": "No cord compression. Enhancement of the cauda equina nerve roots.",
-      "keyClue": "Enhancement of the cauda equina nerve roots"
-    },
-    {
-      "type": "test",
-      "label": "Lumbar puncture",
-      "finding": "Protein 140 mg/dL (1.4 g/L) with 2 white cells/µL.",
-      "keyClue": "Protein 140 mg/dL"
-    }
-  ],
-  "decidingChecks": ["imaging", "test"],
+    "helpful": [
+      "history.onset",
+      "history.symptoms",
+      "history.exposures",
+      "exam.neuro",
+      "labs.bmp",
+      "labs.ck",
+      "imaging.mri_spine",
+      "test.lumbar_puncture"
+    ],
+    "decidingChecks": ["imaging.mri_spine", "test.lumbar_puncture"],
+    "differentials": [
+      {
+        "name": "Spinal cord compression",
+        "ruledOutBy": ["imaging.mri_spine"]
+      },
+      {
+        "name": "Low potassium",
+        "ruledOutBy": ["labs.bmp"]
+      },
+      {
+        "name": "Myositis",
+        "ruledOutBy": ["labs.ck"]
+      }
+    ]
+  },
   "answers": {
     "accepted": [
       "Guillain-Barre syndrome",

@@ -9,9 +9,7 @@
     "sex": "male"
   },
   "patientLook": "older_man_bald",
-  "symptoms": [
-    "heart"
-  ],
+  "symptoms": ["heart"],
   "chiefComplaint": "62-year-old man with 40 minutes of crushing chest pain while shovelling snow",
   "vitals": {
     "HR": "104",
@@ -55,29 +53,19 @@
       "imaging.cxr",
       "test.ecg"
     ],
-    "decidingChecks": [
-      "test.ecg"
-    ],
+    "decidingChecks": ["test.ecg"],
     "differentials": [
       {
         "name": "Aortic dissection",
-        "ruledOutBy": [
-          "imaging.cxr",
-          "exam.limbs"
-        ]
+        "ruledOutBy": ["imaging.cxr", "exam.limbs"]
       },
       {
         "name": "Pericarditis",
-        "ruledOutBy": [
-          "test.ecg"
-        ]
+        "ruledOutBy": ["test.ecg"]
       },
       {
         "name": "Pneumothorax",
-        "ruledOutBy": [
-          "imaging.cxr",
-          "exam.lungs"
-        ]
+        "ruledOutBy": ["imaging.cxr", "exam.lungs"]
       }
     ]
   },

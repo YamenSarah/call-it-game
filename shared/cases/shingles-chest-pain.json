@@ -1,6 +1,6 @@
 {
   "id": "shingles-chest-pain",
-  "version": 3,
+  "version": 4,
   "status": "in_review",
   "specialty": "infectious disease",
   "difficulty": "horse",
@@ -9,9 +9,7 @@
     "sex": "male"
   },
   "patientLook": "older_man_bald",
-  "symptoms": [
-    "heart"
-  ],
+  "symptoms": ["heart"],
   "chiefComplaint": "71-year-old man who drove himself in, sure it was his heart: three days of left-sided chest pain",
   "vitals": {
     "HR": "84",
@@ -20,40 +18,37 @@
     "SpO2": "97%",
     "T": "37.2"
   },
-  "tokens": 5,
-  "cards": [
-    {
-      "type": "history",
-      "label": "History",
-      "finding": "Burning pain runs from his spine to his breastbone on the left only and hurts when his shirt touches it. Had chickenpox as a boy; never had the shingles vaccine.",
-      "keyClue": "on the left only"
+  "workup": {
+    "results": {
+      "history.onset": "Three days of burning pain on the left side of his chest. He drove himself in, sure it was his heart.",
+      "history.symptoms": "The pain runs from his spine to his breastbone on the left only, and hurts when his shirt touches it. No breathlessness or sweating.",
+      "history.past": "Had chickenpox as a boy; never had the shingles vaccine. High blood pressure.",
+      "exam.skin": "Clusters of small blisters on a red base in a band on the left chest, stopping at the midline.",
+      "labs.troponin": "High-sensitivity troponin 8 ng/L, then 9 ng/L three hours later (normal under 20).",
+      "test.swab": "Blister swab: varicella zoster virus detected.",
+      "exam.general": "Uncomfortable, holding his shirt away from his chest. Not pale or sweaty."
     },
-    {
-      "type": "exam",
-      "label": "Exam",
-      "finding": "Clusters of small blisters on a red base in a band on the left chest, stopping at the midline.",
-      "keyClue": "stopping at the midline"
-    },
-    {
-      "type": "labs",
-      "label": "Labs",
-      "finding": "Troponin normal twice, three hours apart.",
-      "keyClue": "Troponin normal twice"
-    },
-    {
-      "type": "imaging",
-      "label": "Chest X-ray",
-      "finding": "Normal.",
-      "keyClue": "Normal"
-    },
-    {
-      "type": "test",
-      "label": "Blister swab PCR",
-      "finding": "Varicella zoster virus detected.",
-      "keyClue": "Varicella zoster virus detected"
-    }
-  ],
-  "decidingChecks": ["exam", "test"],
+    "helpful": [
+      "history.onset",
+      "history.symptoms",
+      "exam.skin",
+      "labs.troponin",
+      "test.ecg",
+      "test.swab",
+      "imaging.cxr"
+    ],
+    "decidingChecks": ["exam.skin", "test.swab"],
+    "differentials": [
+      {
+        "name": "Heart attack",
+        "ruledOutBy": ["test.ecg", "labs.troponin"]
+      },
+      {
+        "name": "Pneumonia or a collapsed lung",
+        "ruledOutBy": ["imaging.cxr"]
+      }
+    ]
+  },
   "answers": {
     "accepted": [
       "shingles",
@@ -63,11 +58,7 @@
       "varicella zoster reactivation",
       "VZV reactivation"
     ],
-    "nearMiss": [
-      "viral rash",
-      "varicella",
-      "herpes"
-    ]
+    "nearMiss": ["viral rash", "varicella", "herpes"]
   },
   "diagnosis": "Herpes zoster",
   "pearl": "Dermatomal pain can arrive days before the rash and is often mistaken for heart or gallbladder trouble. Antivirals work best within 72 hours of the rash; the recombinant zoster vaccine is recommended from age 50.",

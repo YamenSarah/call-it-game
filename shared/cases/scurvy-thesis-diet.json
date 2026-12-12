@@ -1,6 +1,6 @@
 {
   "id": "scurvy-thesis-diet",
-  "version": 3,
+  "version": 4,
   "status": "in_review",
   "specialty": "internal medicine",
   "difficulty": "zebra",
@@ -9,9 +9,7 @@
     "sex": "male"
   },
   "patientLook": "man_dark_hair",
-  "symptoms": [
-    "blood"
-  ],
+  "symptoms": ["blood"],
   "chiefComplaint": "24-year-old grad student with bleeding gums and bruises he can't explain",
   "vitals": {
     "HR": "88",
@@ -20,40 +18,41 @@
     "SpO2": "99%",
     "T": "36.7"
   },
-  "tokens": 5,
-  "cards": [
-    {
-      "type": "history",
-      "label": "History",
-      "finding": "Since starting his thesis he lives on instant noodles, energy drinks and vibes. No fruit or vegetables in six months. Bruises easily; an old scar on his knee has reopened.",
-      "keyClue": "No fruit or vegetables in six months"
+  "workup": {
+    "results": {
+      "history.onset": "His gums started bleeding when he brushes a few weeks ago, and bruises keep appearing that he can't explain.",
+      "history.symptoms": "Tired, with aching legs. An old scar on his knee has reopened.",
+      "history.social": "Since starting his thesis he lives on instant noodles, energy drinks and vibes: no fruit or vegetables in six months. Doesn't drink alcohol.",
+      "exam.head": "Swollen, purple, bleeding gums.",
+      "exam.skin": "Small bleeds around hair follicles on his legs, with corkscrew-shaped hairs. Bruises on the thighs.",
+      "exam.limbs": "Right knee a little swollen and tender.",
+      "labs.cbc": "Hemoglobin 11.2 g/dL, white cells 6.2 x10^9/L, platelets 245 x10^9/L.",
+      "labs.vitamins": "Plasma vitamin C under 0.1 mg/dL (deficient below 0.2). Ferritin low at 18 ng/mL. B12 and folate normal.",
+      "imaging.xray_limb": "Knee: no fracture; small effusion.",
+      "test.blood_film": "Red cells slightly small and pale. White cells and platelets normal."
     },
-    {
-      "type": "exam",
-      "label": "Exam",
-      "finding": "Swollen, bleeding gums; small bleeds around hair follicles on his legs with corkscrew-shaped hairs.",
-      "keyClue": "corkscrew-shaped hairs"
-    },
-    {
-      "type": "labs",
-      "label": "Labs",
-      "finding": "Platelets 245 x10^9/L, PT and aPTT normal, hemoglobin 11.2 g/dL.",
-      "keyClue": "PT and aPTT normal"
-    },
-    {
-      "type": "imaging",
-      "label": "Knee X-ray",
-      "finding": "No fracture; small effusion.",
-      "keyClue": "No fracture; small effusion"
-    },
-    {
-      "type": "test",
-      "label": "Vitamin C level",
-      "finding": "Plasma ascorbic acid under 0.1 mg/dL (deficient below 0.2).",
-      "keyClue": "under 0.1 mg/dL"
-    }
-  ],
-  "decidingChecks": ["exam", "test"],
+    "helpful": [
+      "history.onset",
+      "history.social",
+      "exam.head",
+      "exam.skin",
+      "labs.cbc",
+      "labs.coags",
+      "labs.vitamins",
+      "test.blood_film"
+    ],
+    "decidingChecks": ["exam.skin", "labs.vitamins"],
+    "differentials": [
+      {
+        "name": "Leukemia or low platelets",
+        "ruledOutBy": ["labs.cbc", "test.blood_film"]
+      },
+      {
+        "name": "Bleeding disorder",
+        "ruledOutBy": ["labs.coags"]
+      }
+    ]
+  },
   "answers": {
     "accepted": [
       "scurvy",

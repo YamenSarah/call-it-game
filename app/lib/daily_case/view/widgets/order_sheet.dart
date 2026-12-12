@@ -55,7 +55,9 @@ class OrderSheet extends StatefulWidget {
     'imaging.ct_abdomen' ||
     'imaging.us_abdomen' ||
     'imaging.us_pelvis' => 'stomach',
-    'imaging.echo' || 'test.orthostatic' => 'heart',
+    'imaging.echo' || 'imaging.ct_aorta' || 'test.orthostatic' => 'heart',
+    'imaging.ct_neck' || 'imaging.us_arteries' || 'test.swab' => 'throat',
+    'imaging.us_lump' => 'search',
     'imaging.xray_limb' ||
     'imaging.us_legs' ||
     'imaging.mri_spine' ||

@@ -1,6 +1,6 @@
 {
   "id": "pheochromocytoma",
-  "version": 3,
+  "version": 4,
   "status": "in_review",
   "specialty": "endocrinology",
   "difficulty": "zebra",
@@ -18,40 +18,45 @@
     "SpO2": "99%",
     "T": "37.2"
   },
-  "tokens": 5,
-  "cards": [
-    {
-      "type": "history",
-      "label": "History",
-      "finding": "Six months of spells of pounding headache, sweating and a racing heart. Spells last 10 to 20 minutes and can start when he bends or strains. Blood pressure still high on three medicines.",
-      "keyClue": "Spells last 10 to 20 minutes"
+  "workup": {
+    "results": {
+      "history.onset": "Six months of spells of pounding headache, sweating and a racing heart, 10 to 20 minutes each.",
+      "history.symptoms": "Spells can start when he bends or strains. Lost 3 kg. No chest pain.",
+      "history.meds": "Amlodipine, lisinopril and hydrochlorothiazide, and his blood pressure is still high. No decongestants or diet pills.",
+      "history.social": "Two coffees a day. Doesn't smoke. No cocaine or amphetamines.",
+      "exam.general": "Pale, sweaty and shaking during a spell.",
+      "labs.bmp": "Sodium 140, potassium 4.0, chloride 102, bicarbonate 25 mmol/L. Creatinine 1.0 mg/dL, BUN 15 mg/dL, glucose 142 mg/dL.",
+      "labs.endocrine": "Plasma free normetanephrine 9.4 nmol/L (normal under 0.9). Cortisol and ACTH normal.",
+      "imaging.ct_abdomen": "A 4.5 cm right adrenal mass measuring 38 Hounsfield units before contrast. Kidneys normal.",
+      "test.ecg": "Sinus tachycardia with left ventricular hypertrophy.",
+      "history.past": "High blood pressure for a year, hard to control. Nothing else."
     },
-    {
-      "type": "exam",
-      "label": "Exam",
-      "finding": "Pale, sweaty and shaking during a spell. Thyroid not enlarged.",
-      "keyClue": "Pale, sweaty and shaking during a spell"
-    },
-    {
-      "type": "labs",
-      "label": "Labs",
-      "finding": "Plasma free normetanephrine 9.4 nmol/L (normal under 0.9). TSH normal.",
-      "keyClue": "normetanephrine 9.4 nmol/L"
-    },
-    {
-      "type": "imaging",
-      "label": "CT adrenals",
-      "finding": "4.5 cm right adrenal mass measuring 38 Hounsfield units before contrast.",
-      "keyClue": "4.5 cm right adrenal mass"
-    },
-    {
-      "type": "test",
-      "label": "ECG",
-      "finding": "Sinus tachycardia with left ventricular hypertrophy.",
-      "keyClue": "left ventricular hypertrophy"
-    }
-  ],
-  "decidingChecks": ["labs"],
+    "helpful": [
+      "history.onset",
+      "history.symptoms",
+      "history.meds",
+      "history.social",
+      "labs.endocrine",
+      "labs.thyroid",
+      "imaging.ct_abdomen",
+      "test.ecg"
+    ],
+    "decidingChecks": ["labs.endocrine"],
+    "differentials": [
+      {
+        "name": "Overactive thyroid",
+        "ruledOutBy": ["labs.thyroid"]
+      },
+      {
+        "name": "Stimulant use",
+        "ruledOutBy": ["history.social"]
+      },
+      {
+        "name": "Panic attacks",
+        "ruledOutBy": ["labs.endocrine"]
+      }
+    ]
+  },
   "answers": {
     "accepted": [
       "pheochromocytoma",

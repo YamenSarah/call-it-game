@@ -1,6 +1,6 @@
 {
   "id": "pneumococcal-pneumonia",
-  "version": 3,
+  "version": 4,
   "status": "in_review",
   "specialty": "internal medicine",
   "difficulty": "horse",
@@ -9,10 +9,7 @@
     "sex": "male"
   },
   "patientLook": "older_man_bald",
-  "symptoms": [
-    "fever",
-    "lungs"
-  ],
+  "symptoms": ["fever", "lungs"],
   "chiefComplaint": "71-year-old man with three days of fever, cough and right-sided chest pain",
   "vitals": {
     "HR": "108",
@@ -21,40 +18,48 @@
     "SpO2": "89%",
     "T": "39.1"
   },
-  "tokens": 5,
-  "cards": [
-    {
-      "type": "history",
-      "label": "History",
-      "finding": "Coughing up rusty sputum. Shaking chills on the first day. Lives at home, no hospital stay or antibiotics in the last three months.",
-      "keyClue": "Shaking chills"
+  "workup": {
+    "results": {
+      "history.onset": "Fever, cough and right-sided chest pain for three days. Shaking chills on the first day.",
+      "history.symptoms": "Coughing up rusty sputum. The right-sided pain is worse on deep breaths.",
+      "history.home": "Lives at home with his wife. No hospital stay or antibiotics in the last three months.",
+      "exam.general": "Breathing fast and flushed, but alert and oriented.",
+      "exam.lungs": "Dull to percussion at the right base with bronchial breath sounds and crackles.",
+      "labs.cbc": "Hemoglobin 13.9 g/dL, white cells 17.2 x10^9/L, platelets 230 x10^9/L.",
+      "labs.bmp": "Sodium 136, potassium 4.1, chloride 100, bicarbonate 22 mmol/L. Creatinine 1.1 mg/dL, BUN 25 mg/dL (urea 8.9 mmol/L), glucose 120 mg/dL.",
+      "labs.crp": "CRP 230 mg/L, ESR 60 mm/h. Procalcitonin 4.6 ng/mL.",
+      "labs.urine": "Streptococcus pneumoniae antigen positive. Legionella antigen negative.",
+      "imaging.cxr": "Dense right lower lobe consolidation with air bronchograms. No effusion.",
+      "test.ecg": "Sinus tachycardia at 108. No ST changes."
     },
-    {
-      "type": "exam",
-      "label": "Exam",
-      "finding": "Alert and oriented. Dull to percussion at the right base with bronchial breath sounds and crackles.",
-      "keyClue": "bronchial breath sounds"
-    },
-    {
-      "type": "labs",
-      "label": "Labs",
-      "finding": "White cell count 17.2 x10^9/L, BUN 25 mg/dL (urea 8.9 mmol/L), procalcitonin 4.6 ng/mL.",
-      "keyClue": "White cell count 17.2"
-    },
-    {
-      "type": "imaging",
-      "label": "Chest X-ray",
-      "finding": "Dense right lower lobe consolidation with air bronchograms. No effusion.",
-      "keyClue": "Dense right lower lobe consolidation"
-    },
-    {
-      "type": "test",
-      "label": "Urine antigens",
-      "finding": "Streptococcus pneumoniae antigen positive. Legionella antigen negative.",
-      "keyClue": "Streptococcus pneumoniae antigen positive"
-    }
-  ],
-  "decidingChecks": ["imaging", "test"],
+    "helpful": [
+      "history.onset",
+      "history.symptoms",
+      "history.home",
+      "exam.lungs",
+      "labs.cbc",
+      "labs.bmp",
+      "labs.troponin",
+      "labs.urine",
+      "imaging.cxr",
+      "test.ecg"
+    ],
+    "decidingChecks": ["imaging.cxr", "labs.urine"],
+    "differentials": [
+      {
+        "name": "Heart attack",
+        "ruledOutBy": ["test.ecg", "labs.troponin"]
+      },
+      {
+        "name": "Legionella pneumonia",
+        "ruledOutBy": ["labs.urine"]
+      },
+      {
+        "name": "Pleural effusion or empyema",
+        "ruledOutBy": ["imaging.cxr"]
+      }
+    ]
+  },
   "answers": {
     "accepted": [
       "pneumococcal pneumonia",

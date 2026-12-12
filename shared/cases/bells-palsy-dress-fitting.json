@@ -1,6 +1,6 @@
 {
   "id": "bells-palsy-dress-fitting",
-  "version": 2,
+  "version": 3,
   "status": "in_review",
   "specialty": "neurology",
   "difficulty": "horse",
@@ -9,9 +9,7 @@
     "sex": "female"
   },
   "patientLook": "woman_ponytail",
-  "symptoms": [
-    "brain"
-  ],
+  "symptoms": ["brain"],
   "chiefComplaint": "29-year-old woman who noticed in her wedding-dress fitting selfie that only half her face is smiling",
   "vitals": {
     "HR": "78",
@@ -20,40 +18,39 @@
     "SpO2": "99%",
     "T": "36.8"
   },
-  "tokens": 5,
-  "cards": [
-    {
-      "type": "history",
-      "label": "History",
-      "finding": "Ached behind the left ear yesterday. Coffee dribbles out of the left side of her mouth. No weakness or numbness anywhere else.",
-      "keyClue": "Ached behind the left ear"
+  "workup": {
+    "results": {
+      "history.onset": "Noticed it this morning in a selfie at her dress fitting: only half her face smiles. Ached behind the left ear yesterday.",
+      "history.symptoms": "Coffee dribbles out of the left side of her mouth and sounds are loud in the left ear. No weakness or numbness anywhere else, no headache.",
+      "exam.head": "Left face droops, forehead included: she can't raise the left eyebrow or fully close the left eye. Ear canals and mouth look normal.",
+      "exam.neuro": "Weakness of the whole left side of the face, forehead included. Other cranial nerves, power, feeling and walking normal.",
+      "test.otoscopy": "No vesicles in the ear canal; eardrums normal."
     },
-    {
-      "type": "exam",
-      "label": "Exam",
-      "finding": "Left face droops including the forehead; can't raise the left eyebrow or fully close the left eye.",
-      "keyClue": "including the forehead"
-    },
-    {
-      "type": "labs",
-      "label": "Labs",
-      "finding": "Glucose and blood count normal.",
-      "keyClue": "Glucose and blood count normal"
-    },
-    {
-      "type": "imaging",
-      "label": "CT head",
-      "finding": "Normal.",
-      "keyClue": "Normal"
-    },
-    {
-      "type": "test",
-      "label": "Otoscopy",
-      "finding": "No vesicles in the ear canal; eardrums normal.",
-      "keyClue": "No vesicles"
-    }
-  ],
-  "decidingChecks": ["exam"],
+    "helpful": [
+      "history.onset",
+      "history.symptoms",
+      "history.exposures",
+      "exam.head",
+      "exam.neuro",
+      "test.otoscopy",
+      "test.glucose"
+    ],
+    "decidingChecks": ["exam.neuro", "exam.head"],
+    "differentials": [
+      {
+        "name": "Stroke",
+        "ruledOutBy": ["exam.neuro"]
+      },
+      {
+        "name": "Ramsay Hunt syndrome",
+        "ruledOutBy": ["test.otoscopy", "exam.head"]
+      },
+      {
+        "name": "Lyme disease",
+        "ruledOutBy": ["history.exposures"]
+      }
+    ]
+  },
   "answers": {
     "accepted": [
       "Bell's palsy",

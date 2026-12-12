@@ -1,6 +1,6 @@
 {
   "id": "rhabdomyolysis-spin-class",
-  "version": 3,
+  "version": 4,
   "status": "in_review",
   "specialty": "nephrology",
   "difficulty": "horse",
@@ -18,40 +18,46 @@
     "SpO2": "99%",
     "T": "37.0"
   },
-  "tokens": 5,
-  "cards": [
-    {
-      "type": "history",
-      "label": "History",
-      "finding": "Thighs so sore he goes down stairs backwards. Urine the colour of cola. Hot room, little water.",
-      "keyClue": "Urine the colour of cola"
+  "workup": {
+    "results": {
+      "history.onset": "Two days ago he did his first-ever spin class \"at the instructor's level.\" His thighs have hurt more each day since.",
+      "history.symptoms": "Thighs so sore he goes down stairs backwards. Urine the colour of cola.",
+      "history.social": "Hot room, little water. Doesn't smoke, drinks at weekends, no drugs.",
+      "exam.limbs": "Thighs tender and swollen; strength limited by pain. Pulses normal, calves soft.",
+      "labs.bmp": "Sodium 139, potassium 5.1, chloride 102, bicarbonate 22 mmol/L. Creatinine 1.6 mg/dL (baseline 0.9), BUN 24 mg/dL, glucose 94 mg/dL.",
+      "labs.lft": "ALT 180 U/L, AST 620 U/L, alkaline phosphatase 72 U/L, bilirubin 0.7 mg/dL.",
+      "labs.ck": "CK 85,000 U/L.",
+      "labs.calcium": "Calcium 8.1 mg/dL, magnesium 2.0 mg/dL, phosphate 5.4 mg/dL.",
+      "labs.urine": "No red cells on microscopy despite strong blood on the dipstick. Myoglobin positive.",
+      "test.urine_dip": "Large blood, trace protein. No nitrites or leukocytes.",
+      "exam.general": "Moves stiffly and winces getting onto the bed. Not pale or sweaty."
     },
-    {
-      "type": "exam",
-      "label": "Exam",
-      "finding": "Thighs tender and swollen; strength limited by pain.",
-      "keyClue": "tender and swollen"
-    },
-    {
-      "type": "labs",
-      "label": "Labs",
-      "finding": "CK 85,000 U/L, creatinine 1.6 mg/dL (baseline 0.9), potassium 5.1 mmol/L.",
-      "keyClue": "CK 85,000 U/L"
-    },
-    {
-      "type": "imaging",
-      "label": "Renal ultrasound",
-      "finding": "Normal kidneys, no obstruction.",
-      "keyClue": "Normal kidneys"
-    },
-    {
-      "type": "test",
-      "label": "Urine microscopy",
-      "finding": "Dipstick large blood, but no red cells on microscopy.",
-      "keyClue": "no red cells on microscopy"
-    }
-  ],
-  "decidingChecks": ["labs"],
+    "helpful": [
+      "history.onset",
+      "history.symptoms",
+      "exam.limbs",
+      "labs.ck",
+      "labs.bmp",
+      "labs.calcium",
+      "labs.urine",
+      "test.urine_dip"
+    ],
+    "decidingChecks": ["labs.ck"],
+    "differentials": [
+      {
+        "name": "Kidney stone or bleeding in the urine",
+        "ruledOutBy": ["labs.urine"]
+      },
+      {
+        "name": "Compartment syndrome",
+        "ruledOutBy": ["exam.limbs"]
+      },
+      {
+        "name": "Ordinary sore muscles",
+        "ruledOutBy": ["labs.ck"]
+      }
+    ]
+  },
   "answers": {
     "accepted": [
       "rhabdomyolysis",
@@ -59,12 +65,7 @@
       "exercise-induced rhabdomyolysis",
       "rhabdo"
     ],
-    "nearMiss": [
-      "acute kidney injury",
-      "AKI",
-      "myoglobinuria",
-      "muscle injury"
-    ]
+    "nearMiss": ["acute kidney injury", "AKI", "myoglobinuria", "muscle injury"]
   },
   "diagnosis": "Rhabdomyolysis",
   "pearl": "Dark urine that is dipstick-positive for blood with no red cells means myoglobin. Generous IV fluids protect the kidneys; first spin classes are a well-known trigger.",

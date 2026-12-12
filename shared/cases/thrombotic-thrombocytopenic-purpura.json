@@ -1,6 +1,6 @@
 {
   "id": "thrombotic-thrombocytopenic-purpura",
-  "version": 2,
+  "version": 3,
   "status": "in_review",
   "specialty": "hematology",
   "difficulty": "zebra",
@@ -9,10 +9,7 @@
     "sex": "female"
   },
   "patientLook": "woman_curly",
-  "symptoms": [
-    "brain",
-    "blood"
-  ],
+  "symptoms": ["brain", "blood"],
   "chiefComplaint": "38-year-old woman with three days of tiredness, bruising and new confusion",
   "vitals": {
     "HR": "104",
@@ -21,40 +18,48 @@
     "SpO2": "98%",
     "T": "37.9"
   },
-  "tokens": 5,
-  "cards": [
-    {
-      "type": "history",
-      "label": "History",
-      "finding": "Her husband says she couldn't find her words this morning for about an hour. No diarrhea, no new medicines.",
-      "keyClue": "couldn't find her words"
+  "workup": {
+    "results": {
+      "history.onset": "Three days of tiredness and bruising. This morning she couldn't find her words for about an hour.",
+      "history.symptoms": "Headache. No diarrhea, no bleeding gums.",
+      "exam.general": "Pale and slightly yellow.",
+      "exam.skin": "Scattered pinpoint red spots on her legs.",
+      "exam.neuro": "Speaking normally now. No weakness.",
+      "labs.cbc": "Hemoglobin 7.8 g/dL, white cells 9.2 x10^9/L, platelets 14 x10^9/L.",
+      "labs.bmp": "Sodium 138, potassium 4.2, chloride 104, bicarbonate 23 mmol/L. Creatinine 1.2 mg/dL, BUN 22 mg/dL, glucose 96 mg/dL.",
+      "labs.lft": "ALT 24 U/L, alkaline phosphatase 68 U/L, bilirubin 2.8 mg/dL, mostly indirect. LDH 1,450 U/L, haptoglobin undetectable.",
+      "imaging.ct_head": "No bleed, no stroke.",
+      "test.blood_film": "Many schistocytes (fragmented red cells) and few platelets.",
+      "test.ecg": "Sinus tachycardia at 104. Normal axis and intervals, no ST changes.",
+      "test.urine_dip": "Blood 1+, protein 1+. No nitrites or leukocytes."
     },
-    {
-      "type": "exam",
-      "label": "Exam",
-      "finding": "Pale, slightly yellow, with scattered pinpoint red spots on her legs.",
-      "keyClue": "scattered pinpoint red spots"
-    },
-    {
-      "type": "labs",
-      "label": "Labs",
-      "finding": "Hemoglobin 7.8 g/dL, platelets 14 x10^9/L, LDH 1,450 U/L, haptoglobin undetectable. Creatinine 1.2 mg/dL. PT and fibrinogen normal.",
-      "keyClue": "platelets 14 x10^9/L"
-    },
-    {
-      "type": "imaging",
-      "label": "CT head",
-      "finding": "No bleed, no stroke.",
-      "keyClue": "No bleed"
-    },
-    {
-      "type": "test",
-      "label": "Blood film",
-      "finding": "Many schistocytes (fragmented red cells).",
-      "keyClue": "Many schistocytes"
-    }
-  ],
-  "decidingChecks": ["test"],
+    "helpful": [
+      "history.onset",
+      "exam.skin",
+      "labs.cbc",
+      "labs.lft",
+      "labs.bmp",
+      "labs.coags",
+      "test.blood_film",
+      "imaging.ct_head",
+      "test.urine_hcg"
+    ],
+    "decidingChecks": ["test.blood_film"],
+    "differentials": [
+      {
+        "name": "DIC",
+        "ruledOutBy": ["labs.coags"]
+      },
+      {
+        "name": "Immune thrombocytopenia",
+        "ruledOutBy": ["test.blood_film"]
+      },
+      {
+        "name": "Stroke",
+        "ruledOutBy": ["imaging.ct_head"]
+      }
+    ]
+  },
   "answers": {
     "accepted": [
       "thrombotic thrombocytopenic purpura",

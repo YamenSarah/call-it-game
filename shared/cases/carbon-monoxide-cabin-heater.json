@@ -1,6 +1,6 @@
 {
   "id": "carbon-monoxide-cabin-heater",
-  "version": 3,
+  "version": 4,
   "status": "in_review",
   "specialty": "emergency medicine",
   "difficulty": "horse",
@@ -9,9 +9,7 @@
     "sex": "male"
   },
   "patientLook": "man_glasses",
-  "symptoms": [
-    "headache"
-  ],
+  "symptoms": ["headache"],
   "chiefComplaint": "41-year-old man with a week of headaches, nausea and feeling foggy",
   "vitals": {
     "HR": "98",
@@ -20,40 +18,45 @@
     "SpO2": "99%",
     "T": "36.8"
   },
-  "tokens": 5,
-  "cards": [
-    {
-      "type": "history",
-      "label": "History",
-      "finding": "Headaches ease after he leaves for work and come back at night. His wife and both kids have them too, since they rented a \"rustic, charming\" cabin with a vintage gas heater.",
-      "keyClue": "ease after he leaves for work"
+  "workup": {
+    "results": {
+      "history.onset": "Headaches, nausea and feeling foggy for a week, since the family moved into a rented cabin.",
+      "history.symptoms": "The headaches ease after he leaves for work and come back at night. No fever, neck stiffness or vision change.",
+      "history.exposures": "His wife and both kids have headaches too, all since they rented a \"rustic, charming\" cabin with a vintage gas heater.",
+      "exam.general": "Tired and a little slow to answer. Not flushed or blue.",
+      "exam.neuro": "Slow on serial sevens. No focal signs.",
+      "labs.lactate": "Lactate 2.6 mmol/L.",
+      "labs.gas": "Venous pH 7.35, pCO2 41 mmHg, bicarbonate 21 mmol/L. Carboxyhemoglobin 21% on the co-oximeter.",
+      "test.co_oximetry": "Carboxyhemoglobin 22% (normal under 3% in a non-smoker). Methemoglobin 0.5%."
     },
-    {
-      "type": "exam",
-      "label": "Exam",
-      "finding": "Slow on serial sevens. No focal signs, no fever, no neck stiffness.",
-      "keyClue": "no neck stiffness"
-    },
-    {
-      "type": "labs",
-      "label": "Labs",
-      "finding": "Troponin and glucose normal. Lactate 2.6 mmol/L.",
-      "keyClue": "Lactate 2.6 mmol/L"
-    },
-    {
-      "type": "imaging",
-      "label": "CT head",
-      "finding": "Normal.",
-      "keyClue": "Normal"
-    },
-    {
-      "type": "test",
-      "label": "Co-oximetry",
-      "finding": "Carboxyhemoglobin 22% (normal under 3% in a non-smoker).",
-      "keyClue": "Carboxyhemoglobin 22%"
-    }
-  ],
-  "decidingChecks": ["test"],
+    "helpful": [
+      "history.onset",
+      "history.symptoms",
+      "history.exposures",
+      "history.social",
+      "exam.neck",
+      "exam.neuro",
+      "test.co_oximetry",
+      "labs.gas",
+      "test.glucose",
+      "imaging.ct_head"
+    ],
+    "decidingChecks": ["test.co_oximetry", "labs.gas"],
+    "differentials": [
+      {
+        "name": "Meningitis",
+        "ruledOutBy": ["exam.neck"]
+      },
+      {
+        "name": "Brain tumour or bleed",
+        "ruledOutBy": ["imaging.ct_head"]
+      },
+      {
+        "name": "Low blood sugar",
+        "ruledOutBy": ["test.glucose"]
+      }
+    ]
+  },
   "answers": {
     "accepted": [
       "carbon monoxide poisoning",
@@ -62,10 +65,7 @@
       "carbon monoxide intoxication",
       "carboxyhemoglobinemia"
     ],
-    "nearMiss": [
-      "toxic exposure",
-      "gas poisoning"
-    ]
+    "nearMiss": ["toxic exposure", "gas poisoning"]
   },
   "diagnosis": "Carbon monoxide poisoning",
   "pearl": "Pulse oximetry reads normal in CO poisoning because it can't tell carboxyhemoglobin from oxyhemoglobin. A household with headaches that ease away from home is the clue; give 100% oxygen and get the heater checked.",

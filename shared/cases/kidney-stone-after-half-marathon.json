@@ -1,6 +1,6 @@
 {
   "id": "kidney-stone-after-half-marathon",
-  "version": 3,
+  "version": 4,
   "status": "in_review",
   "specialty": "emergency medicine",
   "difficulty": "horse",
@@ -9,9 +9,7 @@
     "sex": "male"
   },
   "patientLook": "young_man_curly",
-  "symptoms": [
-    "kidney"
-  ],
+  "symptoms": ["kidney"],
   "chiefComplaint": "38-year-old man with severe right-sided belly and back pain since this morning",
   "vitals": {
     "HR": "104",
@@ -20,40 +18,48 @@
     "SpO2": "99%",
     "T": "36.9"
   },
-  "tokens": 5,
-  "cards": [
-    {
-      "type": "history",
-      "label": "History",
-      "finding": "Pain comes in waves and runs from his right flank to his groin. Ran a half-marathon in the heat yesterday; \"hydrates\" with espresso. One stone before.",
-      "keyClue": "to his groin"
+  "workup": {
+    "results": {
+      "history.onset": "Severe right-sided pain started this morning and comes in waves, running from his right flank down to his groin.",
+      "history.symptoms": "Nauseated, vomited once. No fever, no pain passing urine.",
+      "history.previous": "Passed a kidney stone five years ago.",
+      "history.social": "Ran a half-marathon in the heat yesterday; \"hydrates\" with espresso.",
+      "exam.general": "Can't find a comfortable position; keeps pacing.",
+      "exam.abdomen": "Soft, no guarding. Tender at the right costovertebral angle.",
+      "labs.cbc": "Hemoglobin 15.2 g/dL, white cells 9.1 x10^9/L, platelets 250 x10^9/L.",
+      "test.urine_dip": "Blood 2+. No nitrites, no leukocytes.",
+      "imaging.us_abdomen": "Mild right hydronephrosis. Aorta and gallbladder normal.",
+      "imaging.ct_abdomen": "A 6 mm stone at the right ureterovesical junction with mild hydronephrosis. Appendix normal.",
+      "test.ecg": "Sinus tachycardia at 104. Normal axis and intervals, no ST changes.",
+      "history.past": "One kidney stone five years ago. Otherwise well.",
+      "labs.urine": "Red cells on microscopy, no casts, no white cells or bacteria."
     },
-    {
-      "type": "exam",
-      "label": "Exam",
-      "finding": "Can't find a comfortable position. Right costovertebral angle tenderness. Abdomen soft.",
-      "keyClue": "Can't find a comfortable position"
-    },
-    {
-      "type": "labs",
-      "label": "Labs",
-      "finding": "Creatinine normal, white cells 9.1 x10^9/L.",
-      "keyClue": "Creatinine normal"
-    },
-    {
-      "type": "imaging",
-      "label": "CT abdomen",
-      "finding": "6 mm stone at the right ureterovesical junction with mild hydronephrosis.",
-      "keyClue": "6 mm stone at the right ureterovesical junction"
-    },
-    {
-      "type": "test",
-      "label": "Urinalysis",
-      "finding": "Microscopic blood, no nitrites, no leukocytes.",
-      "keyClue": "Microscopic blood"
-    }
-  ],
-  "decidingChecks": ["imaging"],
+    "helpful": [
+      "history.onset",
+      "history.previous",
+      "history.social",
+      "exam.abdomen",
+      "labs.bmp",
+      "test.urine_dip",
+      "imaging.us_abdomen",
+      "imaging.ct_abdomen"
+    ],
+    "decidingChecks": ["imaging.ct_abdomen"],
+    "differentials": [
+      {
+        "name": "Appendicitis",
+        "ruledOutBy": ["imaging.ct_abdomen"]
+      },
+      {
+        "name": "Aortic aneurysm",
+        "ruledOutBy": ["imaging.us_abdomen", "imaging.ct_abdomen"]
+      },
+      {
+        "name": "Kidney infection",
+        "ruledOutBy": ["test.urine_dip"]
+      }
+    ]
+  },
   "answers": {
     "accepted": [
       "kidney stone",
@@ -66,10 +72,7 @@
       "nephrolithiasis",
       "urolithiasis"
     ],
-    "nearMiss": [
-      "hydronephrosis",
-      "obstructive uropathy"
-    ]
+    "nearMiss": ["hydronephrosis", "obstructive uropathy"]
   },
   "diagnosis": "Renal colic",
   "pearl": "A patient who can't keep still has colic; one who lies very still has peritonitis. Most stones under 10 mm pass; fever with an obstructed kidney needs urgent drainage.",
