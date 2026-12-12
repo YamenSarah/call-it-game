@@ -29,7 +29,10 @@
       "labs.cbc": "Hemoglobin 15.2 g/dL, white cells 9.1 x10^9/L, platelets 250 x10^9/L.",
       "test.urine_dip": "Blood 2+. No nitrites, no leukocytes.",
       "imaging.us_abdomen": "Mild right hydronephrosis. Aorta and gallbladder normal.",
-      "imaging.ct_abdomen": "A 6 mm stone at the right ureterovesical junction with mild hydronephrosis. Appendix normal."
+      "imaging.ct_abdomen": "A 6 mm stone at the right ureterovesical junction with mild hydronephrosis. Appendix normal.",
+      "test.ecg": "Sinus tachycardia at 104. Normal axis and intervals, no ST changes.",
+      "history.past": "One kidney stone five years ago. Otherwise well.",
+      "labs.urine": "Red cells on microscopy, no casts, no white cells or bacteria."
     },
     "helpful": [
       "history.onset",

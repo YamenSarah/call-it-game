@@ -29,7 +29,9 @@
       "labs.bmp": "Sodium 138, potassium 4.2, chloride 104, bicarbonate 23 mmol/L. Creatinine 1.2 mg/dL, BUN 22 mg/dL, glucose 96 mg/dL.",
       "labs.lft": "ALT 24 U/L, alkaline phosphatase 68 U/L, bilirubin 2.8 mg/dL, mostly indirect. LDH 1,450 U/L, haptoglobin undetectable.",
       "imaging.ct_head": "No bleed, no stroke.",
-      "test.blood_film": "Many schistocytes (fragmented red cells) and few platelets."
+      "test.blood_film": "Many schistocytes (fragmented red cells) and few platelets.",
+      "test.ecg": "Sinus tachycardia at 104. Normal axis and intervals, no ST changes.",
+      "test.urine_dip": "Blood 1+, protein 1+. No nitrites or leukocytes."
     },
     "helpful": [
       "history.onset",

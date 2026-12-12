@@ -25,7 +25,8 @@
       "history.past": "Had chickenpox as a boy; never had the shingles vaccine. High blood pressure.",
       "exam.skin": "Clusters of small blisters on a red base in a band on the left chest, stopping at the midline.",
       "labs.troponin": "High-sensitivity troponin 8 ng/L, then 9 ng/L three hours later (normal under 20).",
-      "test.swab": "Blister swab: varicella zoster virus detected."
+      "test.swab": "Blister swab: varicella zoster virus detected.",
+      "exam.general": "Uncomfortable, holding his shirt away from his chest. Not pale or sweaty."
     },
     "helpful": [
       "history.onset",

@@ -30,7 +30,9 @@
       "labs.bmp": "Sodium 124, potassium 6.1, chloride 92, bicarbonate 18 mmol/L. Creatinine 1.4 mg/dL, BUN 32 mg/dL, glucose 58 mg/dL.",
       "labs.endocrine": "Random cortisol 2.1 µg/dL with ACTH 890 pg/mL.",
       "test.glucose": "Glucose 58 mg/dL (3.2 mmol/L).",
-      "test.orthostatic": "Blood pressure falls to 68/40 on sitting up and the pulse rises to 132."
+      "test.orthostatic": "Blood pressure falls to 68/40 on sitting up and the pulse rises to 132.",
+      "test.ecg": "Sinus tachycardia at 116 with tall, peaked T waves.",
+      "exam.abdomen": "Mildly tender all over, no guarding. Normal bowel sounds."
     },
     "helpful": [
       "history.onset",

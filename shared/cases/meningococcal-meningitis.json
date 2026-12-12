@@ -33,7 +33,9 @@
       "labs.coags": "INR 1.6, aPTT 42 s, fibrinogen 1.4 g/L.",
       "labs.cultures": "Gram-negative diplococci growing.",
       "imaging.ct_head": "No mass, no bleed, no midline shift.",
-      "test.lumbar_puncture": "Cloudy CSF. 2,400 white cells/µL, mostly neutrophils. Glucose 18 mg/dL, protein 280 mg/dL. Gram-negative diplococci."
+      "test.lumbar_puncture": "Cloudy CSF. 2,400 white cells/µL, mostly neutrophils. Glucose 18 mg/dL, protein 280 mg/dL. Gram-negative diplococci.",
+      "test.ecg": "Sinus tachycardia at 120. Normal axis and intervals, no ST changes.",
+      "test.orthostatic": "Too unwell to stand. Sitting up, his pulse rises to 134."
     },
     "helpful": [
       "history.onset",

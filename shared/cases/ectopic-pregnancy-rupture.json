@@ -29,7 +29,10 @@
       "test.urine_hcg": "Positive within a minute.",
       "imaging.us_pelvis": "Empty uterus. Left adnexal mass and a large amount of free fluid in the pouch of Douglas.",
       "imaging.us_abdomen": "Free fluid around the liver and in the pelvis.",
-      "test.urine_dip": "Blood 1+. No protein, glucose, ketones, nitrites or leukocytes."
+      "test.urine_dip": "Blood 1+. No protein, glucose, ketones, nitrites or leukocytes.",
+      "test.ecg": "Sinus tachycardia at 124. Normal axis and intervals, no ST changes.",
+      "test.orthostatic": "Too faint to stand; blood pressure falls to 70/40 on sitting up.",
+      "labs.urine": "A few red cells on microscopy, no casts. Toxicology negative."
     },
     "helpful": [
       "history.onset",

@@ -31,7 +31,10 @@
       "labs.lft": "ALT 140 U/L, alkaline phosphatase 110 U/L, bilirubin 1.1 mg/dL, albumin 4.0 g/dL.",
       "labs.serology": "Monospot positive; EBV VCA IgM positive. HIV negative.",
       "imaging.us_abdomen": "Spleen 15 cm. Liver normal.",
-      "test.swab": "Throat swab: no group A strep, no flu."
+      "test.swab": "Throat swab: no group A strep, no flu.",
+      "test.ecg": "Sinus tachycardia at 102. Normal axis and intervals, no ST changes.",
+      "exam.general": "Exhausted and feverish, swallowing carefully.",
+      "history.symptoms": "Fever and a very sore throat all week; he sleeps most of the day. Left upper belly feels full. No cough."
     },
     "helpful": [
       "history.onset",

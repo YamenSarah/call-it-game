@@ -273,14 +273,14 @@
       "card": "labs",
       "label": "Infection serology",
       "minutes": 3,
-      "normal": "Antibodies to HIV, hepatitis B and C, EBV (Monospot negative), CMV, Lyme and Bartonella all negative."
+      "normal": "Antibody tests for common viral and bacterial infections all negative."
     },
     {
       "id": "labs.urine",
       "card": "labs",
       "label": "Urine lab tests",
       "minutes": 3,
-      "normal": "Urine microscopy bland. Porphobilinogen, myoglobin, pneumococcal and Legionella antigens, and drug screen all negative."
+      "normal": "Microscopy bland: no red cells, white cells, casts or crystals. Antigen and toxicology screens negative."
     },
     {
       "id": "imaging.cxr",

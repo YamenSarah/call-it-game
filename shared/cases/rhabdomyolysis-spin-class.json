@@ -29,7 +29,8 @@
       "labs.ck": "CK 85,000 U/L.",
       "labs.calcium": "Calcium 8.1 mg/dL, magnesium 2.0 mg/dL, phosphate 5.4 mg/dL.",
       "labs.urine": "No red cells on microscopy despite strong blood on the dipstick. Myoglobin positive.",
-      "test.urine_dip": "Large blood, trace protein. No nitrites or leukocytes."
+      "test.urine_dip": "Large blood, trace protein. No nitrites or leukocytes.",
+      "exam.general": "Moves stiffly and winces getting onto the bed. Not pale or sweaty."
     },
     "helpful": [
       "history.onset",

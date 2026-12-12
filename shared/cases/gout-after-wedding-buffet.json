@@ -30,7 +30,8 @@
       "labs.crp": "CRP 64 mg/L, ESR 40 mm/h.",
       "labs.urate": "Uric acid 9.1 mg/dL.",
       "imaging.xray_limb": "Soft-tissue swelling around the big-toe joint. No fracture.",
-      "test.joint_aspirate": "Needle-shaped, negatively birefringent crystals. Gram stain negative."
+      "test.joint_aspirate": "Needle-shaped, negatively birefringent crystals. Gram stain negative.",
+      "history.past": "High blood pressure. Nothing else."
     },
     "helpful": [
       "history.onset",

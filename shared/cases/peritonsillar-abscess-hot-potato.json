@@ -27,7 +27,8 @@
       "exam.neck": "Tender swollen nodes on the left of the neck. Moves his neck freely.",
       "labs.cbc": "Hemoglobin 15.0 g/dL, white cells 16.4 x10^9/L, platelets 300 x10^9/L.",
       "labs.crp": "CRP 120 mg/L, ESR 35 mm/h.",
-      "imaging.ct_neck": "A 2.5 cm rim-enhancing collection above the left tonsil. Airway open."
+      "imaging.ct_neck": "A 2.5 cm rim-enhancing collection above the left tonsil. Airway open.",
+      "test.ecg": "Sinus tachycardia at 106. Normal axis and intervals, no ST changes."
     },
     "helpful": [
       "history.onset",

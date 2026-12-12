@@ -26,7 +26,8 @@
       "exam.general": "Bright red flushing of the face and chest, a few hives.",
       "exam.head": "No swelling of the lips, tongue or throat.",
       "exam.lungs": "No wheeze. Clear on both sides.",
-      "test.ecg": "Sinus tachycardia at 112."
+      "test.ecg": "Sinus tachycardia at 112.",
+      "exam.skin": "Bright red flushing of the face, neck and upper chest, with a few scattered hives."
     },
     "helpful": [
       "history.onset",

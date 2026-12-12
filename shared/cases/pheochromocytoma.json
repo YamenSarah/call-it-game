@@ -28,7 +28,8 @@
       "labs.bmp": "Sodium 140, potassium 4.0, chloride 102, bicarbonate 25 mmol/L. Creatinine 1.0 mg/dL, BUN 15 mg/dL, glucose 142 mg/dL.",
       "labs.endocrine": "Plasma free normetanephrine 9.4 nmol/L (normal under 0.9). Cortisol and ACTH normal.",
       "imaging.ct_abdomen": "A 4.5 cm right adrenal mass measuring 38 Hounsfield units before contrast. Kidneys normal.",
-      "test.ecg": "Sinus tachycardia with left ventricular hypertrophy."
+      "test.ecg": "Sinus tachycardia with left ventricular hypertrophy.",
+      "history.past": "High blood pressure for a year, hard to control. Nothing else."
     },
     "helpful": [
       "history.onset",

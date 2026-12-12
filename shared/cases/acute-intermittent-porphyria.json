@@ -30,7 +30,8 @@
       "exam.neuro": "Weak when lifting her arms against resistance; reflexes reduced. Feeling normal.",
       "labs.bmp": "Sodium 122, potassium 3.8, chloride 90, bicarbonate 24 mmol/L. Creatinine 0.7 mg/dL, BUN 10 mg/dL, glucose 92 mg/dL.",
       "labs.urine": "Porphobilinogen 48 mg/g creatinine (normal under 2). The sample darkens on standing. Microscopy bland.",
-      "imaging.ct_abdomen": "No obstruction, no appendicitis, normal pancreas."
+      "imaging.ct_abdomen": "No obstruction, no appendicitis, normal pancreas.",
+      "test.ecg": "Sinus tachycardia at 124. Normal axis and intervals, no ST changes."
     },
     "helpful": [
       "history.onset",
